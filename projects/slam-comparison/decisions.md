@@ -1,0 +1,13 @@
+# Decision log
+
+| Date | Decision | Why |
+|---|---|---|
+| 2026-11-11 | Use the A1's own ROS 2 stack instead of porting catvehicle | catvehicle is ROS 1 / Gazebo Classic simulation for a full-size car; no A1 support |
+| 2026-11-11 | Project: lidar vs RGB-D vs fused SLAM comparison | All hardware already on the robot; bounded and measurable |
+| 2026-11-11 | ROS 2 Humble everywhere; Humble in Docker on the 24.04 PC | Robot ships Humble; cross-distro live links are unsupported |
+| 2026-11-11 | RTAB-Map for configs B–D, slam_toolbox as baseline | One framework for all sensor combinations; baseline checks configuration |
+| 2026-11-11 | Low-cost ground truth (waypoints, loops, map geometry) | No motion capture lab; home project |
+| 2026-11-11 | Foxglove or Lichtblick via foxglove_bridge for live viewing | Avoids DDS over Wi-Fi; data stays on the local network |
+| 2026-11-11 | Teleop with speed cap and deadman button | Safety and better SLAM data |
+| 2026-11-11 | Nav2 autonomous navigation is P2 | Fits only if time allows |
+| 2026-11-11 | Cut ORB-SLAM3, radar, motion capture | ~10 focused days available |

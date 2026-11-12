@@ -1,0 +1,29 @@
+# colcon workspace output
+build/
+install/
+log/
+
+# ROS bags and SLAM databases (stored in ~/Projects/a1/data/, not git)
+*.mcap
+*.db3
+*.db
+*.bag
+rosbag2_*/
+
+# Large result artifacts (keep small figures/tables only)
+*.pcd
+*.ply
+*.pgm.bak
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Editors / OS
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.idea/
+*.swp
+.DS_Store
