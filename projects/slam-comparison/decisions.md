@@ -11,3 +11,5 @@
 | 2026-11-11 | Teleop with speed cap and deadman button | Safety and better SLAM data |
 | 2026-11-11 | Nav2 autonomous navigation is P2 | Fits only if time allows |
 | 2026-11-11 | Cut ORB-SLAM3, radar, motion capture | ~10 focused days available |
+| 2026-11-13 | Pin dev container base to `osrf/ros:humble-desktop` digest `sha256:fb07245b…49c1e` | Moving tags would silently change the environment between runs |
+| 2026-11-13 | Docker CE from Docker's apt repo, not the snap | Snap confinement breaks bind mounts outside `$HOME` |
