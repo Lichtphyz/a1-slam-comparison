@@ -10,7 +10,7 @@ ARG USER_GID=1000
 RUN groupadd --gid ${USER_GID} ${USERNAME} \
  && useradd --uid ${USER_UID} --gid ${USER_GID} -m -s /bin/bash ${USERNAME} \
  && apt-get update \
- && apt-get install -y --no-install-recommends sudo python3-colcon-common-extensions python3-rosdep git \
+ && apt-get install -y --no-install-recommends sudo python3-colcon-common-extensions python3-rosdep git nano \
  && echo "${USERNAME} ALL=(root) NOPASSWD:ALL" > /etc/sudoers.d/${USERNAME} \
  && chmod 0440 /etc/sudoers.d/${USERNAME} \
  && rm -rf /var/lib/apt/lists/*
