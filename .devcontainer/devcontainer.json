@@ -38,7 +38,9 @@
   // let local-user X clients (the container user shares our UID) open windows.
   "initializeCommand": "mkdir -p ../data && (xhost +SI:localuser:$(id -un) >/dev/null 2>&1 || true)",
 
-  "postCreateCommand": "rosdep update",
+  // Name any host GIDs added via --group-add that the image doesn't know
+  // (e.g. render), so shells don't warn "cannot find name for group ID".
+  "postCreateCommand": "for g in $(id -G); do getent group $g >/dev/null || sudo groupadd -g $g host-gid-$g; done; rosdep update",
 
   "customizations": {
     "vscode": {
