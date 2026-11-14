@@ -34,13 +34,57 @@ Update it whenever the environment changes.
 - Open: VS Code on `a1-robotics-ws` (not `Projects/a1`) → "Dev Containers: Reopen in Container"
 
 ## Robot (Jetson Orin Nano Super)
-- Image: Yahboom ROSMASTER A1 image (TODO: version/date)
-- ROS: Humble (TODO: native or Docker on this image?)
-- Own clone of this repo; pull from GitHub
+- Image: Yahboom factory image, pre-installed on the M.2 SSD (shipped in the box).
+  Hostname `yahboom`, user `jetson`. JetPack 6.2 (L4T R36.4.3), Ubuntu 22.04,
+  kernel 5.15.148-tegra. No NVIDIA L4T apt repo is configured, so `apt upgrade`
+  does not touch the kernel or BSP.
+- ROS: Humble **native** (`/opt/ros/humble`). Yahboom's docs say Orin boards don't
+  use Docker (Docker is only for Nano/RPi), although Docker is installed.
+  `rmw_cyclonedds_cpp` is installed (by Yahboom, 2025-12-05).
+- ROS apt source: `repo.huaweicloud.com/ros2` (Yahboom's mirror).
+- Factory state is the baseline: ~760 pending updates (~400 `ros-humble-*`) are
+  **deliberately not installed** until the factory stack has been checked. Log the
+  date in `decisions.md` when they are applied.
+- Login: Yahboom default credentials (see Yahboom docs, "SSH remote login").
+  Not changed yet, and Yahboom's own SSH key (`administrator@USER-20231007UV`) is
+  still in `authorized_keys`. **TODO: change both** once bring-up is stable.
+- Display: Yahboom's `/etc/X11/xorg.conf` forces a headless virtual DP-1 (custom
+  EDID) so remote desktop works without a monitor. **A physical DP monitor goes dark
+  once the desktop starts**; use remote desktop instead (below).
+- Desktop: GDM autologin as `jetson` on X11. ibus Pinyin removed from the input
+  sources (US keyboard only). Locale formats and timezone are still zh_CN / UTC+8.
+- Remote desktop: gnome-remote-desktop, VNC on 5900 (and RDP on 3389), same
+  password as the login. From the PC: Remmina → VNC → robot IP. **Only one VNC
+  session at a time**; a stale one gives "server closed connection". Fix:
+  `ssh a1 'systemctl --user restart gnome-remote-desktop'`. Wi-Fi only (not the
+  direct Ethernet link).
+- Factory teleop works out of the box (2026-11-13): see `hardware.md`.
+- Shutdown: desktop power menu or `ssh -t a1 sudo poweroff`; wait for the fan to
+  stop before switching off main power.
+- Own clone of this repo; pull from GitHub (TODO)
 - TODO: foxglove_bridge install
 
 ## Networking
-- TODO: Wi-Fi setup, ROS_DOMAIN_ID, DDS choice, clock sync (chrony)
+- Robot Wi-Fi: home network, 5 GHz, IP `192.168.4.46` (TODO: DHCP reservation in
+  the router for the robot's Wi-Fi MAC). The NM profile has `autoconnect-priority 10`
+  and `powersave 2` (off).
+- Robot hotspot `ROSMASTER-A1` (Yahboom default, starts at boot) is kept as a
+  **fallback** with `autoconnect-priority -10`, so it only comes up when home Wi-Fi
+  is absent. Yahboom docs list its default IP as 192.168.1.11 / 10.42.0.1.
+- Setting the Wi-Fi password over SSH: `sudo nmcli --ask` fails ("no secrets"), so use
+  `read -rsp` + `nmcli con mod <name> wifi-sec.psk "$p"` + `nmcli con up <name>`.
+- PC → robot SSH: key auth with the PC's `~/.ssh/id_ed25519` (on the **host**, not
+  the dev container). `~/.ssh/config` aliases:
+  - `a1` → Wi-Fi IP
+  - `a1-eth` → `10.42.0.232` via a USB-C Ethernet adapter on the PC with the NM
+    profile `robot-direct` (`ipv4.method shared`; the PC runs DHCP on that link).
+    This is the fallback when Wi-Fi is down.
+  - Both use `HostKeyAlias a1-robot` (ED25519 `<robot host key>`).
+- Latency: robot → router ~2 ms. The PC (Realtek RTL8852CE, `rtw89`) spikes to
+  ~170 ms even with NM powersave off. Probably driver power saving/ASPM; the fix needs
+  module options + reboot. Deferred: it only affects live viewing, not recording.
+- Use **host** terminals for SSH/git and **container** terminals for ROS.
+- TODO: ROS_DOMAIN_ID, DDS choice, clock sync (chrony)
 
 ## Data storage
 - Bags: `~/Projects/a1/data/` (sibling of this repo) on the PC (~100 GB free recommended)
@@ -50,3 +94,4 @@ Update it whenever the environment changes.
 |---|---|
 | 2026-11-11 | File created |
 | 2026-11-13 | Docker CE install, Humble dev container (pinned digest), setup-host.sh |
+| 2026-11-13 | Robot: first boot, Wi-Fi, SSH aliases, remote desktop, headless display notes |

@@ -13,3 +13,5 @@
 | 2026-11-11 | Cut ORB-SLAM3, radar, motion capture | ~10 focused days available |
 | 2026-11-13 | Pin dev container base to `osrf/ros:humble-desktop` digest `sha256:fb07245b…49c1e` | Moving tags would silently change the environment between runs |
 | 2026-11-13 | Docker CE from Docker's apt repo, not the snap | Snap confinement breaks bind mounts outside `$HOME` |
+| 2026-11-13 | Keep the robot on Yahboom's factory image; defer the ~760 pending apt updates | Establish a working factory baseline first, so later breakage can be attributed |
+| 2026-11-13 | Robot prefers home Wi-Fi; factory hotspot kept as a lower-priority fallback | Works on the home network, still reachable away from it |

@@ -16,7 +16,29 @@
 | Wheel encoders | On drive motor | | TODO: odometry topic, fusion with IMU? |
 
 ## Controller
-- Wireless gamepad; receiver plugged into the Jetson
+- Wireless gamepad; receiver plugged into the Jetson (`/dev/input/js0`)
+- Factory teleop: `ros2 launch yahboomcar_ctrl yahboomcar_joy_launch.py` (native on
+  the Orin). Starts `joy_node`, `yahboom_joy_A1` and `Ackman_driver_A1`.
+  Verified 2026-11-13: drive and steer work in low and high gears.
+- Startup: controller on → START (buzzer beeps) → START again to silence it → R2 to
+  unlock motion.
+
+| Control | Action |
+|---|---|
+| START | Buzzer on/off; wake controller from sleep |
+| R2 | Motion lock **toggle** (latching, *not* a deadman) |
+| Left stick up/down | Forward / backward |
+| Right stick left/right | Steer left / right |
+| L3 (press left stick) | Gear down (slower) |
+| R3 (press right stick) | Gear up (faster) |
+| R1 | Center servos |
+| D-pad left/right | Servo S1 (probably camera pan) |
+| D-pad up/down | Servo S2 (probably camera tilt). Don't use during SLAM runs |
+
+Source: Yahboom "Handle control" (https://www.yahboom.net/study/ROSMASTER-A1/16410).
+- **Safety gap:** no deadman and no speed cap beyond the gears. If the controller
+  link drops, nothing stops the robot automatically. The project teleop (speed cap +
+  deadman) replaces this before data collection.
 
 ## TODO during bring-up
 - [ ] Confirm topic names and rates for every sensor
