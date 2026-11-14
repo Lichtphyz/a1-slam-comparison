@@ -10,7 +10,7 @@
 ## Sensors
 | Sensor | Model | Key specs | Notes |
 |---|---|---|---|
-| LiDAR | Slamtec RPLIDAR C1 (upgrade; Yahboom default is T-mini) | 2D 360°, ~12 m range, ~10 Hz | Needs `RPLIDAR_TYPE=c1` in robot `~/.bashrc` (factory value was `tmini`). USB: CP210x `10c4:ea60`. Not yet tested |
+| LiDAR | Slamtec RPLIDAR C1 (upgrade; Yahboom default is T-mini) | 2D 360°, ~12 m range, ~10 Hz | Needs `RPLIDAR_TYPE=c1` in robot `~/.bashrc` (factory value was `tmini`). `/dev/rplidar`. Mounted rotated 180°. Details below |
 | Depth camera | Nuwa-HP60C (Angstrong) | Structured light (single IR camera), 0.2–4 m. Driver sets depth + RGB 640×480 @ 25 fps | Pan-tilt mount: lock during runs. No IMU listed. Details below |
 | IMU | 9-axis on Yahboom expansion board | | Published by the chassis driver: `imu/data_raw`, `imu/mag` (TODO: rate, frame) |
 | Wheel encoders | On drive motor | | Chassis driver publishes `vel_raw`, `joint_states` (TODO: odometry topic, fusion with IMU?) |
@@ -42,7 +42,7 @@ Source: Yahboom "Handle control" (https://www.yahboom.net/study/ROSMASTER-A1/164
   deadman) replaces this before data collection.
 
 ## TODO during bring-up
-- [ ] Confirm topic names and rates for every sensor
+- [ ] Confirm topic names and rates for every sensor (camera RGB + lidar done; depth/points, IMU, odom pending)
 - [x] Confirm depth is registered to the RGB frame (`is_Registration 1`; all camera topics use `ascamera_hp60c_color_0`)
 - [ ] Record the TF tree
 - [ ] Measure the minimum turning radius
@@ -77,12 +77,18 @@ Source: Yahboom "Handle control" (https://www.yahboom.net/study/ROSMASTER-A1/164
 | `1a86:7523` | CH340 serial | Yahboom control board (chassis, IMU, battery) |
 | `10c4:ea60` | Silicon Labs CP210x | RPLIDAR C1 |
 | `3482:6723` | Novatek "ASJ" | HP60C camera (libusb; no `/dev/video*`) |
-| `1a86:7522` | CH34x serial | Unknown, maybe the voice module |
+| `1a86:7522` | CH34x serial | Voice module (`/dev/myspeech`) |
 | `0d8c:0012` | C-Media USB audio | Speaker/mic |
 | `0079:181c` | DragonRise | Gamepad receiver |
 
-Serial ports show up as `/dev/ttyUSB0..2`, and their order can change between boots.
-TODO: check for Yahboom udev symlinks (e.g. `/dev/rplidar`).
+Serial ports show up as `/dev/ttyUSB0..2` in any order, but Yahboom's udev rules
+(`/etc/udev/rules.d/`) add stable symlinks by USB ID. Use these:
+
+| Symlink | Device |
+|---|---|
+| `/dev/rplidar` | CP210x `10c4:ea60` (lidar). A stray Yahboom rule also adds `/dev/ydlidar` for it |
+| `/dev/myserial` | CH340 `1a86:7523` (control board) |
+| `/dev/myspeech` | CH34x `1a86:7522` (voice module) |
 
 ### Depth camera (verified 2026-11-13)
 - Launch: `ros2 launch ascamera hp60c.launch.py` (domain 62). Firmware V01.19, SDK v1.2.28.
@@ -99,4 +105,34 @@ TODO: check for Yahboom udev symlinks (e.g. `/dev/rplidar`).
 - The RGB topic is `image`, not `image_raw`.
 - `ascamera_hp60c_color_0` is an optical frame (z forward, x right, y down). It is not
   yet linked to `base_link` in the camera-only launch. RViz: set Fixed Frame to it.
+- In Yahboom's full bringup the chain is `camera_link` → `ascamera_hp60c_camera_link_0`
+  (rpy π/2, π, π/2) → `ascamera_hp60c_color_0` (identity). `camera_link` is expected from
+  the robot model (TODO: confirm in the TF tree).
+
+### Lidar (verified 2026-11-14)
+- Lidar-only launch (no chassis driver): `ros2 launch sllidar_ros2 sllidar_c1_launch.py`,
+  or `view_sllidar_c1_launch.py` (same plus RViz). Package is in `library_ws`.
+- Driver defaults: `/dev/rplidar`, 460800 baud, `frame_id: laser`, `scan_mode: Standard`,
+  `angle_compensate: true`.
+
+| Field | Value | Notes |
+|---|---|---|
+| Topic | `/scan` | `sensor_msgs/LaserScan` |
+| Rate | 10.0 Hz | Very steady (±1 ms). C1 spec 8–12 Hz; 10 Hz is the chosen operating point |
+| frame_id | `laser` | |
+| Angle range | −π … +π | Full 360° |
+| angle_increment | 0.008739 rad (0.50°) | 720 bins from `angle_compensate`. The real sample rate is ~5 kHz, so ~500 measurements/rev (~0.72°) |
+| range_min / range_max | 0.05 m / 16.0 m | Driver values. C1 rated ~12 m, so treat longer ranges as unreliable |
+| Intensity | Yes | Shown by RViz's default LaserScan colouring |
+
+- **Mounting:** the lidar is rotated **180°** (for cable routing). Its 0° faces the robot's
+  back. Checked with a wall in front: nearest return at ±180° in `laser`, with off-axis
+  ranges matching a flat wall. Running the lidar alone in RViz with Fixed Frame `laser`
+  therefore shows the scene reversed.
+- Yahboom's static TF in `laser_bringup_launch.py`: `base_link` → `laser` =
+  x 0.0061, y 0, z 0.149, yaw 0, pitch π, roll π (= a 180° yaw). This matches the mount.
+- **Scan seam (tabled):** the array wraps at ±180° (robot front), but the revolution most
+  likely starts at the lidar's 0° (robot back), so motion discontinuities are probably
+  already behind the robot. Re-check if per-point de-skewing is ever enabled (it assumes
+  array order = time order). `sllidar_ros2` has no option to move the seam.
 
