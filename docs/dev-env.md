@@ -20,7 +20,7 @@ Update it whenever the environment changes.
   (`osrf/ros:humble-desktop` as of 2026-11-13). To update: pull the tag, get the new
   digest with `docker image inspect osrf/ros:humble-desktop --format '{{index .RepoDigests 0}}'`,
   change `FROM`, and log it in `decisions.md`.
-- Image adds: user `ros` (UID/GID 1000, passwordless sudo), colcon, rosdep, git;
+- Image adds: user `ros` (UID/GID 1000, passwordless sudo), colcon, rosdep, git, nano;
   `/opt/ros/humble/setup.bash` sourced in `.bashrc`
 - User/ownership: container runs as `ros`; Dev Containers remaps its UID to the host
   user's if that isn't 1000, so files in the repo stay owned by the host user
@@ -42,9 +42,12 @@ Update it whenever the environment changes.
   use Docker (Docker is only for Nano/RPi), although Docker is installed.
   `rmw_cyclonedds_cpp` is installed (by Yahboom, 2025-12-05).
 - ROS apt source: `repo.huaweicloud.com/ros2` (Yahboom's mirror).
-- Factory state is the baseline: ~760 pending updates (~400 `ros-humble-*`) are
-  **deliberately not installed** until the factory stack has been checked. Log the
-  date in `decisions.md` when they are applied.
+- Factory state is the baseline: pending updates (1022 after `apt-get update` on
+  2026-11-13, ~400+ `ros-humble-*`) are **deliberately not installed** until the
+  factory stack has been checked. Log the date in `decisions.md` when they are applied.
+- Installed since factory: `nano` (2026-11-13). The factory apt index was stale
+  (404s), so run `sudo apt-get update` before any `apt install`. Yahboom masked
+  `packagekit` (no background updates).
 - Login: Yahboom default credentials (see Yahboom docs, "SSH remote login").
   Not changed yet, and Yahboom's own SSH key (`administrator@USER-20231007UV`) is
   still in `authorized_keys`. **TODO: change both** once bring-up is stable.
@@ -95,3 +98,4 @@ Update it whenever the environment changes.
 | 2026-11-11 | File created |
 | 2026-11-13 | Docker CE install, Humble dev container (pinned digest), setup-host.sh |
 | 2026-11-13 | Robot: first boot, Wi-Fi, SSH aliases, remote desktop, headless display notes |
+| 2026-11-13 | nano added to the dev container image and installed on the robot |
