@@ -1,0 +1,54 @@
+{
+  "name": "a1-humble-dev",
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+
+  // Image user is UID/GID 1000. On a host with a different UID, Dev Containers
+  // remaps the user at startup so bind-mounted files stay owned by the host user.
+  "remoteUser": "ros",
+  "updateRemoteUserUID": true,
+
+  "workspaceFolder": "/ws",
+  "workspaceMount": "source=${localWorkspaceFolder},target=/ws,type=bind",
+
+  "mounts": [
+    // Bags and RTAB-Map databases live outside the repo (never in git).
+    "source=${localWorkspaceFolder}/../data,target=/data,type=bind",
+    // X11 socket for RViz/rqt (XWayland on Ubuntu 24.04).
+    "source=/tmp/.X11-unix,target=/tmp/.X11-unix,type=bind"
+  ],
+
+  "runArgs": [
+    "--net=host",        // DDS multicast discovery with the robot
+    "--ipc=host",        // Fast DDS shared-memory transport with host processes
+    "--device=/dev/dri", // GPU rendering for RViz
+    // /dev/dri access: host GIDs of 'video' (44) and 'render' (992 on this PC).
+    // render's GID differs between machines; setup-host.sh checks it.
+    "--group-add=44",
+    "--group-add=992"
+  ],
+
+  "containerEnv": {
+    "DISPLAY": "${localEnv:DISPLAY}",
+    "QT_X11_NO_MITSHM": "1"
+  },
+
+  // Runs on the host before the container starts: make sure ../data exists and
+  // let local-user X clients (the container user shares our UID) open windows.
+  "initializeCommand": "mkdir -p ../data && (xhost +SI:localuser:$(id -un) >/dev/null 2>&1 || true)",
+
+  // Name any host GIDs added via --group-add that the image doesn't know
+  // (e.g. render), so shells don't warn "cannot find name for group ID".
+  "postCreateCommand": "for g in $(id -G); do getent group $g >/dev/null || sudo groupadd -g $g host-gid-$g; done; rosdep update",
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-iot.vscode-ros",
+        "ms-python.python",
+        "ms-vscode.cpptools"
+      ]
+    }
+  }
+}
