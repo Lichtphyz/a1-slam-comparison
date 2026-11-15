@@ -2,7 +2,8 @@
 
 ## Robot: Yahboom ROSMASTER A1 (Ultimate kit)
 - Ackermann steering; 520 encoder drive motor; 20 kg digital steering servo
-- Steering angle is probably commanded, not measured (TODO: confirm)
+- Wheelbase 19.35 cm, track ≈ 17.4 cm, tyres 67 × 26 mm. Steering angle is reported by
+  the control board (probably commanded, not measured)
 
 ## Compute
 - NVIDIA Jetson Orin Nano Super 8GB
@@ -13,7 +14,7 @@
 | LiDAR | Slamtec RPLIDAR C1 (upgrade; Yahboom default is T-mini) | 2D 360°, ~12 m range, ~10 Hz | Needs `RPLIDAR_TYPE=c1` in robot `~/.bashrc` (factory value was `tmini`). `/dev/rplidar`. Mounted rotated 180°. Details below |
 | Depth camera | Nuwa-HP60C (Angstrong) | Structured light (single IR camera), 0.2–4 m. Driver sets depth + RGB 640×480 @ 25 fps | Pan-tilt mount: lock during runs. No IMU listed. Details below |
 | IMU | 9-axis on Yahboom expansion board | | Chassis driver: `imu/data_raw`, `imu/mag`, 10 Hz, frame `imu_link`. Axes fixed to REP 103 by a driver patch; accel scale not yet calibrated |
-| Wheel encoders | On drive motor | | Chassis driver publishes `vel_raw`, `joint_states` (TODO: odometry topic, fusion with IMU?) |
+| Wheel encoders | On drive motor | | `vel_raw` → `base_node_A1` → `/odom_raw` → EKF (+IMU) → `/odom`. See "Wheel odometry" below |
 | Battery | (TODO: pack spec from label) | Probably 3S Li-ion | Chassis driver publishes `voltage`. 12.10 V on 2026-11-13 after a short drive. Desktop launcher "Battery Voltage" on the robot |
 
 ## Controller
@@ -45,7 +46,7 @@ Source: Yahboom "Handle control" (https://www.yahboom.net/study/ROSMASTER-A1/164
 - [ ] Confirm topic names and rates for every sensor (camera RGB + lidar done; depth/points, IMU, odom pending)
 - [x] Confirm depth is registered to the RGB frame (`is_Registration 1`; all camera topics use `ascamera_hp60c_color_0`)
 - [ ] Record the TF tree
-- [ ] Measure the minimum turning radius
+- [x] Measure the minimum turning radius (full lock: rear-axle R ≈ 0.30 m left, 0.21 m right)
 
 ## Bring-up findings (phase 1, in progress)
 
@@ -150,4 +151,18 @@ Full method, data, and conversion formulas: [imu-axis-tests.md](imu-axis-tests.m
   accelerometer scale error until calibration.
 - Yahboom URDF: `imu_link` at `base_link` (−0.025, −0.034, −0.0165), rpy 0.
 - Flat-offset/mounting question is open: inspect the expansion board in the lower compartment.
+
+### Wheel odometry (tested 2026-11-14)
+Full details, formulas, and data: [odometry-tests.md](odometry-tests.md).
+- `/vel_raw` (10 Hz) is non-standard: `linear.x` = speed, **`linear.y` = steering angle in
+  degrees**, `angular.z` = board estimate that Yahboom marks invalid (unused).
+- `base_node_A1` integrates a bicycle model, `ω = v·tan(δ)/wheelbase`, into `/odom_raw`; the EKF
+  fuses it with `/imu/data` into `/odom` + TF `odom → base_footprint`.
+- Signs all correct (forward/reverse, left/right, reverse turns, steering only).
+- **`wheelbase` is 0.25 in the factory config, but the measured value is 0.1935.** Turning circles
+  give an **effective value ≈ 0.21 m** (both directions agree). The current setting under-reports
+  turns by ≈ 16 %.
+- Steering is asymmetric: effective ≈ 33° left vs ≈ 43° right (reported 35/45).
+- Straight-line drift ≈ 11.5 cm left over 4 m, repeatable (≈ 0.16° steering bias).
+- Steering holds its last angle and re-centres only when the drive wheels turn.
 
