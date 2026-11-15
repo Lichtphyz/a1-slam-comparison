@@ -12,7 +12,7 @@
 |---|---|---|---|
 | LiDAR | Slamtec RPLIDAR C1 (upgrade; Yahboom default is T-mini) | 2D 360°, ~12 m range, ~10 Hz | Needs `RPLIDAR_TYPE=c1` in robot `~/.bashrc` (factory value was `tmini`). `/dev/rplidar`. Mounted rotated 180°. Details below |
 | Depth camera | Nuwa-HP60C (Angstrong) | Structured light (single IR camera), 0.2–4 m. Driver sets depth + RGB 640×480 @ 25 fps | Pan-tilt mount: lock during runs. No IMU listed. Details below |
-| IMU | 9-axis on Yahboom expansion board | | Chassis driver: `imu/data_raw`, `imu/mag`, 10 Hz, frame `imu_link`. **Axes not REP 103**, see below |
+| IMU | 9-axis on Yahboom expansion board | | Chassis driver: `imu/data_raw`, `imu/mag`, 10 Hz, frame `imu_link`. Axes fixed to REP 103 by a driver patch; accel scale not yet calibrated |
 | Wheel encoders | On drive motor | | Chassis driver publishes `vel_raw`, `joint_states` (TODO: odometry topic, fusion with IMU?) |
 | Battery | (TODO: pack spec from label) | Probably 3S Li-ion | Chassis driver publishes `voltage`. 12.10 V on 2026-11-13 after a short drive. Desktop launcher "Battery Voltage" on the robot |
 
@@ -140,12 +140,14 @@ Serial ports show up as `/dev/ttyUSB0..2` in any order, but Yahboom's udev rules
 Full method, data, and conversion formulas: [imu-axis-tests.md](imu-axis-tests.md).
 - `/imu/data_raw`: 10 Hz (driver's single 0.1 s timer), frame `imu_link`, no raw
   orientation, all covariances 0. Gyro noise at rest ≈ ±0.005 rad/s.
-- **Axes:** gyro is x = left, y = back, z = up (+90° yaw). Accelerometer is x = left,
-  y = **forward**, z = up. They disagree in y, so no TF can fix both. Needs a remap in the driver
-  or a relay node.
+- **Axes (factory):** gyro x = left, y = back (+90° yaw); accelerometer x = left,
+  y = forward (mirrored), so the two disagreed. **Fixed 2026-11-14** by a 6-line driver
+  patch ([patch](patches/yahboomcar_bringup-imu-rep103.patch)): both are now REP 103,
+  verified.
 - **Gyro yaw scale ≈ 98%** (half-turn check). Yaw and the 2D EKF are probably fine.
 - **Accelerometer reads 8–15% high when tilted** (scale/cross-axis error).
-- So Madgwick roll/pitch (`/imu/data`) are **unreliable** for 3D use until fixed and calibrated.
+- Madgwick roll/pitch (`/imu/data`) should now have the right signs, but still carry the
+  accelerometer scale error until calibration.
 - Yahboom URDF: `imu_link` at `base_link` (−0.025, −0.034, −0.0165), rpy 0.
 - Flat-offset/mounting question is open: inspect the expansion board in the lower compartment.
 

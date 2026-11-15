@@ -1,8 +1,11 @@
-# IMU axis and scale tests (factory driver)
+# IMU axis and scale tests
 
-Supplement to [hardware.md](hardware.md) → "IMU". Tests run 2026-11-14 on the
-factory Yahboom image. Rerun them after any IMU driver or remap change, as the
-acceptance check.
+Supplement to [hardware.md](hardware.md) → "IMU". Tests run 2026-11-14, first on the
+factory Yahboom driver (results below), then again after the axis fix. Rerun them after
+any IMU driver or remap change, as the acceptance check.
+
+**Status: axes FIXED 2026-11-14** (driver patch, see "Fix applied" at the end).
+Accelerometer scale is not fixed yet.
 
 ## Setup
 - Source: `/imu/data_raw` from `Ackman_driver_A1` (Yahboom autostart, so **domain 0**):
@@ -77,8 +80,29 @@ Checked against every test above. After remapping, `imu_link` can stay aligned w
   until axes are fixed and the accelerometer is calibrated.
 
 ## To do (week 2)
-- Fix the axes/signs (driver or relay node), then rerun this whole test sheet.
+- ~~Fix the axes/signs~~ Done 2026-11-14 (below). Run the full sheet again after any driver change.
 - Multi-position accelerometer calibration (bias + scale per axis): flat, nose up/down,
   left/right side down, ideally upside down.
 - Consider a faster IMU rate (the driver uses one 0.1 s timer for everything).
 - Set sensible covariances (all 0 now) and `orientation_covariance[0] = -1` on the raw topic.
+
+## Fix applied (2026-11-14)
+- **Where:** Yahboom's driver on the robot (outside this repo):
+  `~/yahboomcar_ros2_ws/yahboomcar_ws/src/yahboomcar_bringup/yahboomcar_bringup/Ackman_driver_A1.py`,
+  IMU block around line 143. The original is kept next to it as `Ackman_driver_A1.py.orig`.
+- **Patch (versioned here):** [patches/yahboomcar_bringup-imu-rep103.patch](patches/yahboomcar_bringup-imu-rep103.patch)
+- **Change** (driver variables → REP 103):
+  `accel = (-ay, ax, -az)`, `gyro = (-gy, gx, gz)`.
+- **Build:** the package is **not** a symlink install, so after editing run
+  `cd ~/yahboomcar_ros2_ws/yahboomcar_ws && colcon build --packages-select yahboomcar_bringup`,
+  then reboot so the autostarted driver reloads it.
+- **Re-apply after a factory image restore:** `patch -p0` from `.../yahboomcar_ws/src`
+  (or copy the six lines by hand), then build as above.
+- **Verification:** front-right down / back-left up (nose down + right side down):
+  - static: accel x −1.58 / y +1.22 (moderate tilt), x −2.7 / y +3.6 (larger tilt). Both match REP (x−, y+).
+  - while tilting: gyro x + (to 0.35) and y + (to 0.22) together. Matches REP.
+  - Accel magnitude still high (≈10.4 at moderate tilt, ≈12 at ~25°), as expected, since the scale error isn't fixed.
+- **Downstream:** only Madgwick and the EKFs consume the IMU. Yaw (z) is unchanged, so
+  joystick driving and 2D odometry are unaffected. Roll/pitch should now be meaningful
+  (scale error aside).
+

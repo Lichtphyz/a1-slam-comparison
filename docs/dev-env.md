@@ -45,7 +45,8 @@ Update it whenever the environment changes.
 - Factory state is the baseline: pending updates (1022 after `apt-get update` on
   2026-11-13, ~400+ `ros-humble-*`) are **deliberately not installed** until the
   factory stack has been checked. Log the date in `decisions.md` when they are applied.
-- Installed since factory: `nano` (2026-11-13). The factory apt index was stale
+- Installed/changed since factory: `nano` (2026-11-13); `RPLIDAR_TYPE=c1` in `~/.bashrc`
+  (2026-11-13); IMU axis patch to `yahboomcar_bringup` (2026-11-14, see `imu-axis-tests.md`). The factory apt index was stale
   (404s), so run `sudo apt-get update` before any `apt install`. Yahboom masked
   `packagekit` (no background updates).
 - Login: Yahboom default credentials (see Yahboom docs, "SSH remote login").
@@ -68,8 +69,8 @@ Update it whenever the environment changes.
 - TODO: foxglove_bridge install
 
 ## Networking
-- Robot Wi-Fi: home network, 5 GHz, IP `192.168.4.46` (TODO: DHCP reservation in
-  the router for the robot's Wi-Fi MAC). The NM profile has `autoconnect-priority 10`
+- Robot Wi-Fi: home network, 5 GHz, IP `192.168.4.46`, reserved in the router (DHCP
+  reservation for the robot's Wi-Fi MAC). The NM profile has `autoconnect-priority 10`
   and `powersave 2` (off).
 - Robot hotspot `ROSMASTER-A1` (Yahboom default, starts at boot) is kept as a
   **fallback** with `autoconnect-priority -10`, so it only comes up when home Wi-Fi
