@@ -75,9 +75,9 @@ Checked against every test above. After remapping, `imu_link` can stay aligned w
 `base_link` (rpy 0), as Yahboom's URDF already assumes.
 
 ## Impact
-- **2D (EKF two_d_mode, yaw-rate driven):** probably fine. Yaw axis and scale are correct.
-- **Madgwick roll/pitch (`/imu/data`) and anything 3D (RGB-D, RTAB-Map 3D):** unreliable
-  until axes are fixed and the accelerometer is calibrated.
+- **2D (EKF two_d_mode, yaw-rate driven):** fine; yaw axis and scale were correct even before the fix.
+- **Madgwick roll/pitch (`/imu/data`) and anything 3D (RGB-D, RTAB-Map 3D):** were unreliable
+  with the factory axes. Axes are now fixed; the accelerometer scale error remains until calibrated.
 
 ## To do (week 2)
 - ~~Fix the axes/signs~~ Done 2026-11-14 (below). Run the full sheet again after any driver change.
@@ -96,7 +96,7 @@ Checked against every test above. After remapping, `imu_link` can stay aligned w
 - **Build:** the package is **not** a symlink install, so after editing run
   `cd ~/yahboomcar_ros2_ws/yahboomcar_ws && colcon build --packages-select yahboomcar_bringup`,
   then reboot so the autostarted driver reloads it.
-- **Re-apply after a factory image restore:** `patch -p0` from `.../yahboomcar_ws/src`
+- **Re-apply after a factory image restore:** `patch -p1 < <repo>/docs/patches/yahboomcar_bringup-imu-rep103.patch` from `.../yahboomcar_ws/src`
   (or copy the six lines by hand), then build as above.
 - **Verification:** front-right down / back-left up (nose down + right side down):
   - static: accel x −1.58 / y +1.22 (moderate tilt), x −2.7 / y +3.6 (larger tilt). Both match REP (x−, y+).
