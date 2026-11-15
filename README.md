@@ -33,7 +33,8 @@ projects/   one folder per project, each with its own plan, logs, results
 
 ## Getting started
 
-Setup is documented in [docs/dev-env.md](docs/dev-env.md).
+Setup is documented in [docs/dev-env.md](docs/dev-env.md). Useful links (Yahboom tutorials,
+ROS 2 docs, REPs) are collected in [docs/references.md](docs/references.md).
 
 ```bash
 # inside the Humble dev container, from the repo root

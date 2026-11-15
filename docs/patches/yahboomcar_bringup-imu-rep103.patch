@@ -1,0 +1,29 @@
+--- a/yahboomcar_bringup/yahboomcar_bringup/Ackman_driver_A1.py
++++ b/yahboomcar_bringup/yahboomcar_bringup/Ackman_driver_A1.py
+@@ -142,13 +142,22 @@
+ 		# Publish gyroscope data
+ 		imu.header.stamp = time_stamp.to_msg()
+ 		imu.header.frame_id = self.imu_link
+-		imu.linear_acceleration.x = ax*1.0
+-		imu.linear_acceleration.y = -ay*1.0
++		#imu.linear_acceleration.x = ax*1.0
++		#imu.linear_acceleration.y = -ay*1.0
++		#imu.linear_acceleration.z = -az*1.0
++		#imu.angular_velocity.x = gx*1.0
++		#imu.angular_velocity.y = gy*1.0
++		#imu.angular_velocity.z = gz*1.0
++		
++		# swapped x and y axes and directions after testing
++		imu.linear_acceleration.x = -ay*1.0
++		imu.linear_acceleration.y = ax*1.0
+ 		imu.linear_acceleration.z = -az*1.0
+-		imu.angular_velocity.x = gx*1.0
+-		imu.angular_velocity.y = gy*1.0
++		imu.angular_velocity.x = -gy*1.0
++		imu.angular_velocity.y = gx*1.0
+ 		imu.angular_velocity.z = gz*1.0
+ 
++
+ 		# imu.linear_acceleration.y = ay*1.0
+ 		# imu.linear_acceleration.z = -az*1.0
+ 		# imu.angular_velocity.x = -gx*1.0
