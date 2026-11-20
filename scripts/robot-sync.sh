@@ -46,6 +46,10 @@ space() {
 
 bags() {
   step "Bags: $ROBOT:~/$ROBOT_BAG_DIR/ -> $DATA_DIR/"
+  if ! ssh "$ROBOT" "test -d ~/$ROBOT_BAG_DIR"; then
+    echo "  nothing to copy: ~/$ROBOT_BAG_DIR doesn't exist on the robot yet"
+    return 0
+  fi
   mkdir -p "$DATA_DIR"
   rsync -a --partial --info=progress2,stats1 "${DRY[@]}" \
     "$ROBOT:$ROBOT_BAG_DIR/" "$DATA_DIR/"
