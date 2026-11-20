@@ -16,3 +16,5 @@
 | 2026-11-13 | Keep the robot on Yahboom's factory image; defer the ~760 pending apt updates | Establish a working factory baseline first, so later breakage can be attributed |
 | 2026-11-13 | Robot prefers home Wi-Fi; factory hotspot kept as a lower-priority fallback | Works on the home network, still reachable away from it |
 | 2026-11-14 | Fix IMU axes by patching Yahboom's `Ackman_driver_A1.py` in place (patch kept in `docs/patches/`) | Factory accel and gyro axes disagreed and weren't REP 103. Quickest fix that reaches every consumer (Madgwick, EKF). Move into our own package when building our bringup |
+| 2026-11-20 | Record pre-trip bags on a mock-up loop by manual teleop, with a taped start/end mark; final-track bags after the trip | Lets the laptop-only travel week tune SLAM on replay; start = end gives drift ground truth without a survey |
+| 2026-11-20 | Jetson stays home during the trip | Laptop replay covers all the trip work; onboard benchmarking can wait |
