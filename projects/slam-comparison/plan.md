@@ -19,6 +19,7 @@ Record the odometry source for every configuration.
 
 ## Method
 - Record bags once (MCAP, compressed images, 15 Hz), replay through every configuration offline.
+  Depth must be lossless (raw or `compressedDepth` PNG), never JPEG.
 - Scenarios: hallway, cluttered room, dim light, glass/mirrors (3–5 runs each).
 - Teleop: controller with speed cap and deadman button.
 
@@ -38,6 +39,8 @@ Record the odometry source for every configuration.
 - Low obstacle seen by the depth camera but missed by the lidar
 
 ## Schedule
+Travel week (laptop only): see [trip-plan.md](trip-plan.md).
+
 | Week | Focus |
 |---|---|
 | 1 | Dev container, robot bring-up, learn Yahboom stack, foxglove_bridge, teleop. **Gate:** reliable topics by end of week |
