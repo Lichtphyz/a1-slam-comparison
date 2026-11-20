@@ -53,9 +53,7 @@ Source: Yahboom "Handle control" (https://www.yahboom.net/study/ROSMASTER-A1/164
 ### Power-on checklist
 1. Wheels off the ground for any first test.
 2. Main power on.
-3. **USB hub switch on** (switch on the side of the hub). If it's off, the camera and
-   lidar don't appear in `lsusb` and their drivers wait forever.
-4. Gamepad on. Yahboom's autostart is already running the joystick driver (see below).
+3. Gamepad on. Yahboom's autostart is already running the joystick driver (see below).
 
 ### Software layout on the robot (factory)
 - Yahboom workspaces: `~/yahboomcar_ros2_ws/yahboomcar_ws` (main) and

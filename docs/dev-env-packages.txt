@@ -1,0 +1,26 @@
+# Packages added to the dev container image for SLAM/replay (apt versions are not pinned).
+# Generated 2026-11-20 from image a1-humble-dev (base osrf/ros@sha256:fb07245b...49c1e).
+# Regenerate after a rebuild: see docs/dev-env.md.
+ros-humble-compressed-depth-image-transport 2.5.5-1jammy.20261110.114326
+ros-humble-foxglove-bridge 3.6.3-1jammy.20261110.123757
+ros-humble-image-transport-plugins 2.5.5-1jammy.20261110.122018
+ros-humble-rosbag2-storage-mcap 0.15.17-1jammy.20261110.121520
+ros-humble-rqt-tf-tree 1.1.1-1jammy.20261110.114512
+ros-humble-rtabmap 0.23.14-2jammy.20261105.211859
+ros-humble-rtabmap-conversions 0.23.13-1jammy.20261110.114904
+ros-humble-rtabmap-costmap-plugins 0.23.13-1jammy.20261110.115046
+ros-humble-rtabmap-demos 0.23.13-1jammy.20261111.093902
+ros-humble-rtabmap-examples 0.23.13-1jammy.20261111.093902
+ros-humble-rtabmap-launch 0.23.13-1jammy.20261111.094046
+ros-humble-rtabmap-msgs 0.23.13-1jammy.20261105.204450
+ros-humble-rtabmap-odom 0.23.13-1jammy.20261111.091548
+ros-humble-rtabmap-python 0.23.13-1jammy.20261002.103716
+ros-humble-rtabmap-ros 0.23.13-1jammy.20261111.094436
+ros-humble-rtabmap-rviz-plugins 0.23.13-1jammy.20261110.140831
+ros-humble-rtabmap-slam 0.23.13-1jammy.20261111.091532
+ros-humble-rtabmap-sync 0.23.13-1jammy.20261110.121305
+ros-humble-rtabmap-util 0.23.13-1jammy.20261111.084629
+ros-humble-rtabmap-viz 0.23.13-1jammy.20261111.084710
+ros-humble-slam-toolbox 2.6.10-1jammy.20261110.140327
+ros-humble-tf2-tools 0.25.24-1jammy.20261105.224917
+evo 1.38.0 (pip, /opt/evo venv)

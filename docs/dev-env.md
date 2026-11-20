@@ -5,14 +5,19 @@ Update it whenever the environment changes.
 
 ## Host PC
 - OS: Ubuntu 24.04
-- Native tools: git, VS Code (+ Dev Containers extension), Docker, evo, Foxglove or Lichtblick
+- Native tools: git, VS Code (+ Dev Containers extension), Docker, Lichtblick
+  (`evo` lives in the dev container, not on the host)
 - Docker: Docker CE 29.9.3 from Docker's official apt repo (**not** the snap; its
   confinement breaks bind mounts). User added to the `docker` group (log out/in after).
 - Automated: `.devcontainer/setup-host.sh` installs Docker CE, adds the docker group,
   installs the Dev Containers extension, creates `../data`, pulls the pinned base,
   builds the image, and grants X11 access. It can be re-run and skips finished steps;
   after the docker-group step, log out/in and run it again.
-- TODO: evo, Foxglove/Lichtblick install steps
+- Lichtblick 1.30.0 (deliberately one release behind the newest, 1.31.0 from 2026-11-16):
+  download `lichtblick-1.30.0-linux-amd64.deb` from the GitHub releases page, check
+  sha256 `9ab2ce2a148886b7b92e2d43e5e841692192f677d1feae0df95f2b1ee388ab8e`, then
+  `sudo apt install ./lichtblick-1.30.0-linux-amd64.deb`. It opens bags directly
+  (Open local file) and connects live to `foxglove_bridge` (ws://<robot>:8765).
 
 ## ROS dev container (Humble)
 - Files: `.devcontainer/Dockerfile`, `.devcontainer/devcontainer.json`
@@ -22,6 +27,15 @@ Update it whenever the environment changes.
   change `FROM`, and log it in `decisions.md`.
 - Image adds: user `ros` (UID/GID 1000, passwordless sudo), colcon, rosdep, git, nano;
   `/opt/ros/humble/setup.bash` sourced in `.bashrc`
+- SLAM/replay tooling (added 2026-11-20): `rtabmap_ros`, `slam_toolbox`, `foxglove_bridge`,
+  `rosbag2_storage_mcap`, `image_transport_plugins` (decodes `compressedDepth`), `tf2_tools`,
+  `rqt_tf_tree`. apt versions aren't pinned, so the ones installed are listed in
+  [dev-env-packages.txt](dev-env-packages.txt). Regenerate it after any rebuild that changes them.
+- `evo` 1.38.0 in its own venv (`/opt/evo`), linked onto PATH (`evo_ape`, `evo_rpe`,
+  `evo_traj`, ...). It's kept out of the system Python so it can't replace the numpy that ROS's
+  Python packages were built against.
+- After changing the Dockerfile: in the container window, run "Dev Containers: Rebuild Container"
+  (the Docker layer cache makes it quick if `docker build .devcontainer` already ran).
 - User/ownership: container runs as `ros`; Dev Containers remaps its UID to the host
   user's if that isn't 1000, so files in the repo stay owned by the host user
 - Mounts: repo → `/ws` (workspace folder); `../data` → `/data`; `/tmp/.X11-unix`
@@ -91,7 +105,15 @@ Update it whenever the environment changes.
 - TODO: ROS_DOMAIN_ID, DDS choice, clock sync (chrony)
 
 ## Data storage
-- Bags: `~/Projects/a1/data/` (sibling of this repo) on the PC (~100 GB free recommended)
+- Bags: `~/Projects/a1/data/` (sibling of this repo) on the PC (~100 GB free recommended).
+  In the dev container it's `/data`.
+- Robot → PC copy: `scripts/robot-sync.sh` (run on the host):
+  - `space`: robot disk space + bag folder size
+  - `bags`: robot `~/bags/` → `~/Projects/a1/data/bags/`
+  - `vendor`: snapshot of Yahboom URDF/launch/params + robot env and package list →
+    `~/Projects/a1/vendor/yahboom-<date>/`
+  - `-n` for a dry run. It never deletes, and partial copies resume.
+- Vendor snapshots: `~/Projects/a1/vendor/` (outside git; reference them by date in `run_log.md`).
 
 ## Change log
 | Date | Change |
@@ -100,3 +122,4 @@ Update it whenever the environment changes.
 | 2026-11-13 | Docker CE install, Humble dev container (pinned digest), setup-host.sh |
 | 2026-11-13 | Robot: first boot, Wi-Fi, SSH aliases, remote desktop, headless display notes |
 | 2026-11-13 | nano added to the dev container image and installed on the robot |
+| 2026-11-20 | SLAM/replay tooling + evo in the container; Lichtblick on the host; robot-sync.sh |
