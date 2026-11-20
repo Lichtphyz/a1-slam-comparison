@@ -117,6 +117,9 @@ Update it whenever the environment changes.
   ~170 ms even with NM powersave off. Probably driver power saving/ASPM; the fix needs
   module options + reboot. Deferred: it only affects live viewing, not recording.
 - Use **host** terminals for SSH/git and **container** terminals for ROS.
+- Editing on the robot: VS Code **Remote-SSH** (extension `ms-vscode-remote.remote-ssh` on the
+  PC) → "Remote-SSH: Connect to Host…" → `a1`. Installs VS Code Server to `~/.vscode-server`
+  on the robot. Close that window while recording (it uses Jetson RAM/CPU).
 - TODO: ROS_DOMAIN_ID, DDS choice, clock sync (chrony)
 
 ## Data storage
