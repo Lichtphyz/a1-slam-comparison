@@ -18,3 +18,4 @@
 | 2026-11-14 | Fix IMU axes by patching Yahboom's `Ackman_driver_A1.py` in place (patch kept in `docs/patches/`) | Factory accel and gyro axes disagreed and weren't REP 103. Quickest fix that reaches every consumer (Madgwick, EKF). Move into our own package when building our bringup |
 | 2026-11-20 | Record pre-trip bags on a mock-up loop by manual teleop, with a taped start/end mark; final-track bags after the trip | Lets the laptop-only travel week tune SLAM on replay; start = end gives drift ground truth without a survey |
 | 2026-11-20 | Jetson stays home during the trip | Laptop replay covers all the trip work; onboard benchmarking can wait |
+| 2026-11-20 | Disable Yahboom's joystick autostart; start the full stack with a desktop button instead | The full bringup contains its own chassis driver; two drivers on one serial port corrupt IMU/odometry. Starting deliberately also gives a known state for each recording session |

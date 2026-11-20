@@ -59,7 +59,10 @@ Update it whenever the environment changes.
 - Factory state is the baseline: pending updates (1022 after `apt-get update` on
   2026-11-13, ~400+ `ros-humble-*`) are **deliberately not installed** until the
   factory stack has been checked. Log the date in `decisions.md` when they are applied.
-- Installed/changed since factory: `nano` (2026-11-13); `RPLIDAR_TYPE=c1` in `~/.bashrc`
+- Installed/changed since factory: removed unused public Docker images (Dify, Open WebUI,
+  Label Studio, etc.; kept Yahboom's private `ros2-kilted-release` image) and trimmed
+  `/var/log/syslog` (2026-11-20; `logrotate` isn't installed, so it will grow again);
+  joystick autostart disabled (2026-11-20); `nano` (2026-11-13); `RPLIDAR_TYPE=c1` in `~/.bashrc`
   (2026-11-13); IMU axis patch to `yahboomcar_bringup` (2026-11-14, see `imu-axis-tests.md`). The factory apt index was stale
   (404s), so run `sudo apt-get update` before any `apt install`. Yahboom masked
   `packagekit` (no background updates).
@@ -77,6 +80,18 @@ Update it whenever the environment changes.
   `ssh a1 'systemctl --user restart gnome-remote-desktop'`. Wi-Fi only (not the
   direct Ethernet link).
 - Factory teleop works out of the box (2026-11-13): see `hardware.md`.
+- **Startup (since 2026-11-20):** Yahboom's `Handle_ctrl` joystick autostart is
+  **disabled** (`~/.config/autostart/sh-1.desktop`, `X-GNOME-Autostart-enabled=false`;
+  original kept as `.sh-1.desktop.orig-2026-11-20`). `Servo_Init` (camera servo
+  centring + USB audio) stays enabled. The robot runs no ROS stack until started:
+  - Desktop **Robot Bringup** button: full stack (`yahboomcar_nav laser_bringup_launch.py`)
+    plus the camera (`ascamera hp60c.launch.py`) in two terminal windows, using the
+    `~/.bashrc` env (domain 62). It refuses to start if a chassis driver is already running.
+  - Desktop **Robot Stop** button: clean shutdown of all of it (use this rather than just
+    closing windows, which can leave nodes holding the serial port).
+  - Scripts are versioned in `robot/desktop/` and installed to `~/a1-tools/` on the robot
+    by `robot/desktop/install.sh` (run from the PC).
+  - To restore Yahboom's behaviour: set `X-GNOME-Autostart-enabled=true` again.
 - Shutdown: desktop power menu or `ssh -t a1 sudo poweroff`; wait for the fan to
   stop before switching off main power.
 - Own clone of this repo; pull from GitHub (TODO)
@@ -123,3 +138,4 @@ Update it whenever the environment changes.
 | 2026-11-13 | Robot: first boot, Wi-Fi, SSH aliases, remote desktop, headless display notes |
 | 2026-11-13 | nano added to the dev container image and installed on the robot |
 | 2026-11-20 | SLAM/replay tooling + evo in the container; Lichtblick on the host; robot-sync.sh |
+| 2026-11-20 | Robot: Yahboom joystick autostart disabled; Robot Bringup/Stop desktop buttons; unused public Docker images removed and syslog trimmed (6→18 GB free) |

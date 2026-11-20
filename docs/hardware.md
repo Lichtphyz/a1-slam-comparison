@@ -53,7 +53,8 @@ Source: Yahboom "Handle control" (https://www.yahboom.net/study/ROSMASTER-A1/164
 ### Power-on checklist
 1. Wheels off the ground for any first test.
 2. Main power on.
-3. Gamepad on. Yahboom's autostart is already running the joystick driver (see below).
+3. Gamepad on. Then double-click **Robot Bringup** on the robot desktop (the joystick
+   autostart is disabled since 2026-11-20; see `dev-env.md`). **Robot Stop** before power-off.
 
 ### Software layout on the robot (factory)
 - Yahboom workspaces: `~/yahboomcar_ros2_ws/yahboomcar_ws` (main) and
@@ -61,7 +62,7 @@ Source: Yahboom "Handle control" (https://www.yahboom.net/study/ROSMASTER-A1/164
 - `~/.bashrc` sets `ROS_DOMAIN_ID=62`, `RMW_IMPLEMENTATION=rmw_cyclonedds_cpp`,
   `ROBOT_TYPE=A1`, `RPLIDAR_TYPE=c1` (changed from `tmini`, 2026-11-13),
   `CAMERA_TYPE=nuwa`, and sources both workspaces. New terminals print a summary line.
-- **Autostart** (`~/.config/autostart`): `Handle_ctrl` runs
+- **Autostart** (`~/.config/autostart`), *factory behaviour, `Handle_ctrl` disabled 2026-11-20*: `Handle_ctrl` runs
   `yahboomcar_joy_launch.py` at login, and `Servo_Init` runs `servo_init.sh`.
   The autostart does **not** read `~/.bashrc`, so the joystick/chassis driver runs on
   **domain 0 with the default DDS**, while terminals are on domain 62. Inspect it with
