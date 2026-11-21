@@ -59,7 +59,8 @@ Update it whenever the environment changes.
 - Factory state is the baseline: pending updates (1022 after `apt-get update` on
   2026-11-13, ~400+ `ros-humble-*`) are **deliberately not installed** until the
   factory stack has been checked. Log the date in `decisions.md` when they are applied.
-- Installed/changed since factory: removed unused public Docker images (Dify, Open WebUI,
+- Installed/changed since factory: `/data` partition on the unused SSD space (2026-11-20);
+  removed unused public Docker images (Dify, Open WebUI,
   Label Studio, etc.; kept Yahboom's private `ros2-kilted-release` image) and trimmed
   `/var/log/syslog` (2026-11-20; `logrotate` isn't installed, so it will grow again);
   joystick autostart disabled (2026-11-20); `nano` (2026-11-13); `RPLIDAR_TYPE=c1` in `~/.bashrc`
@@ -92,6 +93,15 @@ Update it whenever the environment changes.
   - Scripts are versioned in `robot/desktop/` and installed to `~/a1-tools/` on the robot
     by `robot/desktop/install.sh` (run from the PC).
   - To restore Yahboom's behaviour: set `X-GNOME-Autostart-enabled=true` again.
+- **Data partition (2026-11-20):** the 256 GB SSD had ~162 GB unallocated after the 93 GB system
+  partition (Yahboom's image is sized for a smaller disk). New partition `nvme0n1p16` (label
+  `a1data`, ext4, 150.7 GiB) is mounted at **`/data`** via `/etc/fstab` (UUID, `nofail`, 10 s
+  device timeout, so boot never blocks on it). `~/bags` is a symlink to `/data/bags`.
+  - The backup GPT at the end of the disk was stale (old disk GUID, bad CRC). It was rebuilt from the
+    main table while adding p16; `sgdisk -v` now reports no problems.
+  - Pre-change backups (main GPT via `sgdisk --backup`, first 1 MiB, `parted` layout) are in
+    `~/Projects/a1/vendor/robot-disk-backup-2026-11-20/` on the PC and in `~` on the robot.
+    `/etc/fstab.bak-2026-11-20` on the robot.
 - Shutdown: desktop power menu or `ssh -t a1 sudo poweroff`; wait for the fan to
   stop before switching off main power.
 - Own clone of this repo; pull from GitHub (TODO)
@@ -153,4 +163,5 @@ Update it whenever the environment changes.
 | 2026-11-13 | Robot: first boot, Wi-Fi, SSH aliases, remote desktop, headless display notes |
 | 2026-11-13 | nano added to the dev container image and installed on the robot |
 | 2026-11-20 | SLAM/replay tooling + evo in the container; Lichtblick on the host; robot-sync.sh |
+| 2026-11-20 | Robot: 150 GB `/data` partition for bags (backup GPT repaired); Wi-Fi 5 GHz preference |
 | 2026-11-20 | Robot: Yahboom joystick autostart disabled; Robot Bringup/Stop desktop buttons; unused public Docker images removed and syslog trimmed (6→18 GB free) |
