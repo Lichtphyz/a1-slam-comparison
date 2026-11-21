@@ -101,6 +101,12 @@ Update it whenever the environment changes.
 - Robot Wi-Fi: home network, 5 GHz, IP `192.168.4.46`, reserved in the router (DHCP
   reservation for the robot's Wi-Fi MAC). The NM profile has `autoconnect-priority 10`
   and `powersave 2` (off).
+- **Band preference (2026-11-20):** profile `home-wifi-5G` (band `a`, priority 20) is
+  tried first; `home-wifi` (any band, priority 10) is the fallback. NetworkManager only
+  picks at connect time, so after moving the robot near a 5 GHz node, reconnect or reboot to switch.
+  Check the band with `iw dev wlP1p1s0 link` (freq 5xxx = 5 GHz).
+- Measured 2026-11-20 on 2.4 GHz (robot far from the router): robot→PC ≈ 4.4 MB/s, PC→robot
+  ≈ 1 MB/s, ping avg 8.7 ms. Copy bags over Ethernet (`ROBOT=a1-eth scripts/robot-sync.sh bags`).
 - Robot hotspot `ROSMASTER-A1` (Yahboom default, starts at boot) is kept as a
   **fallback** with `autoconnect-priority -10`, so it only comes up when home Wi-Fi
   is absent. Yahboom docs list its default IP as 192.168.1.11 / 10.42.0.1.
