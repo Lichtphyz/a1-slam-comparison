@@ -61,7 +61,9 @@ Corrected `base_link → camera` position (lens): **x ≈ 0.114 m, y 0, z ≈ 0.
   knocked the camera off USB (2026-11-20); the cable needs slack/strain relief.
 
 **Fit-together test** (RViz, Fixed Frame `odom`, drive a slow circle; walls should stay still):
-*pending*.
+*pending*. Layout: `rviz2 -d ~/a1-tools/drive_test.rviz` on the robot (versioned in
+`robot/rviz/drive_test.rviz`). It keeps a 20 s scan trail in `odom`, so good odometry gives crisp
+walls and heading/scale errors show as smeared or doubled walls.
 
 ## Camera intrinsics (HP60C)
 - Factory values vs. measured: TODO (use `camera_info` from the bags as the factory reference).
