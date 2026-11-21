@@ -105,8 +105,14 @@ Update it whenever the environment changes.
   tried first; `home-wifi` (any band, priority 10) is the fallback. NetworkManager only
   picks at connect time, so after moving the robot near a 5 GHz node, reconnect or reboot to switch.
   Check the band with `iw dev wlP1p1s0 link` (freq 5xxx = 5 GHz).
-- Measured 2026-11-20 on 2.4 GHz (robot far from the router): robot→PC ≈ 4.4 MB/s, PC→robot
-  ≈ 1 MB/s, ping avg 8.7 ms. Copy bags over Ethernet (`ROBOT=a1-eth scripts/robot-sync.sh bags`).
+- Measured 2026-11-20 (robot away from the router), over SSH:
+
+  | Band | Robot→PC | PC→robot | Ping avg/max |
+  |---|---|---|---|
+  | 2.4 GHz | 4.4 MB/s | 1.0 MB/s | 8.7 / 24 ms |
+  | 5 GHz (after switching) | 9.4 MB/s | 11.6 MB/s | 5.1 / 16 ms |
+
+  Enough for live scan/TF/map + compressed images. Raw RGB-D (~38 MB/s) needs onboard processing. Copy bags over Ethernet (`ROBOT=a1-eth scripts/robot-sync.sh bags`).
 - Robot hotspot `ROSMASTER-A1` (Yahboom default, starts at boot) is kept as a
   **fallback** with `autoconnect-priority -10`, so it only comes up when home Wi-Fi
   is absent. Yahboom docs list its default IP as 192.168.1.11 / 10.42.0.1.
