@@ -15,6 +15,27 @@ RUN groupadd --gid ${USER_GID} ${USERNAME} \
  && chmod 0440 /etc/sudoers.d/${USERNAME} \
  && rm -rf /var/lib/apt/lists/*
 
+# SLAM, bag replay, and visualization tooling for the slam-comparison project.
+# apt versions come from the ROS repo at build time (not pinned); the versions
+# installed are recorded in docs/dev-env.md.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+      ros-humble-rtabmap-ros \
+      ros-humble-slam-toolbox \
+      ros-humble-foxglove-bridge \
+      ros-humble-rosbag2-storage-mcap \
+      ros-humble-image-transport-plugins \
+      ros-humble-tf2-tools \
+      ros-humble-rqt-tf-tree \
+      python3-venv \
+ && rm -rf /var/lib/apt/lists/*
+
+# evo (trajectory evaluation) in its own venv, so its numpy can't replace the one
+# ROS Python packages (cv_bridge etc.) were built against. Commands linked onto PATH.
+RUN python3 -m venv /opt/evo \
+ && /opt/evo/bin/pip install --no-cache-dir evo==1.38.0 \
+ && ln -s /opt/evo/bin/evo_* /usr/local/bin/
+
 # Source ROS in every interactive shell
 RUN echo "source /opt/ros/humble/setup.bash" >> /home/${USERNAME}/.bashrc
 

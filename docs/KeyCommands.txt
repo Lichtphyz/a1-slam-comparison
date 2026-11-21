@@ -1,0 +1,4 @@
+# one-line way to get a container shell from a host terminal in a VSCode window
+docker exec -it -u ros -w /ws $(docker ps -qf "label=devcontainer.local_folder=$PWD") bash
+
+

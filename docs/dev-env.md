@@ -5,14 +5,19 @@ Update it whenever the environment changes.
 
 ## Host PC
 - OS: Ubuntu 24.04
-- Native tools: git, VS Code (+ Dev Containers extension), Docker, evo, Foxglove or Lichtblick
+- Native tools: git, VS Code (+ Dev Containers extension), Docker, Lichtblick
+  (`evo` lives in the dev container, not on the host)
 - Docker: Docker CE 29.9.3 from Docker's official apt repo (**not** the snap; its
   confinement breaks bind mounts). User added to the `docker` group (log out/in after).
 - Automated: `.devcontainer/setup-host.sh` installs Docker CE, adds the docker group,
   installs the Dev Containers extension, creates `../data`, pulls the pinned base,
   builds the image, and grants X11 access. It can be re-run and skips finished steps;
   after the docker-group step, log out/in and run it again.
-- TODO: evo, Foxglove/Lichtblick install steps
+- Lichtblick 1.30.0 (deliberately one release behind the newest, 1.31.0 from 2026-11-16):
+  download `lichtblick-1.30.0-linux-amd64.deb` from the GitHub releases page, check
+  sha256 `9ab2ce2a148886b7b92e2d43e5e841692192f677d1feae0df95f2b1ee388ab8e`, then
+  `sudo apt install ./lichtblick-1.30.0-linux-amd64.deb`. It opens bags directly
+  (Open local file) and connects live to `foxglove_bridge` (ws://<robot>:8765).
 
 ## ROS dev container (Humble)
 - Files: `.devcontainer/Dockerfile`, `.devcontainer/devcontainer.json`
@@ -22,6 +27,15 @@ Update it whenever the environment changes.
   change `FROM`, and log it in `decisions.md`.
 - Image adds: user `ros` (UID/GID 1000, passwordless sudo), colcon, rosdep, git, nano;
   `/opt/ros/humble/setup.bash` sourced in `.bashrc`
+- SLAM/replay tooling (added 2026-11-20): `rtabmap_ros`, `slam_toolbox`, `foxglove_bridge`,
+  `rosbag2_storage_mcap`, `image_transport_plugins` (decodes `compressedDepth`), `tf2_tools`,
+  `rqt_tf_tree`. apt versions aren't pinned, so the ones installed are listed in
+  [dev-env-packages.txt](dev-env-packages.txt). Regenerate it after any rebuild that changes them.
+- `evo` 1.38.0 in its own venv (`/opt/evo`), linked onto PATH (`evo_ape`, `evo_rpe`,
+  `evo_traj`, ...). It's kept out of the system Python so it can't replace the numpy that ROS's
+  Python packages were built against.
+- After changing the Dockerfile: in the container window, run "Dev Containers: Rebuild Container"
+  (the Docker layer cache makes it quick if `docker build .devcontainer` already ran).
 - User/ownership: container runs as `ros`; Dev Containers remaps its UID to the host
   user's if that isn't 1000, so files in the repo stay owned by the host user
 - Mounts: repo → `/ws` (workspace folder); `../data` → `/data`; `/tmp/.X11-unix`
@@ -45,7 +59,10 @@ Update it whenever the environment changes.
 - Factory state is the baseline: pending updates (1022 after `apt-get update` on
   2026-11-13, ~400+ `ros-humble-*`) are **deliberately not installed** until the
   factory stack has been checked. Log the date in `decisions.md` when they are applied.
-- Installed/changed since factory: `nano` (2026-11-13); `RPLIDAR_TYPE=c1` in `~/.bashrc`
+- Installed/changed since factory: removed unused public Docker images (Dify, Open WebUI,
+  Label Studio, etc.; kept Yahboom's private `ros2-kilted-release` image) and trimmed
+  `/var/log/syslog` (2026-11-20; `logrotate` isn't installed, so it will grow again);
+  joystick autostart disabled (2026-11-20); `nano` (2026-11-13); `RPLIDAR_TYPE=c1` in `~/.bashrc`
   (2026-11-13); IMU axis patch to `yahboomcar_bringup` (2026-11-14, see `imu-axis-tests.md`). The factory apt index was stale
   (404s), so run `sudo apt-get update` before any `apt install`. Yahboom masked
   `packagekit` (no background updates).
@@ -63,6 +80,18 @@ Update it whenever the environment changes.
   `ssh a1 'systemctl --user restart gnome-remote-desktop'`. Wi-Fi only (not the
   direct Ethernet link).
 - Factory teleop works out of the box (2026-11-13): see `hardware.md`.
+- **Startup (since 2026-11-20):** Yahboom's `Handle_ctrl` joystick autostart is
+  **disabled** (`~/.config/autostart/sh-1.desktop`, `X-GNOME-Autostart-enabled=false`;
+  original kept as `.sh-1.desktop.orig-2026-11-20`). `Servo_Init` (camera servo
+  centring + USB audio) stays enabled. The robot runs no ROS stack until started:
+  - Desktop **Robot Bringup** button: full stack (`yahboomcar_nav laser_bringup_launch.py`)
+    plus the camera (`ascamera hp60c.launch.py`) in two terminal windows, using the
+    `~/.bashrc` env (domain 62). It refuses to start if a chassis driver is already running.
+  - Desktop **Robot Stop** button: clean shutdown of all of it (use this rather than just
+    closing windows, which can leave nodes holding the serial port).
+  - Scripts are versioned in `robot/desktop/` and installed to `~/a1-tools/` on the robot
+    by `robot/desktop/install.sh` (run from the PC).
+  - To restore Yahboom's behaviour: set `X-GNOME-Autostart-enabled=true` again.
 - Shutdown: desktop power menu or `ssh -t a1 sudo poweroff`; wait for the fan to
   stop before switching off main power.
 - Own clone of this repo; pull from GitHub (TODO)
@@ -88,10 +117,21 @@ Update it whenever the environment changes.
   ~170 ms even with NM powersave off. Probably driver power saving/ASPM; the fix needs
   module options + reboot. Deferred: it only affects live viewing, not recording.
 - Use **host** terminals for SSH/git and **container** terminals for ROS.
+- Editing on the robot: VS Code **Remote-SSH** (extension `ms-vscode-remote.remote-ssh` on the
+  PC) → "Remote-SSH: Connect to Host…" → `a1`. Installs VS Code Server to `~/.vscode-server`
+  on the robot. Close that window while recording (it uses Jetson RAM/CPU).
 - TODO: ROS_DOMAIN_ID, DDS choice, clock sync (chrony)
 
 ## Data storage
-- Bags: `~/Projects/a1/data/` (sibling of this repo) on the PC (~100 GB free recommended)
+- Bags: `~/Projects/a1/data/` (sibling of this repo) on the PC (~100 GB free recommended).
+  In the dev container it's `/data`.
+- Robot → PC copy: `scripts/robot-sync.sh` (run on the host):
+  - `space`: robot disk space + bag folder size
+  - `bags`: robot `~/bags/` → `~/Projects/a1/data/bags/`
+  - `vendor`: snapshot of Yahboom URDF/launch/params + robot env and package list →
+    `~/Projects/a1/vendor/yahboom-<date>/`
+  - `-n` for a dry run. It never deletes, and partial copies resume.
+- Vendor snapshots: `~/Projects/a1/vendor/` (outside git; reference them by date in `run_log.md`).
 
 ## Change log
 | Date | Change |
@@ -100,3 +140,5 @@ Update it whenever the environment changes.
 | 2026-11-13 | Docker CE install, Humble dev container (pinned digest), setup-host.sh |
 | 2026-11-13 | Robot: first boot, Wi-Fi, SSH aliases, remote desktop, headless display notes |
 | 2026-11-13 | nano added to the dev container image and installed on the robot |
+| 2026-11-20 | SLAM/replay tooling + evo in the container; Lichtblick on the host; robot-sync.sh |
+| 2026-11-20 | Robot: Yahboom joystick autostart disabled; Robot Bringup/Stop desktop buttons; unused public Docker images removed and syslog trimmed (6→18 GB free) |
