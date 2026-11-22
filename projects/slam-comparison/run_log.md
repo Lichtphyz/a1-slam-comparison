@@ -4,3 +4,39 @@ One row per recorded run. Bags live in `~/Projects/a1/data/` (sibling of this re
 
 | Run ID | Date | Scenario | Route | Bag file | Git commit | Notes |
 |---|---|---|---|---|---|---|
+| S01 | 2026-11-20 19:53 | Static calibration (mock-up, not final track) | Stationary, squared to flat wall | `static_wall_20261120_1953` (2.4 GB, 68.3 s, sqlite3) | `3f9594e` (main) | See notes below |
+
+### S01 notes: static_wall_20261120_1953
+- Purpose: calibration. Wall/floor fits for camera and lidar yaw, camera pitch and height; IMU at rest.
+- Setup: robot squared to a flat wall. **Front wheels 683 mm from the wall** (measured 5 cm above
+  the floor), right side possibly +1 mm (≈ 0.3° yaw). Open floor between robot and wall.
+- Robot state: Yahboom factory stack via Robot Bringup (`laser_bringup_launch.py` + `hp60c.launch.py`),
+  IMU axis patch applied, factory wheelbase 0.25 and factory camera TF (known wrong, see
+  calibration.md). Camera tilt 8.5° down. Vendor snapshot: `vendor/yahboom-2026-11-20`.
+- Raw images (no compression); `/points` not recorded (rebuild from depth + camera_info).
+- Rates: scan 10.0 Hz, RGB/depth 24.0 Hz (no dropouts), IMU/odom 10 Hz. `/tf_static` and
+  `/robot_description` captured.
+- Conditions: warm artificial light, many sources. Charger not connected.
+- Copied to laptop: `~/Projects/a1/data/bags/static_wall_20261120_1953/`.
+
+## 2026-11-21: mock-up driving bags
+
+Common to all rows below unless noted: Yahboom factory stack via Robot Bringup (IMU axis patch,
+factory wheelbase 0.25, factory camera TF, camera tilt 8.5° down); raw images, no `/points`; same
+16 topics as S01; sqlite3; recorded to robot `/data/bags`, copied over Ethernet 2026-11-21 (md5 verified).
+Lighting: relatively low warm overhead light, other lights off to the side (indirect), except H01.
+Steering: Yahboom default (full-lock-or-nothing) for D01; from L01 on, the joystick node was restarted
+with `yspeed_limit 0.225` (proportional 0–45° at slow gear only).
+
+| Run ID | Date | Scenario | Route | Bag file | Git commit | Notes |
+|---|---|---|---|---|---|---|
+| D00 | 2026-11-21 18:55 | Distance scale | 2 m line | `2m_LINE_TEST20261121_1855` | `3f9594e` | **Discarded, deleted.** Test went wrong, and Ctrl+C didn't reach the recorder (stopped remotely, 179 s) |
+| D01 | 2026-11-21 19:04 | Distance scale | Straight 2 m along a tape line | `2m_LINE_TEST20261121_1904` (925 MiB, 27.4 s) | `3f9594e` | Brief pause at ~1.9 m; final 2.00 m ±1–2 cm. Cam 22.9 Hz |
+| L01 | 2026-11-21 19:30 | Loop | One lap, start/end on X | `loop1_20261121_1930` (1.5 GiB, 45.3 s) | `3f9594e` | End ≈ 5–6 cm to the side of X (estimate, heading not measured). Cam 23.6 Hz |
+| L02 | 2026-11-21 19:34 | Loop | Two laps (attempt) | `LOOP_220261121_1934` (1.1 GiB, 34.2 s) | `3f9594e` | **Aborted attempt, kept**, not part of the planned set |
+| L03 | 2026-11-21 19:36 | Loop | Two laps, start/end on X | `LOOP_2a20261121_1936` (2.1 GiB, 60.8 s) | `3f9594e` | End ≈ 2.5 cm from start. Cam 23.7 Hz |
+| F01 | 2026-11-21 19:40 | Figure-8 | Around 2 small obstacles | `FIGURE_820261121_1940` (3.6 GiB, 104.2 s) | `3f9594e` | End within ~10 cm of start (no mark). Recording ran on after the drive (stopped remotely). Cam 24.3 Hz |
+| T01 | 2026-11-21 19:49 | Low obstacles | Slow approach 1.5 → 0.2 m to a row of 6 block towers | `TOWERS_A20261121_1949` (2.0 GiB, 58.3 s) | `3f9594e` | Towers 7.0 / 10.5 / 14.0 / 17.5 / 21.0 / 26.25 cm (3.5 cm blocks: 2,3,4,5,6,7.5), shortest on the right, tallest on the left. Lidar plane 17.0 cm, so 3 below, 1 borderline. Photos taken (to add). Cam 23.8 Hz |
+| T02 | 2026-11-21 19:56 | Low obstacles | Driving around the towers | `TOWERS_B20261121_1956` (2.0 GiB, 57.9 s) | `3f9594e` | Start ≠ end (no drift ground truth). Cam 23.7 Hz |
+| H01 | 2026-11-21 20:04 | Hallway / dead end | Slow forward into a ~2×1 m dead-end hallway, then reverse out | `HALL_SHORT20261121_2004` (2.3 GiB, 65.6 s) | `3f9594e` | Closest < 8 cm to the end wall (inside the depth minimum). **Brighter lighting.** Cam 23.9 Hz |
+| X01 | 2026-11-21 20:11 | Freeform | Freeform driving | `FREE_120261121_2011_recovered` (2.3 GiB, 66.1 s) | `3f9594e` | **Robot hang during recording; robot kept driving (no command timeout).** Original db3 corrupt; **recovered, partial** (last ~14 s lost), see RECOVERY_NOTES.md in the bag folder. Voltage 11.6 → 11.4 V; faster gear with full-lock bursts, so a brownout is likely. Not part of the planned set |

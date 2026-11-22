@@ -41,7 +41,8 @@ ssh -o ConnectTimeout=6 -o BatchMode=yes "$ROBOT" true 2>/dev/null \
 
 space() {
   step "Robot disk space"
-  ssh "$ROBOT" "df -h ~ | tail -1; du -sh ~/$ROBOT_BAG_DIR 2>/dev/null || echo '(no ~/$ROBOT_BAG_DIR yet)'"
+  # ~/bags is a link to /data/bags (separate data partition) on the robot; show both disks.
+  ssh "$ROBOT" "df -h ~ ~/$ROBOT_BAG_DIR/ 2>/dev/null | awk 'NR==1||!seen[\$1]++'; du -shL ~/$ROBOT_BAG_DIR 2>/dev/null || echo '(no ~/$ROBOT_BAG_DIR yet)'"
 }
 
 bags() {

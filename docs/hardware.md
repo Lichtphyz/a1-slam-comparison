@@ -12,7 +12,7 @@
 | Sensor | Model | Key specs | Notes |
 |---|---|---|---|
 | LiDAR | Slamtec RPLIDAR C1 (upgrade; Yahboom default is T-mini) | 2D 360°, ~12 m range, ~10 Hz | Needs `RPLIDAR_TYPE=c1` in robot `~/.bashrc` (factory value was `tmini`). `/dev/rplidar`. Mounted rotated 180°. Details below |
-| Depth camera | Nuwa-HP60C (Angstrong) | Structured light (single IR camera), 0.2–4 m. Driver sets depth + RGB 640×480 @ 25 fps | Pan-tilt mount: lock during runs. No IMU listed. Details below |
+| Depth camera | Nuwa-HP60C (Angstrong) | Structured light (single IR camera), 0.2–4 m. Driver sets depth + RGB 640×480 @ 25 fps | **Fixed mount with a manual tilt hinge** (not the pan-tilt option); set to 8.5° down, don't touch. No IMU listed. Details below; extrinsics in `calibration.md` |
 | IMU | 9-axis on Yahboom expansion board | | Chassis driver: `imu/data_raw`, `imu/mag`, 10 Hz, frame `imu_link`. Axes fixed to REP 103 by a driver patch; accel scale not yet calibrated |
 | Wheel encoders | On drive motor | | `vel_raw` → `base_node_A1` → `/odom_raw` → EKF (+IMU) → `/odom`. See "Wheel odometry" below |
 | Battery | (TODO: pack spec from label) | Probably 3S Li-ion | Chassis driver publishes `voltage`. 12.10 V on 2026-11-13 after a short drive. Desktop launcher "Battery Voltage" on the robot |
@@ -34,8 +34,8 @@
 | L3 (press left stick) | Gear down (slower) |
 | R3 (press right stick) | Gear up (faster) |
 | R1 | Center servos |
-| D-pad left/right | Servo S1 (probably camera pan) |
-| D-pad up/down | Servo S2 (probably camera tilt). Don't use during SLAM runs |
+| D-pad left/right | Servo S1 (pan-tilt camera option; **no servo fitted on this kit**) |
+| D-pad up/down | Servo S2 (pan-tilt camera option; **no servo fitted on this kit**) |
 
 Source: Yahboom "Handle control" (https://www.yahboom.net/study/ROSMASTER-A1/16410).
 - **Safety gap:** no deadman and no speed cap beyond the gears. If the controller
