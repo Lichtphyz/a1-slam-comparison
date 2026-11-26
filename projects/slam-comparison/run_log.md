@@ -40,3 +40,15 @@ with `yspeed_limit 0.225` (proportional 0–45° at slow gear only).
 | T02 | 2026-11-21 19:56 | Low obstacles | Driving around the towers | `TOWERS_B20261121_1956` (2.0 GiB, 57.9 s) | `3f9594e` | Start ≠ end (no drift ground truth). Cam 23.7 Hz |
 | H01 | 2026-11-21 20:04 | Hallway / dead end | Slow forward into a ~2×1 m dead-end hallway, then reverse out | `HALL_SHORT20261121_2004` (2.3 GiB, 65.6 s) | `3f9594e` | Closest < 8 cm to the end wall (inside the depth minimum). **Brighter lighting.** Cam 23.9 Hz |
 | X01 | 2026-11-21 20:11 | Freeform | Freeform driving | `FREE_120261121_2011_recovered` (2.3 GiB, 66.1 s) | `3f9594e` | **Robot hang during recording; robot kept driving (no command timeout).** Original db3 corrupt; **recovered, partial** (last ~14 s lost), see RECOVERY_NOTES.md in the bag folder. Voltage 11.6 → 11.4 V; faster gear with full-lock bursts, so a brownout is likely. Not part of the planned set |
+
+## 2026-11-26: SLAM replay runs (laptop, dev container)
+
+Replayed with `ros2 bag play <bag> --clock` (domain 77, localhost only), SLAM node
+with `use_sim_time:=true`, viewed in Lichtblick (`viz/lichtblick/`). Maps saved with
+`nav2_map_server map_saver_cli` into `results/<config>/`.
+
+| SLAM run | Date | Config | Bag (run ID) | Params (commit) | Output | Notes |
+|---|---|---|---|---|---|---|
+| A-L03-1 | 2026-11-26 | A: slam_toolbox 2.6.10 (Humble apt), `online_sync_launch.py` | L03 `LOOP_2a20261121_1936` | `src/a1_slam/config/A_slam_toolbox.yaml` @ `a2f3165` | `results/A/LOOP_2a_A1.pgm/.yaml` (188×234 @ 0.05 m) | First clean run (fresh node, full bag). Visual check: walls single lines across both laps, corners square. Map rotated ~40° (map frame = start heading). Thin wedges are real gaps in the partitions around the test area (part of a larger room); speckle mostly clutter outside the partition. One "queue is full" scan drop at startup (TF not yet buffered); "min laser range 0.0" warning (defaults to the lidar's 0.1 m). Start/end drift not measured yet |
+| A-L01-1 | 2026-11-26 | A: slam_toolbox 2.6.10 (Humble apt), `online_sync_launch.py` | L01 `loop1_20261121_1930` | `src/a1_slam/config/A_slam_toolbox.yaml` @ `a2f3165` | `results/A/L01_A1.pgm/.yaml` (220×138 @ 0.05 m) | Fresh node, full bag; map seen building up. Visual check: walls single lines; same room outline as A-L03-1 (rotated by the different start heading). Start/end drift not measured yet |
+| A-F01-1 | 2026-11-26 | A: slam_toolbox 2.6.10 (Humble apt), `online_sync_launch.py` | F01 `FIGURE_820261121_1940` | `src/a1_slam/config/A_slam_toolbox.yaml` @ `a2f3165` | `results/A/F01_A1.pgm/.yaml` (161×190 @ 0.05 m) | Fresh node, full bag (saved after playback ended). Visual check: clean room outline; the two obstacles the 8 circles appear compact, not smeared; no split walls at the crossing despite turning both ways. Start/end drift not measured yet (F01 has no X mark, end within ~10 cm by eye) |
