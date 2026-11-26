@@ -46,6 +46,8 @@ Update it whenever the environment changes.
   (992 on this PC; **differs between machines**, and `setup-host.sh` warns if it doesn't match)
 - `postCreateCommand`: `rosdep update`
 - Open: VS Code on `a1-robotics-ws` (not `Projects/a1`) → "Dev Containers: Reopen in Container"
+- Watching bag replays in Lichtblick/RViz: [bag-replay.md](bag-replay.md). The bridge needs
+  `min_qos_depth:=10`, or the static TFs from the bags don't arrive.
 
 ## Robot (Jetson Orin Nano Super)
 - Image: Yahboom factory image, pre-installed on the M.2 SSD (shipped in the box).
@@ -153,6 +155,7 @@ Update it whenever the environment changes.
   - `vendor`: snapshot of Yahboom URDF/launch/params + robot env and package list →
     `~/Projects/a1/vendor/yahboom-<date>/`
   - `-n` for a dry run. It never deletes, and partial copies resume.
+- Backup: a copy of the bags is on a USB drive (since 2026-11-26).
 - Vendor snapshots: `~/Projects/a1/vendor/` (outside git; reference them by date in `run_log.md`).
 
 ## Change log
@@ -165,3 +168,4 @@ Update it whenever the environment changes.
 | 2026-11-20 | SLAM/replay tooling + evo in the container; Lichtblick on the host; robot-sync.sh |
 | 2026-11-20 | Robot: 150 GB `/data` partition for bags (backup GPT repaired); Wi-Fi 5 GHz preference |
 | 2026-11-20 | Robot: Yahboom joystick autostart disabled; Robot Bringup/Stop desktop buttons; unused public Docker images removed and syslog trimmed (6→18 GB free) |
+| 2026-11-26 | bag-replay.md (Lichtblick/RViz replay; bridge `min_qos_depth:=10`); bags backed up to a USB drive |
