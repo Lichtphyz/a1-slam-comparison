@@ -55,3 +55,27 @@ with the layout menu → Import.
   then clears its transforms and the static ones aren't re-sent.
 - The camera TF in the bags is the Yahboom pan-tilt URDF value, not the real
   mount. See [calibration.md](calibration.md) for the corrected values.
+
+## Replacing a recorded transform (camera fix, B2)
+
+The bags' `/tf` contains transforms we sometimes need to replace: the factory
+pan-tilt camera pose `base_link → camera_link` (wrong for our fixed camera, see
+[calibration.md](calibration.md)), and for a pure-lidar run the EKF's
+`odom → base_footprint`. Publishing a second transform for the same link makes TF
+jump between the two, so the recorded one is removed first:
+
+1. Play the bag with `/tf` moved aside: `ros2 bag play <bag> --clock --remap /tf:=/tf_bag`
+2. Relay everything back except the links to drop:
+   ```bash
+   python3 /ws/src/a1_slam/scripts/tf_filter_relay.py   # default drops base_link:camera_link
+   # other pairs: --ros-args -p "drop:=[base_link:camera_link, odom:base_footprint]"
+   ```
+   It logs every 5 s how many transforms it forwarded and dropped, and warns if a
+   drop pair never appears (a typo in a frame name).
+3. Publish the replacement, e.g. the corrected camera pose as a static transform
+   (`ros2 run tf2_ros static_transform_publisher ... --frame-id base_link --child-frame-id camera_link`).
+
+`/tf_static` isn't remapped, so the camera's internal links
+(`camera_link → ascamera_hp60c_camera_link_0 → ascamera_hp60c_color_0`) still come
+from the bag. Tested 2026-11-26 on L01: odometry passes through, the camera link is
+dropped, and a stand-in static transform takes its place with no jitter.
