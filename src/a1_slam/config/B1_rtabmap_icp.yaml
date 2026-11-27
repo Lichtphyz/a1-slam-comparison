@@ -1,0 +1,26 @@
+# Config B1: RTAB-Map ICP odometry on top of wheel odometry, 2D lidar only
+/**:
+  ros__parameters:
+
+    # Shared by both nodes
+    use_sim_time: true
+    frame_id: base_footprint
+    Reg/Strategy: "1" # 0 = camera features, 1 = ICP (fitting lidar points), 2 = both
+    Reg/Force3DoF: "true"
+
+icp_odometry:
+  ros__parameters:
+    odom_frame_id: icp_odom # name of the new frame
+    guess_frame_id: odom # name of the frame to use for the guess
+
+rtabmap:
+  ros__parameters:
+    subscribe_depth: false
+    subscribe_rgb: false
+    subscribe_scan: true
+    approx_sync: true
+    RGBD/NeighborLinkRefining: "true"
+    Grid/Sensor: "0" # 0 = scan, 1 = depth
+    Grid/RangeMin: "0.2"
+    Grid/RangeMax: "16.0"
+    Optimizer/GravitySigma: "0"
