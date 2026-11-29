@@ -1,0 +1,27 @@
+robot_localization ekf_A1.yaml (Yahboom copy): fuse only forward speed from wheel odometry.
+Yaw and yaw rate come from the IMU alone. Bag LOC_1_20261129_1424: /odom yaw jumped
+between about -101 and -140 deg (453 jumps >10 deg in 260 s) because the EKF fused two
+disagreeing absolute yaws (/odom_raw and /imu/data); AMCL could not localize on it.
+Apply on the robot:
+  cd ~/yahboomcar_ros2_ws/software/library_ws/src/robot_localization && patch -p1 < PATCH
+  cp params/ekf_A1.yaml ../../install/robot_localization/share/robot_localization/params/
+(the install copy is a plain copy; copying it avoids rebuilding robot_localization)
+
+--- a/params/ekf_A1.yaml
++++ b/params/ekf_A1.yaml
+@@ -89,10 +89,13 @@
+ # do not provide some of the state variables estimated by the filter. For example, a TwistWithCovarianceStamped message
+ # has no pose information, so the first six values would be meaningless in that case. Each vector defaults to all false
+ # if unspecified, effectively making this parameter required for each sensor.
++        # A1 2026-11-29: wheel odometry gives forward speed only. Its yaw and yaw rate
++        # (factory wheelbase 0.25 vs 0.21 effective) disagreed with the IMU, and fusing
++        # two absolute yaws made /odom jump ~40 deg back and forth (bag LOC_1).
+         odom0_config: [false, false, false,
+-                       false, false, true,
++                       false, false, false,
+                        true, false, false,
+-                       false, false, true,
++                       false, false, false,
+                        false, false, false]
+ 
+         #        [x_pos   , y_pos    , z_pos,

@@ -54,7 +54,7 @@ controller_server:
       lookahead_time: 1.5
       use_velocity_scaled_lookahead_dist: true
       transform_tolerance: 0.2
-      min_approach_linear_velocity: 0.05
+      min_approach_linear_velocity: 0.08   # 0.05 risks stalling (NAV_1 bag)
       approach_velocity_scaling_dist: 0.4
       use_collision_detection: true
       max_allowed_time_to_collision_up_to_carrot: 1.5

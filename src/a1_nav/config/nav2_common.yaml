@@ -22,9 +22,10 @@ amcl:
     max_beams: 90
     min_particles: 300
     max_particles: 2000
-    # Odometry noise: rotation from rotation (alpha1) raised, because the wheel yaw
-    # under-reports turns until the EKF experiment is settled.
-    alpha1: 0.3
+    # Odometry noise. 2026-11-29: alpha1 was 0.8 while the EKF yaw jumped (two fused
+    # absolute yaws); with IMU-only yaw (docs/patches/robot_localization-ekf-a1-imu-yaw.patch)
+    # the odometry heading is good again, so back to the standard 0.2.
+    alpha1: 0.2
     alpha2: 0.2
     alpha3: 0.2
     alpha4: 0.2

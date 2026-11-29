@@ -77,8 +77,8 @@ the last 0.5 s of `/vel_raw`). Battery 12.5 V.
 ## Milestones
 | | Scope | Status |
 |---|---|---|
-| **M1** | Baseline: NavFn + RPP forward-only, AMCL on a saved map, lidar costmaps | Sim: 6/6 positions reached, headings ignored. Robot: TODO |
-| **M2** | Car-aware: Smac Hybrid-A\* (Reeds-Shepp) + RPP with reversing | Sim: 5/6 (fails in the tightest corner). Robot: TODO |
+| **M1** | Baseline: NavFn + RPP forward-only, AMCL on a saved map, lidar costmaps | Sim: 6/6 positions reached, headings ignored. Robot (11-29): stalls at full right lock, then gets lost (see Robot runs) |
+| **M2** | Car-aware: Smac Hybrid-A\* (Reeds-Shepp) + RPP with reversing | Sim: 5/6 (fails in the tightest corner). Robot (11-29): **works** with live slam_toolbox, 5 min multi-room, no stalls |
 | **M3** | MPPI Ackermann alternative; config-matched obstacle sensing (depth layer); `localization:=external` for the SLAM configs | Sim: MPPI 6/6. Depth layer verified on the T01 bag. Robot: TODO |
 
 ## Running it
@@ -219,12 +219,60 @@ heading reversals. Position errors are true errors (AMCL error included).
 
 These are sanity checks of the configs, not results: a kinematic model, no dynamics, one map.
 
+## Robot runs (2026-11-29)
+First Nav2 runs on the robot. Map `~/maps/nav_test_1` (slam_toolbox, multi-room, about
+21 × 16 m; copy in `data/maps/`). Bags in `data/bags/`.
+
+| Bag | Setup | Result |
+|---|---|---|
+| `LOC_1_20261129_1424` | M1 + AMCL, joystick driving (localization test) | AMCL lost; **`/odom` yaw jumped ±40° (453 jumps)**: the EKF fused two disagreeing absolute yaws |
+| `NAV_1_20261129_1438` | M1 + AMCL, EKF fixed | Fine for about 60 s (scan-to-map 92% within 10 cm), then **stalled 15 s at full right lock** (wheels 0.08 m/s, gyro ≈ 0); odometry counted ~1 m that didn't happen → lost (10%) |
+| `NAV_1_20261129_1455` | **M2 + live slam_toolbox** (`localization:=external`) | **Works.** 5 min across rooms; no sustained stalls; map → odom corrections ≤ 0.26 m. Reversed 37% of moving time; many small steering corrections |
+
+**Problems found and fixed:**
+- *EKF yaw* (robot): `ekf_A1.yaml` fused absolute yaw from both `/odom_raw` and the IMU.
+  Now wheel odometry gives forward speed only: `docs/patches/robot_localization-ekf-a1-imu-yaw.patch`.
+- *Joystick fights Nav2*: Robot Bringup (Yahboom's `laser_bringup_launch.py`) starts
+  `joy_node` + `yahboom_joy_A1`, which publish `/cmd_vel` all the time (0.02 m/s here, which the
+  A1 ignores: it only steers). Kill them before Nav2 drives (below). Planned: `twist_mux`.
+- *Full right lock at crawl speed stalls* (−45°: front wheels scrub; left lock +35° is fine).
+  Plain pure pursuit (M1) asks for it on tight corners; Hybrid-A\* (M2) plans ≥ 0.35 m radius.
+- *Minimum speed*: the A1 doesn't move at 0.02 m/s; RPP minimums are 0.08 m/s.
+- *AMCL* `alpha1` back to 0.2 once the EKF was fixed.
+- Robot extrinsics patch (camera fixed joint, lidar yaw 178.55°) applied before these runs
+  (`docs/patches/yahboom-a1-extrinsics.patch`).
+
+**Open:** reverse_penalty 2.0 still gives a lot of reversing (raise to ~4?); small steering
+oscillations (RPP lookahead); M2 + AMCL on the static map not retried; `/odom` only reaches
+~16 Hz with Nav2 + RViz on the Jetson (move RViz to the PC: needs the DDS link).
+
+### Robot bring-up sequence for a Nav2 run
+After the Robot Bringup button (wait ~15 s), each in its own robot terminal:
+```bash
+# 1. stop Yahboom's joystick (it publishes /cmd_vel), then check
+pkill -INT -f yahboom_joy_A1; pkill -INT -f joy/joy_node
+ros2 topic info /cmd_vel -v | grep "Node name"     # no joy_ctrl
+# 2. SLAM (fresh map from where the robot stands)
+ros2 launch slam_toolbox online_async_launch.py slam_params_file:=$HOME/a1-robotics-ws/src/a1_slam/config/A_slam_toolbox.yaml
+# 3. Nav2
+source ~/a1-robotics-ws/install/setup.bash
+ros2 launch a1_nav nav.launch.py stack:=hybrid sensors:=lidar localization:=external
+# 4. RViz (Nav2 Goal: the arrow is the final heading)
+rviz2 -d /opt/ros/humble/share/nav2_bringup/rviz/nav2_default_view.rviz
+# 5. bag
+cd ~/bags && ros2 bag record -o NAV_$(date +%Y%m%d_%H%M) /scan /tf /tf_static /odom /odom_raw \
+  /vel_raw /imu/data /imu/data_raw /amcl_pose /particle_cloud /map /initialpose /cmd_vel \
+  /cmd_vel_nav /plan /local_plan /goal_pose /joint_states
+```
+For AMCL on a saved map instead of 2: `localization:=amcl map:=$HOME/maps/nav_test_1.yaml`, then
+set the 2D Pose Estimate. Shutdown: bag, Nav2, SLAM, then Robot Stop.
+
 ## Before the first robot run
 - Check on the robot (Nav2 1.1.18 vs 1.1.20 in the container): `rtabmap_util point_cloud_xyz`
   exists; MPPI accepts `enforce_path_inversion` (`ros2 param get /controller_server FollowPath.enforce_path_inversion`).
-- The robot has no clone of this repo yet: copy or clone it and build `a1_nav` there.
+- ~~Repo on the robot~~: rsync'd to `~/a1-robotics-ws`, `a1_nav` built (2026-11-29).
 - Measure acceleration limits; set them in `nav2_common.yaml` (velocity smoother).
-- Apply the calibrated camera pose before using `sensors:=depth|both`.
+- ~~Apply the calibrated camera pose~~ done 2026-11-29 (extrinsics patch).
 - Stop the joystick node (or give it a different topic) while Nav2 drives.
 - First runs: `stack:=baseline` then `hybrid`, slow, hand on the switch, AMCL on a fresh map of
   the test area.

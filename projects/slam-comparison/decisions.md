@@ -41,3 +41,6 @@
 | 2026-11-28 | Test Nav2 configs on a kinematic fake A1 (`a1_nav/scripts/fake_a1.py`) before robot runs | Reproduces the measured firmware steering (bicycle L 0.19, +35/−45° clamp, no turn at v = 0); catches config errors without risking the robot |
 | 2026-11-29 | Sensor extrinsics by tape + visual overlay (C2/C3) instead of plane/line fits | Errors left (≤ 0.5° camera, 1–2 cm range) don't affect lidar SLAM and are covered by Nav2 height margins; the fits stay possible from the bags |
 | 2026-11-29 | Correct the lidar yaw to 178.55° (−1.45°) in the robot launch, not at replay | Measured on C2, repeated on C3; it's in `/tf_static`, which the replay relay can't replace, and lidar-only maps don't need it |
+| 2026-11-29 | Robot EKF takes yaw from the IMU only; wheel odometry gives forward speed | Fusing both absolute yaws made `/odom` jump ±40° and AMCL lose track (bag LOC_1) |
+| 2026-11-29 | Nav2 robot runs use M2 (Hybrid-A*) with live slam_toolbox; M1 kept as the baseline | M1's pure pursuit asks for full right lock, where the A1 stalls with wheels turning; odometry then drifts ~1 m (bag NAV_1 1438) |
+| 2026-11-29 | RPP minimum speeds 0.08 m/s | The A1 doesn't move at 0.02 m/s (only steers) |

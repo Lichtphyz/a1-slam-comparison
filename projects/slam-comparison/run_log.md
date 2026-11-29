@@ -41,6 +41,18 @@ with `yspeed_limit 0.225` (proportional 0–45° at slow gear only).
 | H01 | 2026-11-21 20:04 | Hallway / dead end | Slow forward into a ~2×1 m dead-end hallway, then reverse out | `HALL_SHORT20261121_2004` (2.3 GiB, 65.6 s) | `3f9594e` | Closest < 8 cm to the end wall (inside the depth minimum). **Brighter lighting.** Cam 23.9 Hz |
 | X01 | 2026-11-21 20:11 | Freeform | Freeform driving | `FREE_120261121_2011_recovered` (2.3 GiB, 66.1 s) | `3f9594e` | **Robot hang during recording; robot kept driving (no command timeout).** Original db3 corrupt; **recovered, partial** (last ~14 s lost), see RECOVERY_NOTES.md in the bag folder. Voltage 11.6 → 11.4 V; faster gear with full-lock bursts, so a brownout is likely. Not part of the planned set |
 
+## 2026-11-29: first Nav2 robot runs
+
+Robot stack: Robot Bringup + extrinsics patch (camera fixed joint, lidar yaw 178.55°).
+Map `nav_test_1` (slam_toolbox, driven by the user, not recorded). Details and analysis in
+`docs/navigation.md`, "Robot runs". Bags copied to `data/bags/` (not md5-checked).
+
+| Run ID | Date | Scenario | Bag file | Git commit | Notes |
+|---|---|---|---|---|---|
+| LOC_1 | 2026-11-29 14:24 | AMCL localization test, joystick driving | `LOC_1_20261129_1424` (70 MB, 260 s) | `982856d` | Factory EKF: `/odom` yaw jumps ±40° |
+| NAV_1a | 2026-11-29 14:38 | M1 + AMCL, EKF patched | `NAV_1_20261129_1438` (151 s) | `982856d` | Joystick still running (sent 0.02 m/s); stall at full right lock 65–79 s |
+| NAV_1b | 2026-11-29 14:55 | M2 + live slam_toolbox | `NAV_1_20261129_1455` (297 s) | `aa4dcee` | Works; reverses 37% of moving time |
+
 ## 2026-11-28: extrinsics calibration bags (camera pitch/roll/height, camera + lidar yaw)
 
 Protocol: `docs/calibration.md`, "Extrinsics test". Robot facing a flat woodgrain wall, both
