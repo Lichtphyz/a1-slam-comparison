@@ -49,6 +49,8 @@ Update it whenever the environment changes.
   (992 on this PC; **differs between machines**, and `setup-host.sh` warns if it doesn't match)
 - `postCreateCommand`: `rosdep update`
 - Open: VS Code on `a1-robotics-ws` (not `Projects/a1`) → "Dev Containers: Reopen in Container"
+- Container shell from a host terminal (container must be running; run from the repo root):
+  `docker exec -it -u ros -w /ws $(docker ps -qf "label=devcontainer.local_folder=$PWD") bash`
 - Watching bag replays in Lichtblick/RViz: [bag-replay.md](bag-replay.md). The bridge needs
   `min_qos_depth:=10`, or the static TFs from the bags don't arrive.
 
@@ -172,4 +174,5 @@ Update it whenever the environment changes.
 | 2026-11-20 | Robot: 150 GB `/data` partition for bags (backup GPT repaired); Wi-Fi 5 GHz preference |
 | 2026-11-20 | Robot: Yahboom joystick autostart disabled; Robot Bringup/Stop desktop buttons; unused public Docker images removed and syslog trimmed (6→18 GB free) |
 | 2026-11-26 | bag-replay.md (Lichtblick/RViz replay; bridge `min_qos_depth:=10`); bags backed up to a USB drive |
+| 2026-11-26 | `docker exec` one-liner for a container shell from a host terminal |
 | 2026-11-28 | Nav2 (Smac, RPP, MPPI, AMCL, collision monitor) in the container |
