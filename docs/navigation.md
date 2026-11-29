@@ -1,7 +1,12 @@
 # Navigation (Nav2)
 
-Status: planning. Order: baseline, then car-aware stack; advanced planners are a stretch
-goal (see `projects/slam-comparison/decisions.md`, 2026-11-28).
+Status: **Nav2 config and launch ready in `src/a1_nav`, tested in simulation and on bag
+replay; not yet run on the robot.** Order: baseline, then car-aware stack; advanced planners
+are a stretch goal (see `projects/slam-comparison/decisions.md`, 2026-11-28).
+
+- [Milestones](#milestones) · [Running it](#running-it) · [The stacks](#the-stacks-algorithms-io-limits)
+  · [Obstacle sensing](#obstacle-sensing) · [Simulation results](#simulation-results-2026-11-28)
+  · [Before the first robot run](#before-the-first-robot-run)
 
 ## Vehicle constraints
 | Constraint | Value | Source |
@@ -58,7 +63,7 @@ the last 0.5 s of `/vel_raw`). Battery 12.5 V.
 | 0.20 | −1.0 | −44° | −44.1° |
 | any | larger ω | +35° / −45° | — |
 
-## Planned stack (car-aware)
+## Planned stack (car-aware, as of 2026-11-28 planning)
 - Planner: Smac Hybrid-A\* (`minimum_turning_radius: 0.35`; Dubins first, then Reeds-Shepp with a reverse penalty).
   Smac State Lattice as a second option (generate primitives for 0.30 m; the installed
   samples are only 0.5 m and 1 m at 5 cm).
@@ -68,3 +73,158 @@ the last 0.5 s of `/vel_raw`). Battery 12.5 V.
   monitor, waypoint follower. **TEB is not** (only in Yahboom's Kilted container), so the
   factory `navigation_teb_launch.py` won't run as-is. **Smac `debug_visualizations`
   (search expansions) is not in 1.1.18.**
+
+## Milestones
+| | Scope | Status |
+|---|---|---|
+| **M1** | Baseline: NavFn + RPP forward-only, AMCL on a saved map, lidar costmaps | Sim: 6/6 positions reached, headings ignored. Robot: TODO |
+| **M2** | Car-aware: Smac Hybrid-A\* (Reeds-Shepp) + RPP with reversing | Sim: 5/6 (fails in the tightest corner). Robot: TODO |
+| **M3** | MPPI Ackermann alternative; config-matched obstacle sensing (depth layer); `localization:=external` for the SLAM configs | Sim: MPPI 6/6. Depth layer verified on the T01 bag. Robot: TODO |
+
+## Running it
+Package `src/a1_nav` (config, launch, behaviour trees; no compiled code). Build once:
+`colcon build --packages-select a1_nav --symlink-install`, then `source install/setup.bash`.
+
+```bash
+# On the robot (or with bag replay), AMCL on a saved map (scaffolding):
+ros2 launch a1_nav nav.launch.py stack:=hybrid sensors:=lidar localization:=amcl \
+    map:=/ws/projects/slam-comparison/results/A/L01_A1.yaml
+# With a SLAM node in localization mode already publishing /map and map->odom:
+ros2 launch a1_nav nav.launch.py stack:=mppi sensors:=both localization:=external
+```
+
+| Argument | Values | Default |
+|---|---|---|
+| `stack` | `baseline` (M1), `hybrid` (M2), `mppi` (M3) | `hybrid` |
+| `sensors` | `lidar` (A, B), `depth` (C), `both` (D) | `lidar` |
+| `localization` | `amcl` (needs `map:=`), `external` | `amcl` |
+| `initial_pose` | `"x,y,yaw"` for AMCL; empty = set it with RViz's 2D Pose Estimate | empty |
+| `use_sim_time` | `true` for bag replay | `false` |
+
+Parameters load in layers: `config/nav2_common.yaml`, then `stack_<stack>.yaml`, then
+`sensors_<sensors>.yaml`; a later file overrides an earlier one. Goals: RViz "Nav2 Goal",
+or `ros2 run a1_nav send_goals.py x,y,yaw [x,y,yaw ...]` (prints the result and time per goal).
+Watch in RViz with `/opt/ros/humble/share/nav2_bringup/rviz/nav2_default_view.rviz`.
+
+**Simulation without the robot:** `ros2 launch a1_nav sim.launch.py map:=<map.yaml> x:= y:= yaw:= stack:=hybrid`
+starts `scripts/fake_a1.py`, a kinematic stand-in that reproduces the measured chassis:
+the firmware's bicycle model (L 0.19 m, clamp +35/−45°, `v = 0` ignores ω), the ~10% turn
+shortfall (L_eff 0.21 m), no command timeout, a ray-cast 720-beam `/scan` from the map, and
+optional odometry noise. It counts footprint collisions with the map and publishes the true
+pose on `/fake_a1/ground_truth`. It has no depth camera and no dynamics (instant speed changes, no slip).
+
+**Map loading gotcha (handled in the launch file):** our saved maps store unknown cells as
+grey 205 (occupancy p = 0.196) but their YAMLs say `free_thresh: 0.25`, so `map_server` loads
+**every unknown cell as free** (measured on L01: 20,983 cells) and the planner can route
+through unexplored space. `nav.launch.py` loads a temporary copy with `free_thresh: 0.19` and
+logs that it did; the map files themselves are unchanged.
+
+**Safety:** Nav2 publishes `/cmd_vel`. Don't run a joystick node that publishes `/cmd_vel`
+at the same time. The velocity smoother sends zero after 0.5 s without commands, but the board
+itself has no timeout (2026-11-21 incident): if the Jetson or Nav2 dies mid-command, the robot
+keeps going. Keep a hand on the power switch until a watchdog exists.
+
+## The stacks: algorithms, I/O, limits
+All stacks share the behaviour tree, costmaps, footprint, speed limits and recoveries.
+
+**Behaviour tree** (`behavior_trees/navigate_to_pose_car.xml`): Nav2's standard tree, replanning
+at 1 Hz, with the **Spin recovery removed** (impossible on this robot). Recoveries: clear
+costmaps, wait 3 s, back up 0.2 m. *Tried and rejected:* replanning only when the path is
+blocked. A car that arrived off-heading then sat at the goal until timeout, because nothing
+produced a correction path. The goal checker is **not stateful**: position (0.15 m) and heading
+must hold at the same time, otherwise a correction manoeuvre that drives away from the goal
+could "succeed" on heading alone.
+
+**Velocity smoother:** limits 0.20 m/s forward, 0.10 m/s reverse; acceleration 0.4 / −0.6 m/s²
+(**starting values, not measured**). `scale_velocities: true` scales v and ω together when a
+limit bites, so the commanded **curvature is preserved** (clipping ω alone would straighten
+the arc). Example: RPP asks −0.2 m/s in reverse and the smoother sends −0.1 m/s with half the ω.
+
+### Baseline (M1): NavFn + Regulated Pure Pursuit, forward only
+- **NavFn** (Dijkstra on the costmap grid). In: global costmap, start, goal. Out: a path of
+  grid positions. It knows nothing about heading or turning radius, so the path can contain
+  corners and spins the car can't drive, and it ignores the goal heading.
+- **Regulated Pure Pursuit (RPP).** In: path, robot pose, local costmap. Out: (v, ω). Each
+  cycle it picks a "carrot" on the path at the lookahead distance (0.25–0.7 m, scaled with
+  speed), and steers on the arc through it: curvature κ = 2y / L² (y = carrot's sideways offset,
+  L = its distance), ω = v·κ. It slows down on tight arcs (radius < 0.6 m: v scaled by r/0.6,
+  which works out to a constant ω = 0.2/0.6 = 0.33 rad/s), near the goal, and stops when a
+  collision is predicted within 1.5 s.
+- **Limits:** tight NavFn corners become wide loops (U-turns at ~0.35 m radius in the sim). The
+  goal heading is not checked (`yaw_goal_tolerance` 2π): the baseline only reaches positions.
+
+### Car-aware (M2): Smac Hybrid-A\* + RPP with reversing
+- **Smac Hybrid-A\*.** In: global costmap, footprint, start pose, goal pose. Out: a path of
+  poses that a car can drive. It searches over (x, y, heading in 72 bins of 5°) by expanding
+  short motion primitives: straight, and arcs at the minimum turning radius 0.35 m, forward and
+  (Reeds-Shepp) reverse. Costs: path length; ×2 for reversing (`reverse_penalty`); ×1.2 for
+  turning; a cost-map term that keeps it away from walls. The heuristic is the larger of a
+  Reeds-Shepp distance (ignores obstacles) and a 2D grid distance (ignores kinematics). Near
+  the goal it tries to connect with an analytic Reeds-Shepp curve. Collision checks use the
+  real footprint polygon at each heading. A smoother then rounds the result. Planning time on
+  these maps in the container: well under 1 s; capped at 3 s for the Jetson.
+- **RPP with `allow_reversing`.** As above, plus: it finds cusps (direction changes) in the path,
+  shortens the lookahead so the carrot stops at the cusp, and drives backward whenever the
+  carrot is behind the robot. `use_rotate_to_heading` must be `false` (Humble defaults it to
+  `true` and then silently turns reversing off).
+- **Limits (seen in the sim):** pure pursuit cuts the final curve, because once the goal is within
+  the lookahead it steers at the end *point* and not the end heading: arrivals were 13–29°
+  off, so `yaw_goal_tolerance` is 0.5 rad (29°) for this stack. With a cusp right at the
+  robot's position, RPP can chatter forward/back with zero steering (the carrot flips sides);
+  this caused the one failure (goal 6, a tight corner).
+
+### MPPI alternative (M3): Smac Hybrid-A\* + MPPI (Ackermann)
+- **MPPI (Model Predictive Path Integral).** In: path, robot pose and speed, local costmap.
+  Out: (v, ω). Each cycle (20 Hz) it samples 1000 noisy control sequences over a 2.8 s horizon,
+  simulates each with an Ackermann model (any sample tighter than r = 0.35 m is rejected), scores
+  every rollout with weighted critics, and sends the softmax-weighted average of the first
+  control. Critics: stay in limits; costmap cost incl. footprint collisions; distance to goal;
+  goal heading; stay on and aligned with the path; prefer forward.
+- **Humble-specific settings that matter:** `enforce_path_inversion: true` treats each cusp as an
+  intermediate goal; `PathAngleCritic.forward_preference: false` stops it penalising the planned
+  reverse segments. Without these two, MPPI stalled near cusps (1/6 goals).
+- **Limits:** slower than RPP here (17–83 s per goal vs 9–29 s) and much heavier on CPU:
+  check the Jetson load before trusting results. The rollout model is ideal; the real robot
+  turns ~10% less than commanded, and the 0.35 m radius is the margin for that.
+
+## Obstacle sensing
+`sensors_*.yaml` set the costmap layers. Lidar and depth are **separate layers on purpose**:
+in one shared layer, the lidar's clearing rays pass over a low obstacle (the lidar is 17 cm up)
+and erase the cells the depth camera just marked. With separate layers the costmap takes the
+maximum, so each sensor only clears its own marks.
+
+- **Lidar layer:** `/scan`, marks up to 2.5 m, clears up to 3 m (no-return beams clear too).
+- **Depth layer:** `rtabmap_util/point_cloud_xyz` turns `depth0/image_raw` into a cloud
+  (every 4th pixel, 2 cm voxels, 0.15–2.5 m) on `/a1_nav/depth_cloud`; points between 3 and
+  35 cm above the floor mark, up to 2 m. **Needs the calibrated camera pose:** the bags have
+  `base_link → camera_link` with zero pitch while the camera points ~8.5–11° down, which puts
+  the floor 1 m ahead at ~17 cm and marks it as an obstacle.
+
+**Bag check (T01, `TOWERS_A`, 2026-11-28):** replayed with the camera pitch replaced by an
+approximate 0.17 rad (via `tf_filter_relay.py`, see [bag-replay.md](bag-replay.md)). The depth
+layer marked the whole row of six towers (7–26 cm); the lidar layer only the tallest end of the
+row; `both` kept the full row (the lidar did not clear the depth marks). No floor false positives
+at that pitch. The cloud ran at the camera rate (~23 Hz) in the container.
+
+## Simulation results (2026-11-28)
+Fake A1 on map `results/A/L01_A1.yaml`, AMCL with 2% odometry noise, start (−1.94, −0.38, 0),
+six goals in a row around the partitioned test area, including a tight corner (goal 6) and
+heading reversals. Position errors are true errors (AMCL error included).
+
+| Stack | Goals reached | Time per goal | Final heading error | Collisions |
+|---|---|---|---|---|
+| baseline | 6/6 (position only) | 8–43 s | up to 159° (not checked) | 0 |
+| hybrid (RPP) | 5/6; goal 6 timed out (cusp chatter) | 9–29 s | 13–29° | 0 |
+| mppi | 6/6 | 17–83 s | 5–20° | 0 |
+
+These are sanity checks of the configs, not results: a kinematic model, no dynamics, one map.
+
+## Before the first robot run
+- Check on the robot (Nav2 1.1.18 vs 1.1.20 in the container): `rtabmap_util point_cloud_xyz`
+  exists; MPPI accepts `enforce_path_inversion` (`ros2 param get /controller_server FollowPath.enforce_path_inversion`).
+- The robot has no clone of this repo yet: copy or clone it and build `a1_nav` there.
+- Measure acceleration limits; set them in `nav2_common.yaml` (velocity smoother).
+- Apply the calibrated camera pose before using `sensors:=depth|both`.
+- Stop the joystick node (or give it a different topic) while Nav2 drives.
+- First runs: `stack:=baseline` then `hybrid`, slow, hand on the switch, AMCL on a fresh map of
+  the test area.

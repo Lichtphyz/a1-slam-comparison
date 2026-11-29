@@ -1,0 +1,43 @@
+<!--
+  NavigateToPose tree for the A1 (Ackermann, cannot rotate in place).
+
+  Based on nav2_bt_navigator's navigate_to_pose_w_replanning_and_recovery.xml (Humble):
+  replans at 1 Hz, so a car that arrives off-heading gets a fresh Reeds-Shepp
+  correction manoeuvre from where it actually is. (Tried first: replan only when the
+  path becomes invalid. In the fake-A1 tests the robot then sat at the goal with the
+  wrong heading until timeout, because nothing ever produced a new path.)
+  Changes from the stock tree:
+  - No Spin recovery: a spin is impossible on this robot (v = 0 ignores the turn rate).
+    Recoveries: clear costmaps, wait, back up straight.
+  - The planner/controller IDs stay "GridBased"/"FollowPath", so the same tree works
+    with every stack_*.yaml.
+-->
+<root main_tree_to_execute="MainTree">
+  <BehaviorTree ID="MainTree">
+    <RecoveryNode number_of_retries="6" name="NavigateRecovery">
+      <PipelineSequence name="NavigateWithReplanning">
+        <RateController hz="1.0" name="RateControllerComputePathToPose">
+          <RecoveryNode number_of_retries="1" name="RecoveryComputePathToPose">
+            <ComputePathToPose goal="{goal}" path="{path}" planner_id="GridBased"/>
+            <ClearEntireCostmap name="ClearGlobalCostmap-Context" service_name="global_costmap/clear_entirely_global_costmap"/>
+          </RecoveryNode>
+        </RateController>
+        <RecoveryNode number_of_retries="1" name="RecoveryFollowPath">
+          <FollowPath path="{path}" controller_id="FollowPath"/>
+          <ClearEntireCostmap name="ClearLocalCostmap-Context" service_name="local_costmap/clear_entirely_local_costmap"/>
+        </RecoveryNode>
+      </PipelineSequence>
+      <ReactiveFallback name="FallbackRecoveries">
+        <GoalUpdated/>
+        <RoundRobin name="RecoveryActions">
+          <Sequence name="ClearingActions">
+            <ClearEntireCostmap name="ClearLocalCostmap-Subtree" service_name="local_costmap/clear_entirely_local_costmap"/>
+            <ClearEntireCostmap name="ClearGlobalCostmap-Subtree" service_name="global_costmap/clear_entirely_global_costmap"/>
+          </Sequence>
+          <Wait name="WaitRecovery" wait_duration="3"/>
+          <BackUp name="BackUpRecovery" backup_dist="0.20" backup_speed="0.05"/>
+        </RoundRobin>
+      </ReactiveFallback>
+    </RecoveryNode>
+  </BehaviorTree>
+</root>
