@@ -36,7 +36,8 @@ def generate_launch_description():
 
         Node(package='a1_nav', executable='fake_a1.py', name='fake_a1', output='screen',
              parameters=[{'map': cfg['map'], 'x': cfg['x'], 'y': cfg['y'], 'yaw': cfg['yaw'],
-                          'odom_noise': cfg['odom_noise']}]),
+                          'odom_noise': cfg['odom_noise']}],
+             remappings=[('cmd_vel', 'cmd_vel_auto')]),   # no twist_mux in simulation
 
         IncludeLaunchDescription(
             PythonLaunchDescriptionSource(os.path.join(share, 'launch', 'nav.launch.py')),

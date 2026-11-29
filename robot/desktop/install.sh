@@ -8,7 +8,7 @@ ROBOT="${ROBOT:-a1}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 ssh "$ROBOT" 'mkdir -p ~/a1-tools'
-scp -q "$HERE/robot-bringup.sh" "$HERE/robot-stop.sh" "$HERE/../rviz/drive_test.rviz" "$ROBOT:a1-tools/"
+scp -q "$HERE/robot-bringup.sh" "$HERE/robot-stop.sh" "$HERE/../rviz/drive_test.rviz" "$HERE/../config/twist_mux.yaml" "$ROBOT:a1-tools/"
 ssh "$ROBOT" bash -s <<'EOF'
 set -e
 chmod +x ~/a1-tools/robot-bringup.sh ~/a1-tools/robot-stop.sh
@@ -35,5 +35,5 @@ export DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$(id -u)/bus
 for f in ~/Desktop/robot-bringup.desktop ~/Desktop/robot-stop.desktop; do
   gio set "$f" metadata::trusted true 2>/dev/null || echo "note: right-click $f > Allow Launching"
 done
-echo "installed: ~/a1-tools/{robot-bringup,robot-stop}.sh, drive_test.rviz, and two desktop buttons"
+echo "installed: ~/a1-tools/{robot-bringup,robot-stop}.sh, drive_test.rviz, twist_mux.yaml, and two desktop buttons"
 EOF

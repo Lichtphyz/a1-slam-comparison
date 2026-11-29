@@ -1,0 +1,19 @@
+Yahboom bringup: the joystick node publishes /cmd_vel_joy instead of /cmd_vel, so twist_mux
+(started by Robot Bringup; robot/config/twist_mux.yaml) decides who drives.
+R2 toggles joystick control: ON = joystick overrides Nav2 at once, OFF = Nav2 drives.
+Apply on the robot:
+  cd ~/yahboomcar_ros2_ws/yahboomcar_ws/src && patch -p1 < PATCH
+  cd .. && colcon build --packages-select yahboomcar_bringup
+Without twist_mux running, the joystick no longer drives the robot.
+
+--- a/yahboomcar_bringup/launch/yahboomcar_bringup_A1_launch.py
++++ b/yahboomcar_bringup/launch/yahboomcar_bringup_A1_launch.py
+@@ -114,6 +114,8 @@
+     yahboom_joy_node = Node(
+         package='yahboomcar_ctrl',
+         executable='yahboom_joy_A1',
++        # A1: into twist_mux (a1-robotics-ws robot/config/twist_mux.yaml), not /cmd_vel
++        remappings=[('cmd_vel', 'cmd_vel_joy')],
+     )
+     joy_node = Node(
+         package='joy',

@@ -4,7 +4,7 @@
 # running that still hold the serial port, so use this instead.
 
 LAUNCHES='laser_bringup_launch|hp60c\.launch|yahboomcar_joy_launch|yahboomcar_bringup_A1_launch'
-NODES='Ackman_driver_A1|base_node_A1|ekf_node|imu_filter_madgwick|robot_state_publisher|joint_state_publisher|joy_node|yahboom_joy_A1|sllidar_node|ascamera|static_transform_publisher'
+NODES='Ackman_driver_A1|base_node_A1|ekf_node|imu_filter_madgwick|robot_state_publisher|joint_state_publisher|joy_node|yahboom_joy_A1|sllidar_node|ascamera|static_transform_publisher|twist_mux'
 
 running() { pgrep -f "$1" | grep -v "^$$\$"; }
 

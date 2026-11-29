@@ -12,8 +12,10 @@ Arguments (see docs/navigation.md):
   initial_pose  "x,y,yaw" in the map frame, for AMCL; empty = set it in RViz instead
 
 Parameters load in order nav2_common.yaml -> stack -> sensors; later files override.
-Nav2 publishes /cmd_vel through the velocity smoother. Don't run a joystick node that
-also publishes /cmd_vel at the same time: the two would fight.
+Nav2 publishes /cmd_vel_auto (velocity smoother + behaviours). twist_mux (started by
+Robot Bringup, robot/config/twist_mux.yaml) forwards it to /cmd_vel unless the joystick
+(/cmd_vel_joy, R2 toggle on) is active. Without twist_mux nothing reaches the driver.
+In simulation, sim.launch.py's fake A1 listens on /cmd_vel_auto directly.
 """
 
 import os
@@ -102,14 +104,14 @@ def _setup(context):
         Node(package='nav2_planner', executable='planner_server', name='planner_server',
              **common),
         Node(package='nav2_behaviors', executable='behavior_server', name='behavior_server',
-             **common),
+             remappings=[('cmd_vel', 'cmd_vel_auto')], **common),
         Node(package='nav2_bt_navigator', executable='bt_navigator', name='bt_navigator',
              **common),
         Node(package='nav2_waypoint_follower', executable='waypoint_follower',
              name='waypoint_follower', **common),
         Node(package='nav2_velocity_smoother', executable='velocity_smoother',
              name='velocity_smoother',
-             remappings=[('cmd_vel', 'cmd_vel_nav'), ('cmd_vel_smoothed', 'cmd_vel')],
+             remappings=[('cmd_vel', 'cmd_vel_nav'), ('cmd_vel_smoothed', 'cmd_vel_auto')],
              **common),
         Node(package='nav2_lifecycle_manager', executable='lifecycle_manager',
              name='lifecycle_manager_navigation', output='screen',

@@ -234,7 +234,7 @@ First Nav2 runs on the robot. Map `~/maps/nav_test_1` (slam_toolbox, multi-room,
   Now wheel odometry gives forward speed only: `docs/patches/robot_localization-ekf-a1-imu-yaw.patch`.
 - *Joystick fights Nav2*: Robot Bringup (Yahboom's `laser_bringup_launch.py`) starts
   `joy_node` + `yahboom_joy_A1`, which publish `/cmd_vel` all the time (0.02 m/s here, which the
-  A1 ignores: it only steers). Kill them before Nav2 drives (below). Planned: `twist_mux`.
+  A1 ignores: it only steers). Fixed with `twist_mux` (below).
 - *Full right lock at crawl speed stalls* (−45°: front wheels scrub; left lock +35° is fine).
   Plain pure pursuit (M1) asks for it on tight corners; Hybrid-A\* (M2) plans ≥ 0.35 m radius.
 - *Minimum speed*: the A1 doesn't move at 0.02 m/s; RPP minimums are 0.08 m/s.
@@ -249,9 +249,8 @@ oscillations (RPP lookahead); M2 + AMCL on the static map not retried; `/odom` o
 ### Robot bring-up sequence for a Nav2 run
 After the Robot Bringup button (wait ~15 s), each in its own robot terminal:
 ```bash
-# 1. stop Yahboom's joystick (it publishes /cmd_vel), then check
-pkill -INT -f yahboom_joy_A1; pkill -INT -f joy/joy_node
-ros2 topic info /cmd_vel -v | grep "Node name"     # no joy_ctrl
+# 1. check that twist_mux owns /cmd_vel (Robot Bringup starts it in its "Mux" window)
+ros2 topic info /cmd_vel -v | grep "Node name"     # twist_mux + driver_node only
 # 2. SLAM (fresh map from where the robot stands)
 ros2 launch slam_toolbox online_async_launch.py slam_params_file:=$HOME/a1-robotics-ws/src/a1_slam/config/A_slam_toolbox.yaml
 # 3. Nav2
@@ -264,6 +263,12 @@ cd ~/bags && ros2 bag record -o NAV_$(date +%Y%m%d_%H%M) /scan /tf /tf_static /o
   /vel_raw /imu/data /imu/data_raw /amcl_pose /particle_cloud /map /initialpose /cmd_vel \
   /cmd_vel_nav /plan /local_plan /goal_pose /joint_states
 ```
+**Manual override: R2 on the controller.** It toggles Yahboom's joystick control: ON, the
+joystick wins over Nav2 at once (centred sticks = stop; cancel the goal too); OFF, Nav2
+drives again. Who drives is decided by `twist_mux` (`robot/config/twist_mux.yaml`):
+joystick `/cmd_vel_joy` (priority 100) over Nav2 `/cmd_vel_auto` (priority 10), output
+`/cmd_vel`. Needs `docs/patches/yahboom-joy-cmd-vel-joy.patch` on the robot.
+
 For AMCL on a saved map instead of 2: `localization:=amcl map:=$HOME/maps/nav_test_1.yaml`, then
 set the 2D Pose Estimate. Shutdown: bag, Nav2, SLAM, then Robot Stop.
 
