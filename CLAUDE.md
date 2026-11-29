@@ -18,11 +18,6 @@ Rules are set **per project**. Check which project a task belongs to before help
 ### Other projects
 - Default to the slam-comparison rules unless the project's own docs say otherwise.
 
-## Current focus
-- Travel week (~2026-11-22, ~5 days, laptop only): follow
-  `projects/slam-comparison/trip-plan.md`. Check off items there as they're done,
-  and remove this section after the trip.
-
 ## Engineering practices to enforce
 - Config, launch, and parameter files are versioned; no untracked tweaks to a run.
 - Bags and RTAB-Map databases never go in git; reference them in `run_log.md`.
