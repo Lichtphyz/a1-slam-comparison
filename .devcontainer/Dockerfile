@@ -30,6 +30,18 @@ RUN apt-get update \
       python3-venv \
  && rm -rf /var/lib/apt/lists/*
 
+# Nav2 for the navigation work (planning tests on saved maps; same 1.1.x line as the robot).
+# Separate layer so the SLAM layer above stays cached.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+      ros-humble-navigation2 \
+      ros-humble-nav2-bringup \
+      ros-humble-nav2-smac-planner \
+      ros-humble-nav2-regulated-pure-pursuit-controller \
+      ros-humble-nav2-mppi-controller \
+      ros-humble-nav2-collision-monitor \
+ && rm -rf /var/lib/apt/lists/*
+
 # evo (trajectory evaluation) in its own venv, so its numpy can't replace the one
 # ROS Python packages (cv_bridge etc.) were built against. Commands linked onto PATH.
 RUN python3 -m venv /opt/evo \
