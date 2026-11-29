@@ -135,15 +135,16 @@ is good to about ±0.5°.
 - Nobody in the camera view; the robot stays still while recording.
 
 **Poses** (about 20 s each; log every pose in `run_log.md`)
-| Pose | Wall distance (front bumper) | Purpose |
+| Pose | Wall distance (front tyres) | Purpose |
 |---|---|---|
 | C1 | ≈ 1.2 m | Main: a long floor strip for the plane fit, plus the wall for yaw |
 | C2 | ≈ 0.7 m | Consistency (the wall fills more of the view; same geometry as S01) |
 | C3 | ≈ 1.2 m, **re-placed** (lift the robot away, square it again) | Repeatability of the squaring |
 
 **For each pose, record:**
-- The taped distance from the wall to the front bumper centre.
-- Left and right front tyre to the wall (a squareness check; should agree within 1 mm).
+- Left and right **front tyre to the wall**: tread front at about axle height, square to the
+  wall surface. **Distance = their average** (the tyre front is x = 0.1305 m in `base_footprint`,
+  with the steering centred). **Squareness = their difference** (should be within about 1 mm).
 - The floor material.
 - Anything in view that isn't wall or floor.
 
