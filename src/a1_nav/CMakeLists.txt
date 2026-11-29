@@ -7,9 +7,12 @@ endif()
 
 # find dependencies
 find_package(ament_cmake REQUIRED)
-# uncomment the following section in order to fill in
-# further dependencies manually.
-# find_package(<dependency> REQUIRED)
+
+# Config, launch and behaviour-tree files only; no compiled code yet.
+install(DIRECTORY config launch behavior_trees
+  DESTINATION share/${PROJECT_NAME})
+install(PROGRAMS scripts/fake_a1.py scripts/send_goals.py
+  DESTINATION lib/${PROJECT_NAME})
 
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)

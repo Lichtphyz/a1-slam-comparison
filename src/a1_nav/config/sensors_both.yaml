@@ -1,0 +1,77 @@
+# Obstacle sensing: lidar + depth (config D, and the optional same-for-all control).
+#
+# Two SEPARATE obstacle layers on purpose. In a single layer, the lidar's clearing
+# rays pass ~17 cm above a low obstacle and would erase the cells the depth camera
+# just marked (the low-tower case). Separate layers keep their own grids, and the
+# costmap takes the maximum, so each sensor can only clear its own marks.
+# Layer settings match sensors_lidar.yaml and sensors_depth.yaml.
+
+local_costmap:
+  local_costmap:
+    ros__parameters:
+      plugins: [lidar_layer, depth_layer, inflation_layer]
+      lidar_layer:
+        plugin: nav2_costmap_2d::ObstacleLayer
+        enabled: true
+        observation_sources: scan
+        scan:
+          topic: /scan
+          data_type: LaserScan
+          marking: true
+          clearing: true
+          max_obstacle_height: 2.0
+          obstacle_min_range: 0.12
+          obstacle_max_range: 2.5
+          raytrace_min_range: 0.0
+          raytrace_max_range: 3.0
+          inf_is_valid: true
+      depth_layer:
+        plugin: nav2_costmap_2d::ObstacleLayer
+        enabled: true
+        observation_sources: depth
+        depth:
+          topic: /a1_nav/depth_cloud
+          data_type: PointCloud2
+          marking: true
+          clearing: true
+          min_obstacle_height: 0.03
+          max_obstacle_height: 0.35
+          obstacle_min_range: 0.15
+          obstacle_max_range: 2.0
+          raytrace_min_range: 0.0
+          raytrace_max_range: 2.5
+
+global_costmap:
+  global_costmap:
+    ros__parameters:
+      plugins: [static_layer, lidar_layer, depth_layer, inflation_layer]
+      lidar_layer:
+        plugin: nav2_costmap_2d::ObstacleLayer
+        enabled: true
+        observation_sources: scan
+        scan:
+          topic: /scan
+          data_type: LaserScan
+          marking: true
+          clearing: true
+          max_obstacle_height: 2.0
+          obstacle_min_range: 0.12
+          obstacle_max_range: 2.5
+          raytrace_min_range: 0.0
+          raytrace_max_range: 3.0
+          inf_is_valid: true
+      depth_layer:
+        plugin: nav2_costmap_2d::ObstacleLayer
+        enabled: true
+        observation_sources: depth
+        depth:
+          topic: /a1_nav/depth_cloud
+          data_type: PointCloud2
+          marking: true
+          clearing: true
+          min_obstacle_height: 0.03
+          max_obstacle_height: 0.35
+          obstacle_min_range: 0.15
+          obstacle_max_range: 2.0
+          raytrace_min_range: 0.0
+          raytrace_max_range: 2.5

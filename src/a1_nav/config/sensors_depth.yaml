@@ -1,0 +1,51 @@
+# Obstacle sensing: depth camera only (config C; decisions.md 2026-11-28).
+#
+# The cloud comes from rtabmap_util/point_cloud_xyz (started by nav.launch.py when
+# sensors:=depth or both), which turns the depth image into a decimated, voxelised
+# PointCloud2 on /a1_nav/depth_cloud.
+#
+# Heights are in base_footprint (floor = 0). The 3 cm floor cut-off only works if
+# the camera pitch is right: a 1 deg pitch error moves the floor ~2 cm at 1.2 m.
+# Use the calibrated base_link->camera_link before trusting this layer.
+# Narrow field of view: obstacles beside the robot drop out of view while turning,
+# so marks are only cleared by later camera rays, not by time.
+
+local_costmap:
+  local_costmap:
+    ros__parameters:
+      plugins: [depth_layer, inflation_layer]
+      depth_layer:
+        plugin: nav2_costmap_2d::ObstacleLayer
+        enabled: true
+        observation_sources: depth
+        depth:
+          topic: /a1_nav/depth_cloud
+          data_type: PointCloud2
+          marking: true
+          clearing: true
+          min_obstacle_height: 0.03   # above floor noise
+          max_obstacle_height: 0.35   # robot is ~0.2 m tall; ignore table tops etc.
+          obstacle_min_range: 0.15
+          obstacle_max_range: 2.0     # depth noise grows with range squared
+          raytrace_min_range: 0.0
+          raytrace_max_range: 2.5
+
+global_costmap:
+  global_costmap:
+    ros__parameters:
+      plugins: [static_layer, depth_layer, inflation_layer]
+      depth_layer:
+        plugin: nav2_costmap_2d::ObstacleLayer
+        enabled: true
+        observation_sources: depth
+        depth:
+          topic: /a1_nav/depth_cloud
+          data_type: PointCloud2
+          marking: true
+          clearing: true
+          min_obstacle_height: 0.03
+          max_obstacle_height: 0.35
+          obstacle_min_range: 0.15
+          obstacle_max_range: 2.0
+          raytrace_min_range: 0.0
+          raytrace_max_range: 2.5

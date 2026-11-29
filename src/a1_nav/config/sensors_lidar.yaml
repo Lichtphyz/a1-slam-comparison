@@ -1,0 +1,44 @@
+# Obstacle sensing: lidar only (configs A and B; decisions.md 2026-11-28).
+#
+# The lidar is a single plane ~17 cm above the floor (base_link->laser z 0.149 +
+# base_footprint->base_link 0.021): anything lower than that is invisible to it.
+
+local_costmap:
+  local_costmap:
+    ros__parameters:
+      plugins: [lidar_layer, inflation_layer]
+      lidar_layer:
+        plugin: nav2_costmap_2d::ObstacleLayer
+        enabled: true
+        observation_sources: scan
+        scan:
+          topic: /scan
+          data_type: LaserScan
+          marking: true
+          clearing: true
+          max_obstacle_height: 2.0
+          obstacle_min_range: 0.12   # ignore hits on the robot's own body
+          obstacle_max_range: 2.5
+          raytrace_min_range: 0.0
+          raytrace_max_range: 3.0
+          inf_is_valid: true         # "no return" clears out to raytrace_max_range
+
+global_costmap:
+  global_costmap:
+    ros__parameters:
+      plugins: [static_layer, lidar_layer, inflation_layer]
+      lidar_layer:
+        plugin: nav2_costmap_2d::ObstacleLayer
+        enabled: true
+        observation_sources: scan
+        scan:
+          topic: /scan
+          data_type: LaserScan
+          marking: true
+          clearing: true
+          max_obstacle_height: 2.0
+          obstacle_min_range: 0.12
+          obstacle_max_range: 2.5
+          raytrace_min_range: 0.0
+          raytrace_max_range: 3.0
+          inf_is_valid: true
