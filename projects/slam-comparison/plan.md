@@ -68,5 +68,10 @@ Travel week (laptop only): see [trip-plan.md](trip-plan.md).
 
 ## Scope
 - **P1:** configs A–D, metrics above, live-map demo
-- **P2:** Nav2 goal navigation with camera obstacle layer (Smac Hybrid-A*, RPP or MPPI)
+- **P1 (from 2026-11-28):** Nav2 goal navigation with task metrics. First a baseline
+  (Yahboom defaults or NavFn + RPP), then a car-aware stack (Smac Hybrid-A* with
+  Reeds-Shepp and the measured turning radius, RPP with reversing or MPPI Ackermann)
+  with a camera obstacle layer
+- **Stretch (maybe after the write-up):** advanced planners (custom plugin such as
+  D* Lite, state lattice)
 - **Cut:** ORB-SLAM3, radar, motion capture
