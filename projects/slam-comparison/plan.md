@@ -49,7 +49,20 @@ Record the odometry source for every configuration.
   along the way.
 - With ORB-SLAM3 cut, there is no depth-on/depth-off contrast with the same
   algorithm; the depth question is C vs B and D. State it as a limitation.
-- If P2 happens: task-level metrics (goal success, collisions, time) per SLAM config.
+- Navigation (now P1): task-level metrics (goal success, collisions, time) per SLAM config.
+
+## Navigation evaluation design (decided 2026-11-28)
+- **Localization: each config localizes with its own sensors, live on the Jetson**
+  (A: slam_toolbox localization mode; B/C/D: RTAB-Map localization mode on that config's
+  own map). C never uses the lidar. Depends on the Jetson having the capacity (check with
+  the onboard CPU benchmark); AMCL is only scaffolding for the navigation bring-up.
+- **Obstacle sensing matched to the config** (costmap obstacle layers): A/B lidar only,
+  C depth only, D both. This answers "what can a robot with only these sensors do?";
+  the low-tower course is the key depth-vs-lidar test.
+- *Control, if time allows:* the same obstacle sensing (lidar + depth) for every config,
+  to separate localization/map quality from obstacle sensing.
+- Per config: a mapping run on the final track, then localization runs for the trials.
+  A tracking loss that stops the robot counts as a result, not a rerun.
 - Optional: reported uncertainty vs actual error (calibration plot)
 
 ## Demos
