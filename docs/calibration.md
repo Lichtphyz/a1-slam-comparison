@@ -119,6 +119,15 @@ is good to about ±0.5°.
   This also tests the lidar's assumed 180° mount.
 - *Camera x / lidar x check*: the fitted wall distance vs the taped distance.
 
+**Finding 2026-11-28: no floor depth.** In C1–C3 (and S01) the lower half of the depth image
+is almost empty (valid pixels ≈ 0–10% on the floor vs ≈ 97% on the wall). This floor returns
+no depth at that grazing angle. **So use the wall plane instead of the floor:** with the wall
+plumb, the depth wall-plane normal gives **pitch and camera yaw**, and its distance gives
+**camera x**. Roll comes from the baseboard/wall-floor line in RGB; height stays the tape value
+(13.0 cm) unless a pose is recorded with flat matte board on the floor. Check the wall's plumb
+with the level, because any lean adds directly to pitch. Depth format: `16UC1` mm, 640×480,
+frame `ascamera_hp60c_color_0`, K fx 589.8 fy 589.6 cx 338.1 cy 238.1, no distortion.
+
 **Setup**
 - A **flat, plain wall at least 1.5 m wide** (it must fill the camera's ≈ 60° view at 1.2 m),
   with nothing in the lidar plane (17 cm height; a baseboard below that is fine). **Open, flat,
