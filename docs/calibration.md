@@ -43,7 +43,7 @@ in one plane (±1 mm).
 |---|---|---|
 | Lens height above floor | 11.8 cm | **13.0 cm** (±2 mm) |
 | Lens ahead of lidar spin axis | 7.6 cm | **10.8 cm** |
-| Pitch | 0° (level) | **8.5° down** (±0.5°, phone level on casing). Image-geometry estimate ≈ 11° |
+| Pitch | 0° (level) | **8.5° down** (±0.5°, phone level on casing). Image-geometry estimate ≈ 11° (wrong; 8.5° confirmed 2026-11-29) |
 | Yaw / roll | 0 | straight ahead (by eye) |
 
 Corrected `base_link → camera` position (lens): **x ≈ 0.114 m, y 0, z ≈ 0.1085 m**
@@ -174,6 +174,54 @@ timeout -s INT 25 ros2 bag record -o CALIB_C1_$(date +%Y%m%d_%H%M) \
 (Change `C1` to `C2` and `C3`. About 0.8 GB per pose, raw.) The IMU is included as a
 gravity-direction check on floor levelness.
 
+## Extrinsics result: tape + visual overlay (2026-11-29)
+**This replaces the fitted calibration above for now.** The plane/line fits were skipped:
+lidar SLAM (A, B) doesn't notice errors this small, and the Nav2 depth layer has a height
+margin. The C1–C3 bags stay on disk, so the fits can still be done later (e.g. for Config D).
+
+**Method:** replay C2, then C3, with the corrected camera TF (see
+[bag-replay.md](bag-replay.md#replacing-a-recorded-transform-camera-fix-b2)). In RViz, show
+`/scan` (LaserScan) and the depth image (DepthCloud, coloured by height). Read point
+coordinates with the Publish Point tool (hover, no click).
+- *Yaw:* top-down (TopDownOrtho, Fixed Frame `base_link`). The robot was squared to the wall,
+  so a correct sensor puts the wall at constant x. Read x at both ends of each wall line.
+- *Pitch:* side view (TopDownOrtho with Fixed Frame `side_view`, a `base_link` child with roll
+  90°). A correct pitch makes the wall vertical.
+- *x:* the wall distance vs the tape (tyre-to-wall + 0.1305 m).
+
+**C2 readings** (wall at 0.8425 m by tape):
+| Wall line | x at y = +0.4 | x at y = −0.35 | Angle from square | x at y = 0 |
+|---|---|---|---|---|
+| Lidar | 0.826 | 0.846 | **1.45°** (CCW) | 0.837 (−5.5 mm) |
+| Depth | 0.849 | 0.852 | 0.23° | 0.851 (+8.5 mm) |
+
+C3 (re-placed and squared fresh) shows the same lidar tilt with a square depth wall, so the
+lidar error is in its mount, not in how the robot was placed.
+
+**C3 side view:** top and bottom of the depth wall agree to ≤ 0.5° (ignoring the baseboard).
+The depth wall **bulges ≈ 1.3 cm away from the robot** mid-height at 0.9 m range (≈ 1.5%),
+most likely depth-sensor error, not the wall.
+
+| Item | Value | Uncertainty |
+|---|---|---|
+| `base_link → camera_link` | **x 0.114, y 0, z 0.1085 m; pitch 8.5° down (0.148 rad), yaw 0, roll 0** | |
+| Camera pitch | 8.5° (tape value confirmed; the ≈ 11° image estimate was wrong) | ±0.5°; the 0.29° wall lean is inside this |
+| Camera yaw | 0° | ±0.3° (squaring) |
+| Camera x | tape value (depth wall reads +8.5 mm, within depth accuracy) | ±1 cm |
+| Camera roll, height | not checked (roll assumed 0, height = tape) | |
+| Lidar yaw (`base_link → laser`) | **≈ 178.55° (3.1162 rad)**, i.e. −1.45° from the URDF's 180° | ±0.3° |
+| Lidar range | reads 5–10 mm short (C2 and the 11-28 readings) | |
+| Depth flatness | ≈ 1.3 cm bulge on a flat wall at 0.9 m | |
+
+- `camera_link → … → ascamera_hp60c_color_0` is a pure optical-frame rotation (zero
+  translation, checked with `tf2_echo`), so the lens position goes straight into
+  `base_link → camera_link`.
+- **Not applied yet on the robot.** The camera pose is applied at replay only. The lidar yaw comes
+  from `/tf_static`, which the replay relay can't replace, so it gets fixed in the robot's own
+  launch (with the camera) before the Nav2 robot runs. A/B maps are unaffected.
+- Screenshots: [C2 top-down](images/calib-c2-topdown.png) (lidar red, depth coloured by
+  height), [C3 side view](images/calib-c3-sideview.png).
+
 ## Camera intrinsics (HP60C)
 - Factory values vs. measured: TODO (use `camera_info` from the bags as the factory reference).
 
@@ -184,3 +232,4 @@ gravity-direction check on floor levelness.
 | 2026-11-14 | Wheel odometry | Effective wheelbase ≈ 0.21 m; see odometry-tests.md |
 | 2026-11-20 | TF tree / extrinsics | Tree OK; lidar height OK; camera URDF wrong for the fixed-HP60C kit; camera set to 8.5° down |
 | 2026-11-20 | Overlay / drive test | Camera offset ≈ 3.3 cm confirmed; ≈ 4° camera–lidar yaw (≈ ±2° each, needs a precise fit); heading drift in circles (EKF/wheelbase) |
+| 2026-11-29 | Extrinsics (overlay) | Camera pose confirmed: x 0.114, z 0.1085, pitch 8.5°, yaw 0 (C2/C3 overlay). Lidar yaw −1.45° (178.55°). Fits skipped |
