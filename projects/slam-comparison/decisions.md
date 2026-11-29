@@ -39,3 +39,5 @@
 | 2026-11-28 | Lidar and depth as separate costmap obstacle layers | In one layer the lidar's clearing rays (17 cm up) erase low obstacles the depth camera marked; verified on the T01 towers bag |
 | 2026-11-28 | Load maps for Nav2 with `free_thresh` 0.19 (temporary copy made by the launch file) | The saved maps' `free_thresh` 0.25 makes map_server load unknown (205) cells as free |
 | 2026-11-28 | Test Nav2 configs on a kinematic fake A1 (`a1_nav/scripts/fake_a1.py`) before robot runs | Reproduces the measured firmware steering (bicycle L 0.19, +35/−45° clamp, no turn at v = 0); catches config errors without risking the robot |
+| 2026-11-29 | Sensor extrinsics by tape + visual overlay (C2/C3) instead of plane/line fits | Errors left (≤ 0.5° camera, 1–2 cm range) don't affect lidar SLAM and are covered by Nav2 height margins; the fits stay possible from the bags |
+| 2026-11-29 | Correct the lidar yaw to 178.55° (−1.45°) in the robot launch, not at replay | Measured on C2, repeated on C3; it's in `/tf_static`, which the replay relay can't replace, and lidar-only maps don't need it |

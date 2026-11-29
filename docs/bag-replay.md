@@ -56,6 +56,17 @@ with the layout menu → Import.
 - The camera TF in the bags is the Yahboom pan-tilt URDF value, not the real
   mount. See [calibration.md](calibration.md) for the corrected values.
 
+## RViz tip: an orthographic side view
+
+TopDownOrtho only looks down. For a side view without perspective (e.g. to check that a
+wall stands vertical), add a frame turned on its side and make it the Fixed Frame:
+```bash
+ros2 run tf2_ros static_transform_publisher --roll 1.5708 --frame-id base_link --child-frame-id side_view
+```
+In TopDownOrtho with Fixed Frame `side_view`, you look from the robot's right side: x is
+forward, y is height. The Publish Point tool shows coordinates under the mouse (hover, no click).
+For DepthCloud, Color Transformer AxisColor (Z) colours points by height.
+
 ## Replacing a recorded transform (camera fix, B2)
 
 The bags' `/tf` contains transforms we sometimes need to replace: the factory
@@ -72,8 +83,14 @@ jump between the two, so the recorded one is removed first:
    ```
    It logs every 5 s how many transforms it forwarded and dropped, and warns if a
    drop pair never appears (a typo in a frame name).
-3. Publish the replacement, e.g. the corrected camera pose as a static transform
-   (`ros2 run tf2_ros static_transform_publisher ... --frame-id base_link --child-frame-id camera_link`).
+3. Publish the replacement. The corrected camera pose (from
+   [calibration.md](calibration.md#extrinsics-result-tape--visual-overlay-2026-11-29)):
+   ```bash
+   ros2 run tf2_ros static_transform_publisher --x 0.114 --y 0 --z 0.1085 \
+     --yaw 0 --pitch 0.148 --roll 0 --frame-id base_link --child-frame-id camera_link
+   ```
+   Check: `ros2 run tf2_ros tf2_echo base_link ascamera_hp60c_color_0` should show the
+   same translation.
 
 `/tf_static` isn't remapped, so the camera's internal links
 (`camera_link → ascamera_hp60c_camera_link_0 → ascamera_hp60c_color_0`) still come
