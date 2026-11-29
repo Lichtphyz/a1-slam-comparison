@@ -2,6 +2,8 @@
 cd ~/Projects/a1/a1-robotics-ws
 docker exec -it -u ros -w /ws $(docker ps -qf "label=devcontainer.local_folder=$PWD") bash
 
+export ROS_DOMAIN_ID=77 ROS_LOCALHOST_ONLY=1
+
 
 
 # record a bag BAG_NAME
