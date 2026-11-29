@@ -41,6 +41,25 @@ with `yspeed_limit 0.225` (proportional 0–45° at slow gear only).
 | H01 | 2026-11-21 20:04 | Hallway / dead end | Slow forward into a ~2×1 m dead-end hallway, then reverse out | `HALL_SHORT20261121_2004` (2.3 GiB, 65.6 s) | `3f9594e` | Closest < 8 cm to the end wall (inside the depth minimum). **Brighter lighting.** Cam 23.9 Hz |
 | X01 | 2026-11-21 20:11 | Freeform | Freeform driving | `FREE_120261121_2011_recovered` (2.3 GiB, 66.1 s) | `3f9594e` | **Robot hang during recording; robot kept driving (no command timeout).** Original db3 corrupt; **recovered, partial** (last ~14 s lost), see RECOVERY_NOTES.md in the bag folder. Voltage 11.6 → 11.4 V; faster gear with full-lock bursts, so a brownout is likely. Not part of the planned set |
 
+## 2026-11-28: extrinsics calibration bags (camera pitch/roll/height, camera + lidar yaw)
+
+Protocol: `docs/calibration.md`, "Extrinsics test". Robot facing a flat woodgrain wall, both
+left tyres against a reference. Distances are front tyre (tread front) → wall surface
+above the baseboard (baseboard 1.2 cm thick, < 8 cm tall, so below the lidar plane). Both
+tyres read the same at every pose. Yahboom factory stack via Robot Bringup (same as 11-21:
+factory camera TF, tilt 8.5° down, hinge untouched); camera warmed up ≥ 5 min. Topics: scan,
+tf, tf_static, robot_description, joint_states, imu raw + filtered, voltage, RGB + depth raw
+with camera_info; sqlite3; 25 s via `timeout -s INT`. Chair leg ≈ 75 cm right of centre,
+15 cm from the wall (outside the camera view at C2/C3, at its edge at C1; visible to the
+lidar). Battery 11.8 → 11.5 V, charger not connected. **Recorded by Claude at the user's
+request** (the user placed and measured). Copied over Wi-Fi to `data/bags/`, md5 verified.
+
+| Run ID | Date | Scenario | Route | Bag file | Git commit | Notes |
+|---|---|---|---|---|---|---|
+| C2 | 2026-11-28 20:10 | Extrinsics calibration | Static, 71.2 cm (70.0 to the baseboard face + 1.2) | `CALIB_C2_20261128_2010` (804 MiB, 24.3 s) | `e81510e` | Squared with the level, set with the carpenter's square flipped both ways (4 mm apart at 70 cm; midpoint used). Lidar ahead 0.830 m (expected 0.837) |
+| C1 | 2026-11-28 20:18 | Extrinsics calibration | Static, 116.3 cm | `CALIB_C1_20261128_2018` (795 MiB, 24.2 s) | `e81510e` | Level too short to reach: **squared by matching the two tyre distances only** (robot turned slightly until equal). Lidar ahead 1.277 m (expected 1.288) |
+| C3 | 2026-11-28 20:27 | Extrinsics calibration | Static, 91.3 cm, re-placed | `CALIB_C3_20261128_2027` (801 MiB, 24.3 s) | `e81510e` | Fresh placement against the level. First noted as 71.3 cm; lidar (1.034 m) showed ≈ 91 cm, re-measured 91.3 cm |
+
 ## 2026-11-26: SLAM replay runs (laptop, dev container)
 
 Replayed with `ros2 bag play <bag> --clock` (domain 77, localhost only), SLAM node
