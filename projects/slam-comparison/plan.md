@@ -50,7 +50,6 @@ Record the odometry source for every configuration.
 - With ORB-SLAM3 cut, there is no depth-on/depth-off contrast with the same
   algorithm; the depth question is C vs B and D. State it as a limitation.
 - If P2 happens: task-level metrics (goal success, collisions, time) per SLAM config.
-- Onboard CPU/memory (brief)
 - Optional: reported uncertainty vs actual error (calibration plot)
 
 ## Demos
