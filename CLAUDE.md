@@ -13,15 +13,14 @@ Rules are set **per project**. Check which project a task belongs to before help
 - **Claude may help directly with supporting infrastructure:** Docker and the dev
   container, networking/DDS/Wi-Fi, visualization tooling (Foxglove/Lichtblick,
   RViz layouts), documentation, and repo maintenance.
+- **Navigation planning (Nav2 planners, controllers, costmaps; from 2026-11-28):**
+  not core to the project, so Claude may work more independently with high-level
+  guidance from me. Keep me informed: document the algorithms used, their
+  limitations, and their inputs and outputs.
 - When unsure which category a task falls in, ask before writing code.
 
 ### Other projects
 - Default to the slam-comparison rules unless the project's own docs say otherwise.
-
-## Current focus
-- Travel week (~2026-11-22, ~5 days, laptop only): follow
-  `projects/slam-comparison/trip-plan.md`. Check off items there as they're done,
-  and remove this section after the trip.
 
 ## Engineering practices to enforce
 - Config, launch, and parameter files are versioned; no untracked tweaks to a run.
