@@ -22,10 +22,11 @@ amcl:
     max_beams: 90
     min_particles: 300
     max_particles: 2000
-    # Odometry noise: rotation from rotation (alpha1) raised, because the wheel yaw
-    # under-reports turns until the EKF experiment is settled.
-    alpha1: 0.3
-    alpha2: 0.2
+    # Odometry noise: rotation from rotation (alpha1) raised a lot, because the robot's
+    # odom yaw is wrong in turns (base_node wheelbase 0.25 vs 0.21 effective; EKF blends
+    # it with the IMU). 0.3 lost track on the first robot run (2026-11-29).
+    alpha1: 0.8
+    alpha2: 0.3
     alpha3: 0.2
     alpha4: 0.2
     alpha5: 0.2
