@@ -31,6 +31,9 @@ Update it whenever the environment changes.
   `rosbag2_storage_mcap`, `image_transport_plugins` (decodes `compressedDepth`), `tf2_tools`,
   `rqt_tf_tree`. apt versions aren't pinned, so the ones installed are listed in
   [dev-env-packages.txt](dev-env-packages.txt). Regenerate it after any rebuild that changes them.
+- Nav2 (added 2026-11-28): `navigation2`, `nav2_bringup`, Smac, RPP, MPPI, collision monitor, for
+  planning tests on saved maps. Container has 1.1.20, the robot 1.1.18 (same Humble line).
+  Neither has Smac's `debug_visualizations` (search expansions).
 - `evo` 1.38.0 in its own venv (`/opt/evo`), linked onto PATH (`evo_ape`, `evo_rpe`,
   `evo_traj`, ...). It's kept out of the system Python so it can't replace the numpy that ROS's
   Python packages were built against.
@@ -169,3 +172,4 @@ Update it whenever the environment changes.
 | 2026-11-20 | Robot: 150 GB `/data` partition for bags (backup GPT repaired); Wi-Fi 5 GHz preference |
 | 2026-11-20 | Robot: Yahboom joystick autostart disabled; Robot Bringup/Stop desktop buttons; unused public Docker images removed and syslog trimmed (6→18 GB free) |
 | 2026-11-26 | bag-replay.md (Lichtblick/RViz replay; bridge `min_qos_depth:=10`); bags backed up to a USB drive |
+| 2026-11-28 | Nav2 (Smac, RPP, MPPI, AMCL, collision monitor) in the container |
