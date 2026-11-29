@@ -103,6 +103,64 @@ top-down; robot facing a flat wall ≈ 0.5–0.8 m away), 2026-11-20:
 - Screenshots: robot-side captures in the session scratchpad; save the "before" images for the
   write-up.
 
+## Extrinsics test: camera pitch/roll/height and camera + lidar yaw (planned 2026-11-28)
+Goal: replace the rough values above (pitch 8.5° vs ≈ 11°; yaw split ≈ ±2° from a screenshot)
+with fitted ones, to about **±0.3°** and **±5 mm**. S01 works but is limited: the wall is only
+0.68 m away, so the floor strip for the plane fit is short, and squaring by two tyre distances
+is good to about ±0.5°.
+
+**How it's fitted (analysis is the user's):**
+- *Camera pitch, roll, height*: fit a plane to the open floor in the depth cloud. Its normal
+  gives pitch and roll; its distance gives the camera height. The floor is the reference for
+  `base_footprint`.
+- *Yaw, each sensor separately*: with the robot's x-axis exactly perpendicular to a flat wall,
+  fit a line to the wall in the lidar scan, and to the wall in the depth cloud (after the
+  pitch/roll correction). Each line's angle from perpendicular is that sensor's yaw error.
+  This also tests the lidar's assumed 180° mount.
+- *Camera x / lidar x check*: the fitted wall distance vs the taped distance.
+
+**Setup**
+- A **flat, plain wall at least 1.5 m wide** (it must fill the camera's ≈ 60° view at 1.2 m),
+  with nothing in the lidar plane (17 cm height; a baseboard below that is fine). **Open, flat,
+  matte floor** between robot and wall: no rug edges or cables.
+- **Squaring reference:** a straight edge at least 0.5 m long (level, ruler, board), set
+  perpendicular to the wall. Check it with a carpenter's square at the wall, or a 3-4-5 triangle
+  taped on the floor (0.6 / 0.8 / 1.0 m). Tape it down.
+- **Steering centred:** the steering holds its last angle, so drive straight forward about
+  30 cm just before placing the robot.
+- Place the robot so **both left tyres touch the straight edge** (sidewalls, no gap at the front
+  tyre). 1 mm of gap over the 19.35 cm wheelbase ≈ 0.3°.
+- Robot on its wheels on the floor, stack running (Robot Bringup), camera on for **≥ 5 min**
+  first (depth warms up). **Don't touch the tilt hinge.** Battery ≥ 11.8 V.
+- Nobody in the camera view; the robot stays still while recording.
+
+**Poses** (about 20 s each; log every pose in `run_log.md`)
+| Pose | Wall distance (front bumper) | Purpose |
+|---|---|---|
+| C1 | ≈ 1.2 m | Main: a long floor strip for the plane fit, plus the wall for yaw |
+| C2 | ≈ 0.7 m | Consistency (the wall fills more of the view; same geometry as S01) |
+| C3 | ≈ 1.2 m, **re-placed** (lift the robot away, square it again) | Repeatability of the squaring |
+
+**For each pose, record:**
+- The taped distance from the wall to the front bumper centre.
+- Left and right front tyre to the wall (a squareness check; should agree within 1 mm).
+- The floor material.
+- Anything in view that isn't wall or floor.
+
+**Record** (on the robot; `timeout` stops it cleanly after 25 s, so no Ctrl+C is needed):
+```bash
+cd ~/bags
+timeout -s INT 25 ros2 bag record -o CALIB_C1_$(date +%Y%m%d_%H%M) \
+  /scan /tf /tf_static /robot_description /joint_states \
+  /imu/data_raw /imu/data /voltage \
+  /ascamera_hp60c/camera_publisher/rgb0/image \
+  /ascamera_hp60c/camera_publisher/rgb0/camera_info \
+  /ascamera_hp60c/camera_publisher/depth0/image_raw \
+  /ascamera_hp60c/camera_publisher/depth0/camera_info
+```
+(Change `C1` to `C2` and `C3`. About 0.8 GB per pose, raw.) The IMU is included as a
+gravity-direction check on floor levelness.
+
 ## Camera intrinsics (HP60C)
 - Factory values vs. measured: TODO (use `camera_info` from the bags as the factory reference).
 
