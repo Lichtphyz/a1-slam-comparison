@@ -8,7 +8,6 @@
 # A source counts as active until `timeout` s after its last message.
 twist_mux:
   ros__parameters:
-    use_stamped: false
     topics:
       joystick:
         topic: cmd_vel_joy
