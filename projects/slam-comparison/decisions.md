@@ -44,3 +44,6 @@
 | 2026-11-29 | Robot EKF takes yaw from the IMU only; wheel odometry gives forward speed | Fusing both absolute yaws made `/odom` jump ±40° and AMCL lose track (bag LOC_1) |
 | 2026-11-29 | Nav2 robot runs use M2 (Hybrid-A*) with live slam_toolbox; M1 kept as the baseline | M1's pure pursuit asks for full right lock, where the A1 stalls with wheels turning; odometry then drifts ~1 m (bag NAV_1 1438) |
 | 2026-11-29 | RPP minimum speeds 0.08 m/s | The A1 doesn't move at 0.02 m/s (only steers) |
+| 2026-11-29 | `twist_mux` owns `/cmd_vel`: joystick (R2 toggle) priority 100 over Nav2 | One owner for the driver's input; R2 becomes a manual override, since the robot has no handy kill switch |
+| 2026-11-29 | Build twist_mux from source on the robot (`~/a1_deps_ws`) instead of upgrading `diagnostic_updater` | The apt binary needs a newer diagnostic_updater; upgrading it touches Nav2/RTAB-Map on a working system mid-project |
+| 2026-11-29 | PC joins the robot's ROS graph (domain 62, CycloneDDS); RViz runs on the PC | The Jetson was near its CPU limit with SLAM + Nav2 + RViz |
