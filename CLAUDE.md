@@ -13,6 +13,10 @@ Rules are set **per project**. Check which project a task belongs to before help
 - **Claude may help directly with supporting infrastructure:** Docker and the dev
   container, networking/DDS/Wi-Fi, visualization tooling (Foxglove/Lichtblick,
   RViz layouts), documentation, and repo maintenance.
+- **Navigation planning (Nav2 planners, controllers, costmaps; from 2026-11-28):**
+  not core to the project, so Claude may work more independently with high-level
+  guidance from me. Keep me informed: document the algorithms used, their
+  limitations, and their inputs and outputs.
 - When unsure which category a task falls in, ask before writing code.
 
 ### Other projects
