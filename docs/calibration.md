@@ -125,7 +125,10 @@ no depth at that grazing angle. **So use the wall plane instead of the floor:** 
 plumb, the depth wall-plane normal gives **pitch and camera yaw**, and its distance gives
 **camera x**. Roll comes from the baseboard/wall-floor line in RGB; height stays the tape value
 (13.0 cm) unless a pose is recorded with flat matte board on the floor. Check the wall's plumb
-with the level, because any lean adds directly to pitch. Depth format: `16UC1` mm, 640×480,
+with the level, because any lean adds directly to pitch.
+**Wall lean (checked with the level):** the lower ≈ 60 cm leans 3 mm, bottom further from
+the robot than the top (the top overhangs toward the robot), ≈ 0.29°. The camera sees only
+this part of the wall at C1–C3, so **true pitch = fitted pitch − 0.29°**. Yaw is unaffected. Depth format: `16UC1` mm, 640×480,
 frame `ascamera_hp60c_color_0`, K fx 589.8 fy 589.6 cx 338.1 cy 238.1, no distortion.
 
 **Setup**
