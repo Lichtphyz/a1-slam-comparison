@@ -1,0 +1,19 @@
+# twist_mux for the A1: one owner of /cmd_vel (the chassis driver obeys the latest message).
+# Started by Robot Bringup (robot/desktop/robot-bringup.sh), output remapped to /cmd_vel.
+#   joystick:   Yahboom's yahboom_joy_A1, remapped to /cmd_vel_joy (docs/patches/
+#               yahboom-joy-cmd-vel-joy.patch). It publishes only while its R2 toggle is ON,
+#               so R2 = manual override: it wins over Nav2 at once; centred sticks = stop.
+#   navigation: Nav2's velocity_smoother and behavior_server, remapped to /cmd_vel_auto
+#               (a1_nav nav.launch.py).
+# A source counts as active until `timeout` s after its last message.
+twist_mux:
+  ros__parameters:
+    topics:
+      joystick:
+        topic: cmd_vel_joy
+        timeout: 0.5
+        priority: 100
+      navigation:
+        topic: cmd_vel_auto
+        timeout: 0.5
+        priority: 10

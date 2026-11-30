@@ -42,6 +42,12 @@ RUN apt-get update \
       ros-humble-nav2-collision-monitor \
  && rm -rf /var/lib/apt/lists/*
 
+# CycloneDDS: the robot's RMW (Yahboom's ~/.bashrc), so the PC can join its ROS graph
+# (robot/robot-link.sh). Own layer so the layers above stay cached.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ros-humble-rmw-cyclonedds-cpp \
+ && rm -rf /var/lib/apt/lists/*
+
 # evo (trajectory evaluation) in its own venv, so its numpy can't replace the one
 # ROS Python packages (cv_bridge etc.) were built against. Commands linked onto PATH.
 RUN python3 -m venv /opt/evo \

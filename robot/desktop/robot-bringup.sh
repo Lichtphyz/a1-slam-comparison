@@ -3,6 +3,9 @@
 #   Window "Bringup": yahboomcar_nav laser_bringup_launch.py (chassis driver, wheel
 #                     odometry, Madgwick, EKF, robot model, joystick, lidar, static TFs)
 #   Window "Camera":  ascamera hp60c.launch.py (depth camera)
+#   Window "Mux":     twist_mux -> /cmd_vel (joystick /cmd_vel_joy over Nav2 /cmd_vel_auto;
+#                     config ~/a1-tools/twist_mux.yaml, from robot/config/; twist_mux is
+#                     built from source in ~/a1_deps_ws by robot/setup/build-twist-mux.sh)
 # Both run in interactive shells, so ~/.bashrc supplies the ROS env (domain 62,
 # CycloneDDS, RPLIDAR_TYPE=c1, CAMERA_TYPE=nuwa, INIT_SERVO_*, Yahboom workspaces).
 #
@@ -24,3 +27,6 @@ gnome-terminal --title="Bringup" -- bash -ic \
 sleep 2
 gnome-terminal --title="Camera" -- bash -ic \
   "ros2 launch ascamera hp60c.launch.py; echo; echo '[camera stopped]'; exec bash"
+sleep 1
+gnome-terminal --title="Mux" -- bash -ic \
+  "source \$HOME/a1_deps_ws/install/setup.bash && ros2 run twist_mux twist_mux --ros-args --params-file \$HOME/a1-tools/twist_mux.yaml -r cmd_vel_out:=cmd_vel; echo; echo '[mux stopped]'; exec bash"

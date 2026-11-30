@@ -70,7 +70,8 @@ Update it whenever the environment changes.
   removed unused public Docker images (Dify, Open WebUI,
   Label Studio, etc.; kept Yahboom's private `ros2-kilted-release` image) and trimmed
   `/var/log/syslog` (2026-11-20; `logrotate` isn't installed, so it will grow again);
-  joystick autostart disabled (2026-11-20); `nano` (2026-11-13); `RPLIDAR_TYPE=c1` in `~/.bashrc`
+  joystick autostart disabled (2026-11-20); `nano` (2026-11-13); `ros-humble-twist-mux` + `-msgs` from apt
+  (2026-11-29, after `apt-get update`; only these two packages); `RPLIDAR_TYPE=c1` in `~/.bashrc`
   (2026-11-13); IMU axis patch to `yahboomcar_bringup` (2026-11-14, see `imu-axis-tests.md`). The factory apt index was stale
   (404s), so run `sudo apt-get update` before any `apt install`. Yahboom masked
   `packagekit` (no background updates).
@@ -93,7 +94,8 @@ Update it whenever the environment changes.
   original kept as `.sh-1.desktop.orig-2026-11-20`). `Servo_Init` (camera servo
   centring + USB audio) stays enabled. The robot runs no ROS stack until started:
   - Desktop **Robot Bringup** button: full stack (`yahboomcar_nav laser_bringup_launch.py`)
-    plus the camera (`ascamera hp60c.launch.py`) in two terminal windows, using the
+    plus the camera (`ascamera hp60c.launch.py`) and `twist_mux` (owns `/cmd_vel`; joystick
+    R2 toggle overrides Nav2, see `navigation.md`) in three terminal windows, using the
     `~/.bashrc` env (domain 62). It refuses to start if a chassis driver is already running.
   - Desktop **Robot Stop** button: clean shutdown of all of it (use this rather than just
     closing windows, which can leave nodes holding the serial port).
@@ -111,7 +113,28 @@ Update it whenever the environment changes.
     `/etc/fstab.bak-2026-11-20` on the robot.
 - Shutdown: desktop power menu or `ssh -t a1 sudo poweroff`; wait for the fan to
   stop before switching off main power.
-- Own clone of this repo; pull from GitHub (TODO)
+- **Robot software setup for our stack** (in this order on a fresh factory image; all from 2026-11-29
+  unless noted). Patches are in `docs/patches/`, each with apply steps in its header:
+  1. IMU axes: `yahboomcar_bringup-imu-rep103.patch`, rebuild `yahboomcar_bringup` (2026-11-14).
+  2. Sensor extrinsics (camera fixed joint, lidar yaw 178.55°): `yahboom-a1-extrinsics.patch`,
+     rebuild `yahboomcar_description` + `yahboomcar_nav`.
+  3. EKF yaw from the IMU only: `robot_localization-ekf-a1-imu-yaw.patch` in
+     `~/yahboomcar_ros2_ws/software/library_ws/src/robot_localization`, then copy
+     `params/ekf_A1.yaml` into that workspace's `install/robot_localization/share/robot_localization/params/`.
+  4. Joystick into twist_mux: `yahboom-joy-cmd-vel-joy.patch`, rebuild `yahboomcar_bringup`.
+  5. This repo: `rsync -a --exclude build/ --exclude install/ --exclude log/ ./ a1:~/a1-robotics-ws/`
+     from the PC (no GitHub login on the robot), then on the robot
+     `cd ~/a1-robotics-ws && colcon build --packages-select a1_nav --symlink-install`.
+     Config edits on the PC take effect after the same rsync (symlink install).
+  6. twist_mux: `sudo apt-get update && sudo apt install ros-humble-twist-mux-msgs`, then
+     `bash ~/a1-robotics-ws/robot/setup/build-twist-mux.sh` (builds twist_mux 4.3.0 from source in
+     `~/a1_deps_ws`). **Not the apt `ros-humble-twist-mux`**: that binary needs
+     `libdiagnostic_updater.so`, which the robot's `diagnostic_updater` 4.0.3 doesn't have, and
+     upgrading diagnostic_updater would touch Nav2 and RTAB-Map. (The apt twist_mux was
+     installed first and is still there, unused: the workspace overlay shadows it.)
+  7. Desktop buttons: `robot/desktop/install.sh` from the PC (Bringup now opens Bringup,
+     Camera and Mux windows).
+  Each Yahboom file patched keeps a `.orig` copy in `~` on the robot.
 - TODO: foxglove_bridge install
 
 ## Networking
@@ -149,7 +172,12 @@ Update it whenever the environment changes.
 - Editing on the robot: VS Code **Remote-SSH** (extension `ms-vscode-remote.remote-ssh` on the
   PC) → "Remote-SSH: Connect to Host…" → `a1`. Installs VS Code Server to `~/.vscode-server`
   on the robot. Close that window while recording (it uses Jetson RAM/CPU).
-- TODO: ROS_DOMAIN_ID, DDS choice, clock sync (chrony)
+- **Live link PC ↔ robot (2026-11-29):** the robot uses domain 62 + CycloneDDS (Yahboom's
+  `~/.bashrc`). The dev container has `ros-humble-rmw-cyclonedds-cpp`; in a container shell,
+  `source /ws/robot/robot-link.sh` joins the robot's graph (multicast discovery over Wi-Fi via
+  `--net=host`). Bag replays stay on domain 77, localhost only (fresh shell). Clocks: both
+  machines sync with NTP (`timedatectl`: synchronized). Run RViz on the PC during Nav2 runs:
+  with RViz on the Jetson (VNC), `/odom` dropped to 10 Hz and the controller to 13 of 20 Hz.
 
 ## Data storage
 - Bags: `~/Projects/a1/data/` (sibling of this repo) on the PC (~100 GB free recommended).
