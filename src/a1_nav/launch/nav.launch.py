@@ -10,8 +10,11 @@ Arguments (see docs/navigation.md):
                          map->odom (slam_toolbox or RTAB-Map); nothing is started here
   map           map YAML (required for localization:=amcl)
   initial_pose  "x,y,yaw" in the map frame, for AMCL; empty = set it in RViz instead
+  extra_params  comma-separated overlay YAMLs loaded last (names are looked up in
+                config/, e.g. mppi_lite.yaml,mppi_visualize.yaml); empty = none
 
-Parameters load in order nav2_common.yaml -> stack -> sensors; later files override.
+Parameters load in order nav2_common.yaml -> stack -> sensors -> extra_params; later
+files override.
 Nav2 publishes /cmd_vel_auto (velocity smoother + behaviours). twist_mux (started by
 Robot Bringup, robot/config/twist_mux.yaml) forwards it to /cmd_vel unless the joystick
 (/cmd_vel_joy, R2 toggle on) is active. Without twist_mux nothing reaches the driver.
@@ -77,6 +80,14 @@ def _setup(context):
         if value not in allowed:
             raise RuntimeError(f'{name}:={value!r}; expected one of {allowed}')
 
+    extra = []
+    for name in filter(None, (n.strip() for n in arg('extra_params').split(','))):
+        path = name if os.path.isabs(name) else os.path.join(share, 'config', name)
+        if not os.path.isfile(path):
+            raise RuntimeError(f'extra_params: {path} not found')
+        extra.append(path)
+        print(f'[a1_nav] overlay parameters: {path}')
+
     use_sim_time = _as_bool(arg('use_sim_time'))
     autostart = _as_bool(arg('autostart'))
     log_level = arg('log_level')
@@ -85,6 +96,7 @@ def _setup(context):
         os.path.join(share, 'config', 'nav2_common.yaml'),
         os.path.join(share, 'config', f'stack_{stack}.yaml'),
         os.path.join(share, 'config', f'sensors_{sensors}.yaml'),
+        *extra,
         {
             'use_sim_time': use_sim_time,
             'default_nav_to_pose_bt_xml':
@@ -167,6 +179,8 @@ def generate_launch_description():
         DeclareLaunchArgument('map', default_value='', description='Map YAML (amcl only)'),
         DeclareLaunchArgument('initial_pose', default_value='',
                               description='"x,y,yaw" for AMCL; empty = set in RViz'),
+        DeclareLaunchArgument('extra_params', default_value='',
+                              description='Comma-separated overlay YAMLs (config/ names or paths)'),
         DeclareLaunchArgument('use_sim_time', default_value='false'),
         DeclareLaunchArgument('autostart', default_value='true'),
         DeclareLaunchArgument('log_level', default_value='info'),

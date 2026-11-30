@@ -47,3 +47,6 @@
 | 2026-11-29 | `twist_mux` owns `/cmd_vel`: joystick (R2 toggle) priority 100 over Nav2 | One owner for the driver's input; R2 becomes a manual override, since the robot has no handy kill switch |
 | 2026-11-29 | Build twist_mux from source on the robot (`~/a1_deps_ws`) instead of upgrading `diagnostic_updater` | The apt binary needs a newer diagnostic_updater; upgrading it touches Nav2/RTAB-Map on a working system mid-project |
 | 2026-11-29 | PC joins the robot's ROS graph (domain 62, CycloneDDS); RViz runs on the PC | The Jetson was near its CPU limit with SLAM + Nav2 + RViz |
+| 2026-11-30 | Drop M1 (NavFn + forward RPP); config stays in the repo as the naive example, no further work | The trials need one working car-aware stack, not a planner comparison; M1 isn't car-aware (stalls at full lock) |
+| 2026-11-30 | Choose the trial controller by an M2 (RPP) vs M3 (MPPI) A/B on the robot: same Hybrid-A* planner, goals, sensors and live SLAM; keep the winner only | Only the controller differs, so the result is attributable; the SLAM trials then hold the nav stack fixed |
+| 2026-11-30 | Leave `reverse_penalty` at 2.0 until the controller is chosen | `nav_run_stats.py` on NAV_1 1455: 42% of the planned length is reverse, so it's a planner setting; changing it during the A/B would confound it |

@@ -77,7 +77,7 @@ the last 0.5 s of `/vel_raw`). Battery 12.5 V.
 ## Milestones
 | | Scope | Status |
 |---|---|---|
-| **M1** | Baseline: NavFn + RPP forward-only, AMCL on a saved map, lidar costmaps | Sim: 6/6 positions reached, headings ignored. Robot (11-29): stalls at full right lock, then gets lost (see Robot runs) |
+| **M1** | Baseline: NavFn + RPP forward-only, AMCL on a saved map, lidar costmaps | **Dropped 2026-11-30** (not car-aware; kept in the repo as the naive example). Sim: 6/6 positions, headings ignored. Robot (11-29): stalls at full right lock, then gets lost |
 | **M2** | Car-aware: Smac Hybrid-A\* (Reeds-Shepp) + RPP with reversing | Sim: 5/6 (fails in the tightest corner). Robot (11-29): **works** with live slam_toolbox, 5 min multi-room, no stalls |
 | **M3** | MPPI Ackermann alternative; config-matched obstacle sensing (depth layer); `localization:=external` for the SLAM configs | Sim: MPPI 6/6. Depth layer verified on the T01 bag. Robot: TODO |
 
@@ -99,10 +99,11 @@ ros2 launch a1_nav nav.launch.py stack:=mppi sensors:=both localization:=externa
 | `sensors` | `lidar` (A, B), `depth` (C), `both` (D) | `lidar` |
 | `localization` | `amcl` (needs `map:=`), `external` | `amcl` |
 | `initial_pose` | `"x,y,yaw"` for AMCL; empty = set it with RViz's 2D Pose Estimate | empty |
+| `extra_params` | overlay YAMLs loaded last, comma-separated (`config/` names or paths): `mppi_lite.yaml`, `mppi_visualize.yaml` | empty |
 | `use_sim_time` | `true` for bag replay | `false` |
 
 Parameters load in layers: `config/nav2_common.yaml`, then `stack_<stack>.yaml`, then
-`sensors_<sensors>.yaml`; a later file overrides an earlier one. Goals: RViz "Nav2 Goal",
+`sensors_<sensors>.yaml`, then any `extra_params`; a later file overrides an earlier one. Goals: RViz "Nav2 Goal",
 or `ros2 run a1_nav send_goals.py x,y,yaw [x,y,yaw ...]` (prints the result and time per goal).
 Watch in RViz with `/opt/ros/humble/share/nav2_bringup/rviz/nav2_default_view.rviz`.
 
@@ -185,7 +186,11 @@ the arc). Example: RPP asks −0.2 m/s in reverse and the smoother sends −0.1 
   reverse segments. Without these two, MPPI stalled near cusps (1/6 goals).
 - **Limits:** slower than RPP here (17–83 s per goal vs 9–29 s) and much heavier on CPU:
   check the Jetson load before trusting results. The rollout model is ideal; the real robot
-  turns ~10% less than commanded, and the 0.35 m radius is the margin for that.
+  turns ~10% less than commanded, and the 0.35 m radius is the margin for that. It has **no
+  minimum speed**: near goals and cusps it may command speeds the A1 doesn't move at.
+- **Overlays:** `mppi_lite.yaml` (500 samples, 2.0 s horizon) if the Jetson misses the 20 Hz
+  loop; `mppi_visualize.yaml` publishes the rollouts (`/trajectories`) and the tracked path
+  segment for RViz.
 
 ## Obstacle sensing
 `sensors_*.yaml` set the costmap layers. Lidar and depth are **separate layers on purpose**:
@@ -272,12 +277,73 @@ joystick `/cmd_vel_joy` (priority 100) over Nav2 `/cmd_vel_auto` (priority 10), 
 For AMCL on a saved map instead of 2: `localization:=amcl map:=$HOME/maps/nav_test_1.yaml`, then
 set the 2D Pose Estimate. Shutdown: bag, Nav2, SLAM, then Robot Stop.
 
-## Before the first robot run
-- Check on the robot (Nav2 1.1.18 vs 1.1.20 in the container): `rtabmap_util point_cloud_xyz`
-  exists; MPPI accepts `enforce_path_inversion` (`ros2 param get /controller_server FollowPath.enforce_path_inversion`).
+## M3 robot test (next run, planned 2026-11-30)
+Goal: decide between M2 (RPP) and M3 (MPPI) as the one controller for the SLAM trials,
+then stop maintaining the other. **Only the controller changes**: same Hybrid-A\* planner
+settings, same goals, same sensors (`lidar`), same live slam_toolbox. `reverse_penalty` is a
+separate, later change (the planner itself asks for the reversing, see below).
+
+**Checked without the robot:** every MPPI parameter we set exists in Nav2 1.1.18 (the robot's
+version; read from the 1.1.18 source), incl. `enforce_path_inversion`, `CostCritic` and
+`PathAngleCritic.forward_preference`.
+
+**Before it, on the robot:** sync the merged repo (dev-env.md step 5, rsync), then
+`cd ~/a1-robotics-ws && colcon build --packages-select a1_nav --symlink-install`. The rebuild
+is needed because new files (overlays, `nav_run_stats.py`) are only linked into `install/` by a build.
+
+**Phase 1: shakedown (M3 only, ~10 min).** Bring-up as in the sequence above, with Nav2 started as
+```bash
+ros2 launch a1_nav nav.launch.py stack:=mppi sensors:=lidar localization:=external
+```
+plus, in another robot terminal, `tegrastats --interval 1000 --logfile ~/bags/<bag name>_tegra.log`.
+Short goals first (1–2 m, same room), then a three-point-turn goal, then multi-room. Watch for:
+- `Control loop missed its desired rate` from controller_server: Jetson too slow → relaunch with
+  `extra_params:=mppi_lite.yaml` (500 samples, 2.0 s horizon). Note which one was used.
+- creeping: MPPI has no minimum speed; the A1 ignores 0.02 m/s (0.08 m/s works). `nav_run_stats.py` reports the share of commands under 0.06 m/s.
+- cusps: it should stop, switch direction, and go on (`enforce_path_inversion`).
+- To look at the rollouts in RViz on the PC (`/trajectories`), add `mppi_visualize.yaml` for a
+  few goals only (CPU + Wi-Fi). Not during the A/B runs.
+
+**Phase 2: A/B tour (M2 vs M3).** Tape a start mark (position + heading). Each run: robot on
+the mark, **fresh slam_toolbox** (so the map frame = the start pose and goal coordinates
+repeat), then
+```bash
+ros2 run a1_nav send_goals.py <x,y,yaw> <x,y,yaw> ...   # 4-5 goals picked from phase 1
+```
+Order M2, M3, M2, M3 if the battery allows (alternating evens out battery sag and SLAM luck).
+Same goal list every time; pick goals from phase 1's `/goal_pose` (or the `/plan` end poses).
+
+**Bag topics** (adds `/cmd_vel_auto`, `/cmd_vel_joy`, `/rosout` to the earlier list):
+```bash
+cd ~/bags && ros2 bag record -o NAV_<M2|M3>_$(date +%Y%m%d_%H%M) /scan /tf /tf_static /odom \
+  /odom_raw /vel_raw /imu/data /imu/data_raw /map /cmd_vel /cmd_vel_nav /cmd_vel_auto \
+  /cmd_vel_joy /plan /local_plan /goal_pose /joint_states /rosout
+```
+
+**Compare** with `ros2 run a1_nav nav_run_stats.py <bags...>` plus `send_goals.py`'s output:
+goals reached, time per goal, final heading error; reverse share and direction switches;
+steering flips per metre; crawl share; turn stalls; rate warnings; Jetson CPU (tegrastats).
+And joystick takeovers (R2), noted by hand. **Pick M3** if it reaches the goals at least as
+reliably and steers more smoothly without overloading the Jetson; otherwise stay on M2.
+
+### `nav_run_stats.py` on the 11-29 bags
+| | NAV_1_1438 (M1) | NAV_1_1455 (M2) |
+|---|---|---|
+| moving / distance | 57 s / 5.7 m | 193 s / 27.1 m |
+| reverse share (driven) | 8% | 36% |
+| planned reverse share | n/a (NavFn paths carry no headings) | 42% |
+| direction switches | 2 | 19 |
+| steering flips per metre | 1.4 | 3.2 |
+| turn stalls | 3, 19.5 s (one of 14 s at full right lock) | 3, 3.5 s (all ≤ 1.5 s) |
+
+The M2 reversing comes from the **planner** (42% of the planned path length is reverse), not
+from RPP. So `reverse_penalty` (and the goal headings asked for) is where to cut it: a
+planner change, done after the controller choice.
+
+## Done before the first robot runs (2026-11-29)
+- ~~MPPI parameters on 1.1.18~~: checked in the source (2026-11-30). `rtabmap_util point_cloud_xyz`
+  on the robot: still to check before a `depth`/`both` run.
 - ~~Repo on the robot~~: rsync'd to `~/a1-robotics-ws`, `a1_nav` built (2026-11-29).
-- Measure acceleration limits; set them in `nav2_common.yaml` (velocity smoother).
+- Measure acceleration limits; set them in `nav2_common.yaml` (velocity smoother). **Still open.**
 - ~~Apply the calibrated camera pose~~ done 2026-11-29 (extrinsics patch).
-- Stop the joystick node (or give it a different topic) while Nav2 drives.
-- First runs: `stack:=baseline` then `hybrid`, slow, hand on the switch, AMCL on a fresh map of
-  the test area.
+- ~~Stop the joystick node~~: twist_mux (2026-11-29).

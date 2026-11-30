@@ -12,6 +12,7 @@ find_package(ament_cmake REQUIRED)
 install(DIRECTORY config launch behavior_trees
   DESTINATION share/${PROJECT_NAME})
 install(PROGRAMS scripts/fake_a1.py scripts/send_goals.py
+  scripts/nav_run_stats.py
   DESTINATION lib/${PROJECT_NAME})
 
 if(BUILD_TESTING)
