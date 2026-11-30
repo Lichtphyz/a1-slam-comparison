@@ -5,6 +5,13 @@ docker exec -it -u ros -w /ws $(docker ps -qf "label=devcontainer.local_folder=$
 export ROS_DOMAIN_ID=77 ROS_LOCALHOST_ONLY=1
 
 
+# sync the robot with our repo 
+rsync -a --exclude build/ --exclude install/ --exclude log/ ./ a1:~/a1-robotics-ws/
+
+
+
+
+
 
 # record a bag BAG_NAME
 cd ~/bags

@@ -126,6 +126,9 @@ Update it whenever the environment changes.
      from the PC (no GitHub login on the robot), then on the robot
      `cd ~/a1-robotics-ws && colcon build --packages-select a1_nav --symlink-install`.
      Config edits on the PC take effect after the same rsync (symlink install).
+     One-way and no delete: edits made on the robot get overwritten, and files removed on the PC
+     stay on the robot. Edit on the PC only; add/remove files in `a1_nav` → rebuild there. Note the
+     synced commit (`git rev-parse --short HEAD`) in the run's `run_log.md` entry.
   6. twist_mux: `sudo apt-get update && sudo apt install ros-humble-twist-mux-msgs`, then
      `bash ~/a1-robotics-ws/robot/setup/build-twist-mux.sh` (builds twist_mux 4.3.0 from source in
      `~/a1_deps_ws`). **Not the apt `ros-humble-twist-mux`**: that binary needs
