@@ -22,7 +22,7 @@ from launch_ros.actions import Node
 def generate_launch_description():
     share = get_package_share_directory('a1_nav')
     cfg = {n: LaunchConfiguration(n) for n in
-           ('map', 'x', 'y', 'yaw', 'stack', 'odom_noise', 'log_level')}
+           ('map', 'x', 'y', 'yaw', 'stack', 'odom_noise', 'log_level', 'extra_params')}
 
     return LaunchDescription([
         DeclareLaunchArgument('map', description='Map YAML'),
@@ -33,6 +33,8 @@ def generate_launch_description():
         DeclareLaunchArgument('odom_noise', default_value='0.02',
                               description='Fractional odometry error (0 = perfect)'),
         DeclareLaunchArgument('log_level', default_value='info'),
+        DeclareLaunchArgument('extra_params', default_value='',
+                              description='Overlay YAMLs, passed on to nav.launch.py'),
 
         Node(package='a1_nav', executable='fake_a1.py', name='fake_a1', output='screen',
              parameters=[{'map': cfg['map'], 'x': cfg['x'], 'y': cfg['y'], 'yaw': cfg['yaw'],
@@ -44,6 +46,7 @@ def generate_launch_description():
             launch_arguments={
                 'stack': cfg['stack'], 'sensors': 'lidar', 'localization': 'amcl',
                 'map': cfg['map'], 'log_level': cfg['log_level'],
+                'extra_params': cfg['extra_params'],
                 'initial_pose': [cfg['x'], ',', cfg['y'], ',', cfg['yaw']],
             }.items()),
     ])
