@@ -277,54 +277,25 @@ joystick `/cmd_vel_joy` (priority 100) over Nav2 `/cmd_vel_auto` (priority 10), 
 For AMCL on a saved map instead of 2: `localization:=amcl map:=$HOME/maps/nav_test_1.yaml`, then
 set the 2D Pose Estimate. Shutdown: bag, Nav2, SLAM, then Robot Stop.
 
-## M3 robot test (next run, planned 2026-11-30)
-Goal: decide between M2 (RPP) and M3 (MPPI) as the one controller for the SLAM trials,
-then stop maintaining the other. **Only the controller changes**: same Hybrid-A\* planner
-settings, same goals, same sensors (`lidar`), same live slam_toolbox. `reverse_penalty` is a
-separate, later change (the planner itself asks for the reversing, see below).
+## M3 robot test (2026-11-30)
+Pick the trial controller: M2 (RPP) or M3 (MPPI). The planner, sensors (`lidar`) and live
+slam_toolbox are the same in both; keep the winner only.
 
 **Checked without the robot:** every MPPI parameter we set exists in Nav2 1.1.18 (the robot's
 version; read from the 1.1.18 source), incl. `enforce_path_inversion`, `CostCritic` and
 `PathAngleCritic.forward_preference`.
 
-**Before it, on the robot:** sync the merged repo (dev-env.md step 5, rsync), then
-`cd ~/a1-robotics-ws && colcon build --packages-select a1_nav --symlink-install`. The rebuild
-is needed because new files (overlays, `nav_run_stats.py`) are only linked into `install/` by a build.
+**On the robot first:** rsync the repo (dev-env.md step 5) and rebuild `a1_nav`. New files are
+only linked into `install/` by a build.
 
-**Phase 1: shakedown (M3 only, ~10 min).** Bring-up as in the sequence above, with Nav2 started as
-```bash
-ros2 launch a1_nav nav.launch.py stack:=mppi sensors:=lidar localization:=external
-```
-plus, in another robot terminal, `tegrastats --interval 1000 --logfile ~/bags/<bag name>_tegra.log`.
-Short goals first (1–2 m, same room), then a three-point-turn goal, then multi-room. Watch for:
-- `Control loop missed its desired rate` from controller_server: Jetson too slow → relaunch with
-  `extra_params:=mppi_lite.yaml` (500 samples, 2.0 s horizon). Note which one was used.
-- creeping: MPPI has no minimum speed; the A1 ignores 0.02 m/s (0.08 m/s works). `nav_run_stats.py` reports the share of commands under 0.06 m/s.
-- cusps: it should stop, switch direction, and go on (`enforce_path_inversion`).
-- To look at the rollouts in RViz on the PC (`/trajectories`), add `mppi_visualize.yaml` for a
-  few goals only (CPU + Wi-Fi). Not during the A/B runs.
+**Run:** a few minutes of RViz waypoints in a new area with each stack, one bag per stack
+(bring-up sequence above, `stack:=mppi` or `stack:=hybrid`; bag names `NAV_M3_...` / `NAV_M2_...`,
+and add `/cmd_vel_auto /cmd_vel_joy /rosout` to the topic list). If controller_server keeps logging
+`Control loop missed its desired rate`, relaunch M3 with `extra_params:=mppi_lite.yaml`.
+`mppi_visualize.yaml` shows MPPI's rollouts (`/trajectories`) in RViz, at some CPU cost.
 
-**Phase 2: A/B tour (M2 vs M3).** Tape a start mark (position + heading). Each run: robot on
-the mark, **fresh slam_toolbox** (so the map frame = the start pose and goal coordinates
-repeat), then
-```bash
-ros2 run a1_nav send_goals.py <x,y,yaw> <x,y,yaw> ...   # 4-5 goals picked from phase 1
-```
-Order M2, M3, M2, M3 if the battery allows (alternating evens out battery sag and SLAM luck).
-Same goal list every time; pick goals from phase 1's `/goal_pose` (or the `/plan` end poses).
-
-**Bag topics** (adds `/cmd_vel_auto`, `/cmd_vel_joy`, `/rosout` to the earlier list):
-```bash
-cd ~/bags && ros2 bag record -o NAV_<M2|M3>_$(date +%Y%m%d_%H%M) /scan /tf /tf_static /odom \
-  /odom_raw /vel_raw /imu/data /imu/data_raw /map /cmd_vel /cmd_vel_nav /cmd_vel_auto \
-  /cmd_vel_joy /plan /local_plan /goal_pose /joint_states /rosout
-```
-
-**Compare** with `ros2 run a1_nav nav_run_stats.py <bags...>` plus `send_goals.py`'s output:
-goals reached, time per goal, final heading error; reverse share and direction switches;
-steering flips per metre; crawl share; turn stalls; rate warnings; Jetson CPU (tegrastats).
-And joystick takeovers (R2), noted by hand. **Pick M3** if it reaches the goals at least as
-reliably and steers more smoothly without overloading the Jetson; otherwise stay on M2.
+**Compare:** how it drove, plus `ros2 run a1_nav nav_run_stats.py <bags...>` (reverse share,
+direction switches, steering flips per metre, crawl commands, turn stalls, rate warnings).
 
 ### `nav_run_stats.py` on the 11-29 bags
 | | NAV_1_1438 (M1) | NAV_1_1455 (M2) |
