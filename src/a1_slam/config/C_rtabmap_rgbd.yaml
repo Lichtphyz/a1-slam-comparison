@@ -15,6 +15,7 @@ rgbd_odometry:
     guess_frame_id: odom # name of the frame to use for the guess
     Odom/ResetCountdown: "1"
     publish_null_when_lost: false
+    always_process_most_recent_frame: false # careful with this running live
     
 rtabmap:
   ros__parameters:

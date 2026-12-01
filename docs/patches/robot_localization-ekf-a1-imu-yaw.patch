@@ -5,11 +5,29 @@ disagreeing absolute yaws (/odom_raw and /imu/data); AMCL could not localize on 
 Apply on the robot:
   cd ~/yahboomcar_ros2_ws/software/library_ws/src/robot_localization && patch -p1 < PATCH
   cp params/ekf_A1.yaml ../../install/robot_localization/share/robot_localization/params/
-(the install copy is a plain copy; copying it avoids rebuilding robot_localization)
+(the install copy is a plain copy; copying it avoids rebuilding robot_localization;
+`colcon build --packages-select robot_localization` in library_ws does the same)
+Check: `ros2 topic hz /odom` reads ~30 Hz (it was 10 Hz before the second hunk).
+
+Second hunk (2026-11-30): predict_to_current_time true. The board driver publishes its sensors
+at 10 Hz, and without new measurements the EKF does not publish, so /odom and the
+odom -> base_footprint TF were 10 Hz despite frequency 30. RTAB-Map's camera odometry looks up
+that TF for every camera frame (~24 Hz) and skipped frames while waiting: C processed ~10 Hz on
+the V02 bag (23 Hz without the TF guess). With prediction the EKF publishes at 30 Hz. All SLAM
+configs read this /odom, so the odometry stays the same across them.
 
 --- a/params/ekf_A1.yaml
 +++ b/params/ekf_A1.yaml
-@@ -89,10 +89,13 @@
+@@ -10,6 +10,8 @@
+ # frequency specified here, regardless of whether it receives more measurements. Defaults to 30 if unspecified.
+         frequency: 30.0
+ 
++        predict_to_current_time: true
++
+ # The period, in seconds, after which we consider a sensor to have timed out. In this event, we carry out a predict
+ # cycle on the EKF without correcting it. This parameter can be thought of as the minimum frequency with which the
+ # filter will generate new output. Defaults to 1 / frequency if not specified.
+@@ -89,10 +91,13 @@
  # do not provide some of the state variables estimated by the filter. For example, a TwistWithCovarianceStamped message
  # has no pose information, so the first six values would be meaningless in that case. Each vector defaults to all false
  # if unspecified, effectively making this parameter required for each sensor.

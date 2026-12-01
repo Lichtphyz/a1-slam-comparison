@@ -118,9 +118,11 @@ Update it whenever the environment changes.
   1. IMU axes: `yahboomcar_bringup-imu-rep103.patch`, rebuild `yahboomcar_bringup` (2026-11-14).
   2. Sensor extrinsics (camera fixed joint, lidar yaw 178.55°): `yahboom-a1-extrinsics.patch`,
      rebuild `yahboomcar_description` + `yahboomcar_nav`.
-  3. EKF yaw from the IMU only: `robot_localization-ekf-a1-imu-yaw.patch` in
+  3. EKF yaw from the IMU only, and `/odom` at 30 Hz: `robot_localization-ekf-a1-imu-yaw.patch` in
      `~/yahboomcar_ros2_ws/software/library_ws/src/robot_localization`, then copy
-     `params/ekf_A1.yaml` into that workspace's `install/robot_localization/share/robot_localization/params/`.
+     `params/ekf_A1.yaml` into that workspace's `install/robot_localization/share/robot_localization/params/`
+     (or `colcon build --packages-select robot_localization`). Editing only `src/` has no effect.
+     Check: `ros2 topic hz /odom` ≈ 30.
   4. Joystick into twist_mux: `yahboom-joy-cmd-vel-joy.patch`, rebuild `yahboomcar_bringup`.
   5. This repo: `rsync -a --exclude build/ --exclude install/ --exclude log/ ./ a1:~/a1-robotics-ws/`
      from the PC (no GitHub login on the robot), then on the robot
