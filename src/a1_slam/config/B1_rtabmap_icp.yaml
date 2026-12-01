@@ -12,6 +12,8 @@ icp_odometry:
   ros__parameters:
     odom_frame_id: icp_odom # name of the new frame
     guess_frame_id: odom # name of the frame to use for the guess
+    Odom/ResetCountdown: "1"
+    publish_null_when_lost: false
 
 rtabmap:
   ros__parameters:
@@ -20,7 +22,7 @@ rtabmap:
     subscribe_scan: true
     approx_sync: true
     RGBD/NeighborLinkRefining: "true"
-    Grid/Sensor: "0" # 0 = scan, 1 = depth
+    Grid/Sensor: "0" # 0 = scan, 1 = depth, 2 = both
     Grid/RangeMin: "0.2"
     Grid/RangeMax: "16.0"
     Optimizer/GravitySigma: "0"
