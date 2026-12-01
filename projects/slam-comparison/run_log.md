@@ -106,6 +106,29 @@ ros2 bag play /data/bags/<bag_dir> --clock
 ros2 run nav2_map_server map_saver_cli -f projects/slam-comparison/results/C/<name>   # before the bag ends
 ```
 
+## 2026-12-01: EKF rejection-gate replay check (desktop, dev container; run by Claude)
+
+Why: V04's `/odom` jumped 0.64 m at 4–6 s. Method: each bag's `/odom_raw` and `/imu/data`
+played (`--clock`) into `robot_localization` 3.5.5 (apt, in the container) with the robot's
+`ekf_A1.yaml` as of the second patch hunk (`use_sim_time` true), plus the bag's
+`base_footprint → base_link → imu_link` static TFs; the output was recorded and compared
+with the bag's recorded `/odom` and the wheel speed. The robot config reproduces the recorded
+`/odom` (V04 end pose within 4 mm, the same glitches), so the replay is faithful. A glitch =
+EKF speed more than 0.05 m/s off the wheel speed for longer than 0.15 s. The lidar confirmed
+the robot was standing still during V04's first glitch (scan-to-scan median change 1–2 mm).
+Scripts were in the session scratchpad and are not kept.
+
+| Bag | Wheel distance | Robot config (gate 1.542) | Wheel gate removed | Both gates removed |
+|---|---|---|---|---|
+| V04 `C_TEST_20261130_2154` | 16.02 m | 18.08 m, 3 glitches (max 0.62 m/s off, 0.94 m from the gate-free path) | 16.13 m, 0 | 16.10 m, 0; yaw up to 9.7° different |
+| V01 `C_TEST_20261130_1731` | 16.39 m | 18.89 m, 7 glitches | 16.65 m, 1 short (0.2 s) | 16.58 m, 1; yaw up to 14.3° different |
+| NAV_M2 `NAV_M2_20261130_1503` | 16.79 m | 17.13 m, 1 short | 17.02 m, 0 | 17.01 m, 0 |
+
+V01 was recorded at 10 Hz `/odom` (before `predict_to_current_time`), so its replay with the
+30 Hz config differs from the recorded `/odom` by up to 0.3 m; the gate effect is the same.
+Result: the wheel gate removed on the robot (decisions.md 2026-12-01). **Bags recorded before
+2026-12-01 ~13:00 carry the gated `/odom`**; replays of them inherit its glitches.
+
 ## 2026-11-28: extrinsics calibration bags (camera pitch/roll/height, camera + lidar yaw)
 
 Protocol: `docs/calibration.md`, "Extrinsics test". Robot facing a flat woodgrain wall, both
