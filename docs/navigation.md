@@ -79,7 +79,7 @@ the last 0.5 s of `/vel_raw`). Battery 12.5 V.
 |---|---|---|
 | **M1** | Baseline: NavFn + RPP forward-only, AMCL on a saved map, lidar costmaps | **Dropped 2026-11-30** (not car-aware; kept in the repo as the naive example). Sim: 6/6 positions, headings ignored. Robot (11-29): stalls at full right lock, then gets lost |
 | **M2** | Car-aware: Smac Hybrid-A\* (Reeds-Shepp) + RPP with reversing | Sim: 5/6 (fails in the tightest corner). Robot (11-29): **works** with live slam_toolbox, 5 min multi-room, no stalls |
-| **M3** | MPPI Ackermann alternative; config-matched obstacle sensing (depth layer); `localization:=external` for the SLAM configs | Sim: MPPI 6/6. Depth layer verified on the T01 bag. Robot: TODO |
+| **M3** | MPPI Ackermann alternative; config-matched obstacle sensing (depth layer); `localization:=external` for the SLAM configs | **Parked 2026-11-30**: on the robot it stalls at cusps (see M3 robot test). **M2 is the trial stack.** Depth layer verified on the T01 bag |
 
 ## Running it
 Package `src/a1_nav` (config, launch, behaviour trees; no compiled code). Build once:
@@ -296,6 +296,48 @@ and add `/cmd_vel_auto /cmd_vel_joy /rosout` to the topic list). If controller_s
 
 **Compare:** how it drove, plus `ros2 run a1_nav nav_run_stats.py <bags...>` (reverse share,
 direction switches, steering flips per metre, crawl commands, turn stalls, rate warnings).
+
+### Result (2026-11-30): M2 chosen, M3 parked
+Same area (bare floor + carpets, many transitions, one door jamb), live slam_toolbox, RViz goals.
+
+| | `NAV_M2_20261130_1503` | `NAV_M3_20261130_1444` |
+|---|---|---|
+| distance / duration | 16.8 m / 230 s | 11.5 m / 544 s |
+| steering flips per metre | 4.3 | 7.3 |
+| commands < 0.06 m/s | 10% | 70% |
+| "Failed to make progress" aborts | rare | 7 |
+| rate warnings (CPU) | 2 | 8 (CPU was not the problem) |
+
+- **M3 stalls at cusps.** It parks near a forward/reverse switch commanding ~0 m/s: once 0.17 m / 24° from
+  the cusp (outside its 0.15 m / 23° inversion tolerance), once right on it (inside the tolerance) for 50 s.
+  Likely cause of the second: every 1 Hz replan gives a fresh Hybrid-A\* path that starts with a few-cm
+  stub and a new cusp, so MPPI keeps chasing cusps next to itself. Seen by eye as tiny forward/reverse
+  nudges that the A1 doesn't execute (moves at 0.01 m/s ~16% of the time, at 0.02 m/s ~50%).
+- **M2** drove well, incl. several clean three-point turns, and slowed or stopped for new obstacles.
+- **Tried in the sim and reverted** (same 4 goals incl. a 1 m pure reverse; single runs):
+
+  | M3 variant | goals | direction switches | flips/m | cmds < 0.06 m/s |
+  |---|---|---|---|---|
+  | as committed | 4/4 | 15 | 6.8 | 46% |
+  | + `VelocityDeadbandCritic` [0.06, 0, 0] | 3/4 | 8 | 13 | 60% |
+  | + that, replanning at 0.2 Hz, inversion tolerances 0.25 m / 0.6 rad | 2/4 | 83 | 29 | 77% |
+
+  The deadband critic is soft: MPPI sends the cost-weighted *average* of its samples, so near a cusp
+  fast-forward and fast-reverse samples still average to ~0. Untried: a hard speed floor after the
+  controller (raise 0 < |v| < 0.06 to 0.06, keeping curvature), which may turn dithering into
+  ±0.06 m/s chatter instead. The fake A1 has no speed dead zone or steering lag, so it can rule
+  changes out but not confirm them.
+
+### Steering lag (seen 2026-11-30, both M2 bags)
+The planner's turns come out wider than planned and get replanned. The board reports the commanded
+steering angle, but the gyro shows ~65% of the commanded curvature while driving, rising toward ~85%
+when a command is held 1.5 s. So the steering takes over a second to arrive (slower still when the
+robot barely moves: the servo doesn't set well standing still). Odometry is fine: wheel distance and
+IMU yaw agree with slam_toolbox within 2–3%. The 11-14 turning circles (held at full lock) didn't
+show this. **Open fixes for M2:** planner `minimum_turning_radius` 0.35 → ~0.45 m; RPP
+`regulated_linear_scaling_min_radius` 0.6 → ~0.9 (slower in tight curves, so the lag costs less
+distance); back-up recovery speed 0.05 → 0.08 m/s (0.05 is near the dead zone). A steering step test
+would measure the lag directly.
 
 ### `nav_run_stats.py` on the 11-29 bags
 | | NAV_1_1438 (M1) | NAV_1_1455 (M2) |
