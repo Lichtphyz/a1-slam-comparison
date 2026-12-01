@@ -16,7 +16,7 @@ CFG=$1; BAG=$2; OUT_ROOT=${3:-/data/eval}
 case $BAG in /*) BAG_PATH=$BAG ;; *) BAG_PATH=/data/bags/$BAG ;; esac
 BAG_NAME=$(basename "$BAG_PATH")
 OUT=$OUT_ROOT/$BAG_NAME/$CFG
-REPO=/ws
+REPO=${REPO:-/ws}   # set REPO to run outside the container (e.g. on the robot)
 CONF=$REPO/src/a1_slam/config
 CAM=/ascamera_hp60c/camera_publisher
 LIB=/opt/ros/humble/lib

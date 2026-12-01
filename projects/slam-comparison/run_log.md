@@ -125,6 +125,26 @@ request** (the user placed and measured). Copied over Wi-Fi to `data/bags/`, md5
 | C1 | 2026-11-28 20:18 | Extrinsics calibration | Static, 116.3 cm | `CALIB_C1_20261128_2018` (795 MiB, 24.2 s) | `e81510e` | Level too short to reach: **squared by matching the two tyre distances only** (robot turned slightly until equal). Lidar ahead 1.277 m (expected 1.288) |
 | C3 | 2026-11-28 20:27 | Extrinsics calibration | Static, 91.3 cm, re-placed | `CALIB_C3_20261128_2027` (801 MiB, 24.3 s) | `e81510e` | Fresh placement against the level. First noted as 71.3 cm; lidar (1.034 m) showed ≈ 91 cm, re-measured 91.3 cm |
 
+## 2026-12-01: Jetson compute replay (robot, no container; run by Claude)
+
+`eval/run_bag.sh C_TEST_20261130_2154 /data/eval/jetson C D B1 A` on the robot (Jetson Orin
+Nano Super, RTAB-Map **0.21.10** and slam_toolbox 2.6.10 from apt, Fast DDS, domain 79
+localhost only), from a copy of `eval/pipeline` at `f9a16f2` in `~/a1-eval` (`REPO=~/a1-eval`),
+nothing else running (fresh boot, no bringup). Bag V04 (166 s, real-time replay). Outputs and
+`tegrastats_V04.log` in `/data/eval/jetson/` on the robot. CPU 100 % = one core (6 cores).
+
+| Config | CPU mean / peak | Peak RAM | Odometry rate | Tracking lost | Closures (global + prox) |
+|---|---|---|---|---|---|
+| A | 7 % / 35 % | 56 MB | — | — | — |
+| B1 | 43 % / 206 % | 387 MB | 10.0 Hz | 0 % | 0 + 98 |
+| C | 85 % / 204 % | 591 MB | **7.4 Hz** (desktop 23.4) | **7.3 %** (desktop 3.4) | 8 + 9 |
+| D | 63 % / 221 % | 545 MB | 10.0 Hz | 0 % | 5 + 99 |
+
+C's visual odometry keeps up with only ~30 % of the ~24 Hz camera on the Jetson, so it tracks
+worse than in the desktop replay; live C needs slow driving. Not yet separated: Jetson CPU vs
+RTAB-Map 0.21 vs 0.23. The summary table's header line says "Desktop replay" (hard-coded);
+these are Jetson numbers.
+
 ## 2026-12-01: evaluation pipeline dry run (desktop, dev container; run by Claude)
 
 `eval/run_bag.sh <bag> /data/eval/dryrun` (all four configs, one after another) on V03, V02
