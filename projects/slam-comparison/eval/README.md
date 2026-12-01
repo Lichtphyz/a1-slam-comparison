@@ -1,0 +1,63 @@
+# Evaluation pipeline (replay → per-run logs → per-bag summary)
+
+One step per bag: `run_bag.sh` replays a bag through configs A, B1, C, D and builds the
+summary table, stop list and figures, without measuring anything by hand in RViz.
+This is **plumbing**: it extracts poses and stats. The error metrics against ground truth
+(waypoint error, return-to-start, map geometry) are computed separately from its CSVs.
+
+## Usage (inside the dev container)
+
+```
+projects/slam-comparison/eval/run_bag.sh <bag_dir> [out_root] [configs...]
+#   e.g. run_bag.sh C_TEST_20261130_2154                 -> /data/eval/C_TEST_20261130_2154/
+#        run_bag.sh C_TEST_20261130_2154 /data/eval/dryrun A C
+projects/slam-comparison/eval/replay_one.sh <config> <bag_dir> [out_root]   # one config
+projects/slam-comparison/eval/summarize.py /data/eval/<bag>                  # rebuild summary
+```
+
+- Real-time replay, configs one after another: about (bag duration + 20 s) per config.
+- Each run uses ROS domain 79 (override with `ROS_DOMAIN_ID`) and `ROS_LOCALHOST_ONLY=1`,
+  so nothing reaches the robot. Don't run two replays at once in the same domain.
+- Params come from `src/a1_slam/config/<config>` as committed; `meta.txt` records the
+  commit and flags uncommitted changes under `src/a1_slam`. Outputs (databases, maps,
+  CSVs) stay under `/data`, outside git. Copy the final summaries into `results/` when frozen.
+
+## Per-run outputs: `<out_root>/<bag>/<config>/`
+
+| File | Content |
+|---|---|
+| `traj.csv` | `t, map_x, map_y, map_yaw, odom_x, odom_y, odom_yaw`: the config's live estimate `map → base_footprint` and the bag's EKF `odom → base_footprint`, sampled at 20 Hz sim time (`src/a1_slam/scripts/pose_logger.py`). t = bag time (s) |
+| `odom_info.csv` | RTAB-Map configs: one row per odometry update: `t, lost, inliers, matches, features, time_s` |
+| `slam_info.csv` | RTAB-Map configs: one row per graph update: `t, ref_id, loop_closure_id, proximity_id` (>0 = closure accepted at that update) |
+| `optimized_poses.txt` | RTAB-Map configs: final optimized graph poses after the whole bag (TUM format: `stamp x y z qx qy qz qw`, ROS frame), evo-compatible. Sparse (one per graph node) |
+| `cpu.csv` | `wall_t, n_procs, cpu_pct, rss_mb` of the config's processes, once per second (`proc_monitor.py`; 100 % = one core) |
+| `map.pgm`, `map.yaml` | Occupancy grid saved ~4 s before the bag ends |
+| `rtabmap.db` | RTAB-Map database |
+| `meta.txt`, `*.log` | Config, param-file hash, bag, commit, package versions, start/end time; node logs |
+
+## Per-bag summary: `<out_root>/<bag>/summary/`
+
+- `table.csv`, `table.md`: one row per config plus **Odometry only** (the bag's `/odom`).
+  Columns: the three metric columns (empty, filled by the metric step), tracking losses
+  (lost odometry updates / all), odometry rate, graph-update rate, loop closures,
+  CPU mean/max, peak RAM, path length, map size, how long the pose was available.
+- `stops.csv`: every stop of ≥ 1 s (bag odometry speed < 1 cm/s), with each config's pose at
+  the end of the stop (median of the last 0.5 s). Stop on each taped waypoint mark during the
+  final bags, and these rows are the input to the waypoint metric; the first and last stops
+  are the input to return-to-start.
+- `traj.png`: all trajectories in their map frames (all start at the bag's first odometry
+  pose), stops numbered. `maps.png`: the maps side by side.
+
+## Caveats
+
+- **Desktop numbers.** Rates and CPU here come from the PC. The table's compute column needs
+  the Jetson: run the config live there with `tegrastats` plus `proc_monitor.py`.
+- **Live estimate, not the final graph.** `traj.csv` is what the robot would have used at each
+  moment, including jumps at loop closures. RTAB-Map's final smoothed trajectory is
+  `optimized_poses.txt`; slam_toolbox has no equivalent export here.
+- **Path length** in the map frame includes jitter and loop-closure jumps, so it reads
+  longer than the odometry path (V03: C 7.7 m vs odometry 4.5 m). Use it as a diagnostic only.
+- **A (slam_toolbox)** has no tracking-loss or graph-update stats (scan matching doesn't
+  report "lost"); those cells show —.
+- Map frames differ per config (each starts at the robot's start pose). Metrics against the
+  taped layout need a 2-D alignment per run (the metric step).
