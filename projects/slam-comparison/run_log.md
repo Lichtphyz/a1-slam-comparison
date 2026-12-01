@@ -66,6 +66,40 @@ the 11-21 bags). Copied to `data/bags/` with `scripts/robot-sync.sh` (not md5-ch
 | Run ID | Date | Scenario | Route | Bag file | Git commit | Notes |
 |---|---|---|---|---|---|---|
 | V01 | 2026-11-30 17:31 | Camera / vSLAM test | One loop, then 2–3 figure 8s; each starts and ends within ~5 cm of the start point (except perhaps the last) | `C_TEST_20261130_1731` (4.0 GiB, 114.0 s) | `800ab03` | Still 0–16 s. First loop at **high speed** (16–22 s: up to 0.67 m/s, 1.55 rad/s); figure 8s from ~23 s at the remote's low speed (~0.2 m/s, turns 0.5–1.0 rad/s, near full lock). Cam ~25 Hz (RGB 2827 / depth 2796 frames) |
+| V02 | 2026-11-30 18:05 | Camera / vSLAM test, slow | Two loops of the same room; turns tighter than wanted (little space) but driven slower than V01 | `C_TEST_20261130_1805` (4.4 GiB, 125.9 s) | `800ab03` | Slow throughout (~0.07–0.14 m/s, turns up to ~0.5 rad/s). Cam ~24 Hz (RGB / depth 3057 frames each). Used for C grid tuning and the first C/D replays (below) |
+
+## 2026-11-30: Config C and D replay runs (desktop, dev container; run by Claude)
+
+Replayed in the dev container (domain 78, localhost only) with the files at the commit
+shown, no command-line parameter overrides. The V0x bags carry the calibrated
+`/tf_static`, so no TF fix. Maps saved with `map_saver_cli` a few seconds **before** the bag
+ends (rtabmap stops republishing `/map` after playback). Databases and logs outside git
+under `/data/rtabmap/` (`gridtune/run/<run>/` for logs).
+
+| SLAM run | Date | Config | Bag (run ID) | Params (commit) | Output | Notes |
+|---|---|---|---|---|---|---|
+| C-V02-2 | 2026-11-30 | C: RTAB-Map 0.23.13, `rgbd_odometry` (guess from `/odom`) + `rtabmap` | V02 `C_TEST_20261130_1805` | `src/a1_slam/config/C_rtabmap_rgbd.yaml` @ `4ab3c07` | `results/C/V02_C.pgm/.yaml` (117×87 @ 0.05 m); db `data/rtabmap/C-V02-2.db` | Visual odometry tracked 92% of 1208 frames; one connected map (82 graph nodes), 12 visual + 4 local loop closures. Visual check: room outline recognisable, walls thicker than B1, low objects visible that B1 misses; centre of the loop unknown (camera faces forward only) |
+| D-V02-1 | 2026-11-30 | D: RTAB-Map 0.23.13, `icp_odometry` (guess from `/odom`) + `rtabmap`, `Reg/Strategy` 2, grid from scan + depth | V02 `C_TEST_20261130_1805` | `src/a1_slam/config/D_rtabmap_icp_rgbd.yaml` @ `4ab3c07` | `results/D/V02_D.pgm/.yaml` (117×87 @ 0.05 m); db `data/rtabmap/D-V02-1.db` | ICP odometry 100% (mean inlier ratio 0.73); one connected map (78 graph nodes), 22 visual + 132 local (lidar) loop closures. Visual check: B1's outline and free space plus low objects from the camera. Map rotated slightly relative to B1's on the same bag: align before measuring map error |
+
+About 36 nodes per database have no links. They are frames taken while the robot barely
+moved; RTAB-Map keeps them in the database (`Mem/NotLinkedNodesKept`) but not in the map.
+
+Earlier C runs that day (`C-L01-1`, `C-L02-1`, `C-H01-1`, `C-CT1-1`, `C-V02-1` and the
+`diag-*` databases) used the uncommitted C file or command-line overrides while the config
+was being set up. They are diagnostics only, not results. The grid settings were chosen by
+rebuilding the `diag-V02-nonull` grid with `rtabmap-reprocess -g2 --Grid/<param> <value>`;
+the two decisive changes were ray tracing (marks the floor free) and a flat ground cutoff
+instead of normals segmentation.
+
+Config C and D runs (same pattern as B1; D uses `icp_odometry` with `-r odom:=icp_odom`):
+
+```
+CAM=/ascamera_hp60c/camera_publisher
+ros2 run rtabmap_odom rgbd_odometry --ros-args --params-file src/a1_slam/config/C_rtabmap_rgbd.yaml -r rgb/image:=$CAM/rgb0/image -r rgb/camera_info:=$CAM/rgb0/camera_info -r depth/image:=$CAM/depth0/image_raw -r odom:=vis_odom
+ros2 run rtabmap_slam rtabmap -d --ros-args --params-file src/a1_slam/config/C_rtabmap_rgbd.yaml -p database_path:=/data/rtabmap/<run>.db -r odom:=vis_odom -r rgb/image:=$CAM/rgb0/image -r rgb/camera_info:=$CAM/rgb0/camera_info -r depth/image:=$CAM/depth0/image_raw
+ros2 bag play /data/bags/<bag_dir> --clock
+ros2 run nav2_map_server map_saver_cli -f projects/slam-comparison/results/C/<name>   # before the bag ends
+```
 
 ## 2026-11-28: extrinsics calibration bags (camera pitch/roll/height, camera + lidar yaw)
 
