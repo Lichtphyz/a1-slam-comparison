@@ -125,6 +125,34 @@ request** (the user placed and measured). Copied over Wi-Fi to `data/bags/`, md5
 | C1 | 2026-11-28 20:18 | Extrinsics calibration | Static, 116.3 cm | `CALIB_C1_20261128_2018` (795 MiB, 24.2 s) | `e81510e` | Level too short to reach: **squared by matching the two tyre distances only** (robot turned slightly until equal). Lidar ahead 1.277 m (expected 1.288) |
 | C3 | 2026-11-28 20:27 | Extrinsics calibration | Static, 91.3 cm, re-placed | `CALIB_C3_20261128_2027` (801 MiB, 24.3 s) | `e81510e` | Fresh placement against the level. First noted as 71.3 cm; lidar (1.034 m) showed ≈ 91 cm, re-measured 91.3 cm |
 
+## 2026-12-01: evaluation pipeline dry run (desktop, dev container; run by Claude)
+
+`eval/run_bag.sh <bag> /data/eval/dryrun` (all four configs, one after another) on V03, V02
+and V04, at `ef673ab` (pipeline, eval/pipeline branch) with the configs as merged in #31/#32.
+Purpose: test the one-step-per-bag plumbing before the final bags, not results. Outputs
+under `/data/eval/dryrun/<bag>/` (summary/table.md, stops.csv, traj.png, maps.png).
+
+| Bag | A path / CPU | B1 lost / closures | C lost / closures / rate | D lost / closures | Odometry path |
+|---|---|---|---|---|---|
+| V03 `C_TEST_20261130_2147r` (67 s) | 4.99 m / 2 % | 0 / 0 global + 30 prox | 1.7 % / 2 + 2 / 23.3 Hz | 0 / 2 + 30 | 4.51 m |
+| V02 `C_TEST_20261130_1805` (126 s) | 10.76 m / 2 % | 0 / 0 + 70 | 3.9 % / 12 + 11 / 23.4 Hz | 0 / 12 + 68 | 9.28 m |
+| V04 `C_TEST_20261130_2154` (166 s) | 20.57 m / 2 % | 0 / 0 + 86 | 3.4 % / 8 + 13 / 23.4 Hz | 0 / 7 + 88 | 18.07 m |
+
+Desktop CPU (100 % = one core), mean: A ~2 %, B1 14–19 %, C 57–67 %, D 18–24 %; peak RAM
+A 55 MB, B1 ~440 MB, C/D up to ~765 MB. Not Jetson numbers.
+
+Findings (to look at before the final bags):
+- **A on V02: doubled, rotated room** in the map (a second copy of the room at an angle).
+  A on V03/V04 looks clean. Not yet known whether this is V02's tight turns, its 10 Hz
+  `/odom` (pre-`predict_to_current_time`), or the replay setup.
+- **C on V04 diverges** after the second loop (yaw ~50° off at the later stops; map doubled
+  and star-shaped). V04 also has the EKF glitch at 4–6 s (fixed on the robot 12-01), so this
+  bag can't separate the two causes.
+- **B1/D jump the wrong way at V04's EKF glitch** (stop 1: B1/D y ≈ −0.55 m, A ≈ +0.03 m,
+  odometry +0.39 m, true ≈ +0.06 m). The ICP odometry takes its guess from `/odom`.
+- Map frames differ per config (slam_toolbox's map is rotated relative to RTAB-Map's),
+  so trajectories overlay only after alignment; traj.png is a sanity view, not a figure.
+
 ## 2026-11-26: SLAM replay runs (laptop, dev container)
 
 Replayed with `ros2 bag play <bag> --clock` (domain 77, localhost only), SLAM node
