@@ -22,6 +22,11 @@ Rules are set **per project**. Check which project a task belongs to before help
 ### Other projects
 - Default to the slam-comparison rules unless the project's own docs say otherwise.
 
+## Current focus (until 2026-12-08)
+Course deadline: report, talk and code due **2026-12-08**. Plan, rubric and schedule:
+`projects/slam-comparison/deliverables.md`. Draft results by 12-03, hard freeze 12-06.
+Flag anything that threatens the checkpoint or freeze.
+
 ## Engineering practices to enforce
 - Config, launch, and parameter files are versioned; no untracked tweaks to a run.
 - Bags and RTAB-Map databases never go in git; reference them in `run_log.md`.
