@@ -7,7 +7,8 @@ Apply on the robot:
   cp params/ekf_A1.yaml ../../install/robot_localization/share/robot_localization/params/
 (the install copy is a plain copy; copying it avoids rebuilding robot_localization;
 `colcon build --packages-select robot_localization` in library_ws does the same)
-Check: `ros2 topic hz /odom` reads ~30 Hz (it was 10 Hz before the second hunk).
+Check: `ros2 topic hz /odom` reads ~30 Hz (it was 10 Hz before the second hunk), and
+`ros2 param get /ekf_filter_node odom0_twist_rejection_threshold` prints 1.797e+308 (third hunk).
 
 Second hunk (2026-11-30): predict_to_current_time true. The board driver publishes its sensors
 at 10 Hz, and without new measurements the EKF does not publish, so /odom and the
@@ -15,6 +16,16 @@ odom -> base_footprint TF were 10 Hz despite frequency 30. RTAB-Map's camera odo
 that TF for every camera frame (~24 Hz) and skipped frames while waiting: C processed ~10 Hz on
 the V02 bag (23 Hz without the TF guess). With prediction the EKF publishes at 30 Hz. All SLAM
 configs read this /odom, so the odometry stays the same across them.
+
+Third hunk (2026-12-01): odom0_twist_rejection_threshold (Yahboom 1.542) commented out, so
+robot_localization uses its default (no gate). The driver reports wheel speed with variance
+1e-4, so a real fast stop or forward/reverse switch looked like an outlier and was rejected;
+the filter then coasted on its acceleration state (V04: /odom speed rose to 0.6 m/s while the
+lidar showed the robot standing still) until a late correction pulled the pose partway back.
+Replaying the bags' /odom_raw + /imu/data through this config with and without the gate
+(details in run_log.md, 2026-12-01): path length V04 18.08 -> 16.13 m (wheels 16.02 m),
+V01 18.89 -> 16.65 m (16.39 m), NAV_M2 unchanged. No wheel-speed spikes in 9 bags for a
+gate to catch. imu0_twist_rejection_threshold stays.
 
 --- a/params/ekf_A1.yaml
 +++ b/params/ekf_A1.yaml
@@ -43,3 +54,15 @@ configs read this /odom, so the odometry stays the same across them.
                         false, false, false]
  
          #        [x_pos   , y_pos    , z_pos,
+@@ -133,7 +138,10 @@
+ # For messages that have both pose and twist data, the parameter specifies to which part of the message we are applying
+ # the thresholds.
+         odom0_pose_rejection_threshold: 20.0
+-        odom0_twist_rejection_threshold: 1.542
++
++# A1 2026-12-01: this threshold was triggering on real vehicle stopping data.
++# Threshold protection unnecessary, going without; stock value left below to restore it.
++#        odom0_twist_rejection_threshold: 1.542
+ 
+         imu0: /imu/data
+         imu0_config: [false, false, false,

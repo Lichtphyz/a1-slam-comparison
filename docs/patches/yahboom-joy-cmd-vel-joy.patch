@@ -6,14 +6,20 @@ Apply on the robot:
   cd .. && colcon build --packages-select yahboomcar_bringup
 Without twist_mux running, the joystick no longer drives the robot.
 
+xspeed_limit 0.6 (2026-12-01; node default 1.0): full stick = 0.6 m/s in high gear and
+0.12 m/s in low gear (low is hard-coded to 1/5 of high in yahboom_joy_A1.py). Slower, smoother
+camera bags in low gear; a safer top speed in high gear.
+
 --- a/yahboomcar_bringup/launch/yahboomcar_bringup_A1_launch.py
 +++ b/yahboomcar_bringup/launch/yahboomcar_bringup_A1_launch.py
-@@ -114,6 +114,8 @@
+@@ -114,6 +114,10 @@
      yahboom_joy_node = Node(
          package='yahboomcar_ctrl',
          executable='yahboom_joy_A1',
 +        # A1: into twist_mux (a1-robotics-ws robot/config/twist_mux.yaml), not /cmd_vel
 +        remappings=[('cmd_vel', 'cmd_vel_joy')],
++        # A1 2026-12-01: full stick 0.6 m/s high gear, 0.12 m/s low gear (stock 1.0 / 0.2)
++        parameters=[{'xspeed_limit': 0.6}],
      )
      joy_node = Node(
          package='joy',
