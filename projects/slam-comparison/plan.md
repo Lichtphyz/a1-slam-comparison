@@ -16,12 +16,16 @@ a small Ackermann robot in a home environment, and where does fusion help?
   (once P2 Nav2 works).
 
 ## Configurations
-| Config | Package | Inputs |
-|---|---|---|
-| A. Lidar baseline | slam_toolbox | Lidar + wheel/IMU odometry |
-| B. Lidar only | RTAB-Map | Lidar scan matching |
-| C. Vision only | RTAB-Map | RGB-D visual odometry |
-| D. Fused | RTAB-Map | Lidar + RGB-D (+ wheel/IMU) |
+| Config | Package | Odometry input | Exteroceptive sensor |
+|---|---|---|---|
+| A. Lidar baseline | slam_toolbox | wheel/IMU (`/odom`) | Lidar (scan-to-map matching) |
+| B. Lidar | RTAB-Map | wheel/IMU (`/odom`) | Lidar (ICP odometry, `/odom` as the guess) |
+| C. RGB-D | RTAB-Map | wheel/IMU (`/odom`) | RGB-D (visual odometry, `/odom` as the guess) |
+| D. Fused | RTAB-Map | wheel/IMU (`/odom`) | Lidar + RGB-D |
+
+**Hard requirement: every config gets the same odometry input** (the same wheel/IMU
+`/odom`, from the same bag or the same EKF re-run). Only the exteroceptive sensor
+differs, so the comparison is like for like. If the odometry input changes, it changes for all four.
 
 slam_toolbox (A) is a sanity check on the RTAB-Map lidar configuration.
 Record the odometry source for every configuration.
