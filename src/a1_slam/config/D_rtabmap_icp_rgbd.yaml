@@ -1,4 +1,4 @@
-# # Config D: RTAB-Map ICP odometry on wheel odometry, lidar + RGB-D.
+# Config D: RTAB-Map ICP odometry on wheel odometry, lidar + RGB-D.
 
 /**:
   ros__parameters:
