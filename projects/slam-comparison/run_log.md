@@ -53,6 +53,20 @@ Map `nav_test_1` (slam_toolbox, driven by the user, not recorded). Details and a
 | NAV_1a | 2026-11-29 14:38 | M1 + AMCL, EKF patched | `NAV_1_20261129_1438` (151 s) | `982856d` | Joystick still running (sent 0.02 m/s); stall at full right lock 65–79 s |
 | NAV_1b | 2026-11-29 14:55 | M2 + live slam_toolbox | `NAV_1_20261129_1455` (297 s) | `aa4dcee` | Works; reverses 37% of moving time |
 
+## 2026-11-30: camera test bag (Config C bring-up)
+
+Robot stack: Robot Bringup with the EKF yaw fix and the extrinsics patch, so the bag's
+`/tf_static` has the calibrated camera pose (`base_link → camera_link` 0.114 / 0 / 0.108 m,
+pitch 8.5°); replays need **no** TF fix. Repo on the robot at `800ab03`. Topics: the
+KeyCommands camera set (scan, tf, tf_static, robot_description, joint_states, odom, odom_raw,
+vel_raw, imu raw + filtered + mag, voltage, RGB + depth raw with camera_info); sqlite3.
+Remote (joystick) driving. Area: today's test area (bare floor + carpets, better lit than
+the 11-21 bags). Copied to `data/bags/` with `scripts/robot-sync.sh` (not md5-checked).
+
+| Run ID | Date | Scenario | Route | Bag file | Git commit | Notes |
+|---|---|---|---|---|---|---|
+| V01 | 2026-11-30 17:31 | Camera / vSLAM test | One loop, then 2–3 figure 8s; each starts and ends within ~5 cm of the start point (except perhaps the last) | `C_TEST_20261130_1731` (4.0 GiB, 114.0 s) | `800ab03` | Still 0–16 s. First loop at **high speed** (16–22 s: up to 0.67 m/s, 1.55 rad/s); figure 8s from ~23 s at the remote's low speed (~0.2 m/s, turns 0.5–1.0 rad/s, near full lock). Cam ~25 Hz (RGB 2827 / depth 2796 frames) |
+
 ## 2026-11-28: extrinsics calibration bags (camera pitch/roll/height, camera + lidar yaw)
 
 Protocol: `docs/calibration.md`, "Extrinsics test". Robot facing a flat woodgrain wall, both
