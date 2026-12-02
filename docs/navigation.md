@@ -274,6 +274,17 @@ drives again. Who drives is decided by `twist_mux` (`robot/config/twist_mux.yaml
 joystick `/cmd_vel_joy` (priority 100) over Nav2 `/cmd_vel_auto` (priority 10), output
 `/cmd_vel`. Needs `docs/patches/yahboom-joy-cmd-vel-joy.patch` on the robot.
 
+**B1 (RTAB-Map ICP) instead of slam_toolbox in step 2** (first run 2026-12-01, working): two
+terminals, then Nav2 unchanged (`localization:=external`). `use_sim_time:=false` because the
+config is set up for bag replay. rtabmap's `/map` is reliable + transient-local, and map → odom
+resolves through map → icp_odom → odom. Its map grows only as the robot moves.
+```bash
+ros2 run rtabmap_odom icp_odometry --ros-args --params-file ~/a1-robotics-ws/src/a1_slam/config/B1_rtabmap_icp.yaml -p use_sim_time:=false -r odom:=icp_odom
+mkdir -p /data/rtabmap && ros2 run rtabmap_slam rtabmap -d --ros-args --params-file ~/a1-robotics-ws/src/a1_slam/config/B1_rtabmap_icp.yaml -p use_sim_time:=false -p database_path:=/data/rtabmap/LIVE_B1_$(date +%Y%m%d_%H%M).db -r odom:=icp_odom
+```
+For a bag, add `/icp_odom /odom_info` to step 5. No camera image views in RViz while the robot
+is on its hotspot (CycloneDDS multicast throttles the camera; see run_log 2026-12-01).
+
 For AMCL on a saved map instead of 2: `localization:=amcl map:=$HOME/maps/nav_test_1.yaml`, then
 set the 2D Pose Estimate. Shutdown: bag, Nav2, SLAM, then Robot Stop.
 
