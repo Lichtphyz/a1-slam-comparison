@@ -205,11 +205,13 @@ Update it whenever the environment changes.
   `--net=host`). Bag replays stay on domain 77, localhost only (fresh shell). Clocks: both
   machines sync with NTP (`timedatectl`: synchronized). Run RViz on the PC during Nav2 runs:
   with RViz on the Jetson (VNC), `/odom` dropped to 10 Hz and the controller to 13 of 20 Hz.
-  - *Untested (2026-12-01):* with the dongle, the PC has several networks (SCU-Guest, dongle,
-    Ethernet, Docker). CycloneDDS talks on one interface it picks itself; if that is SCU-Guest,
-    `ros2 topic list` comes back empty. Fix: name the interface before sourcing, e.g.
-    `export CYCLONEDDS_URI='<CycloneDDS><Domain><General><Interfaces><NetworkInterface name="wlx000000000000"/></Interfaces></General></Domain></CycloneDDS>'`.
-    The robot may face the same choice (hotspot vs Ethernet) if a cable is plugged in.
+  - **Several networks on the PC (2026-12-01):** CycloneDDS talks on one interface it picks
+    itself. With the dongle on the hotspot and the built-in Wi-Fi on SCU-Guest it picked wrong:
+    `ros2 topic list` showed only `/parameter_events` and `/rosout`. `robot-link.sh` now sets
+    `CYCLONEDDS_URI` to the dongle when it is up (or to `A1_DDS_IFACE` if set; otherwise
+    automatic, as at home). Tested: 32 topics, `/scan` 10 Hz, `/odom` 30 Hz over the dongle.
+    Unplug the Ethernet cable when using Wi-Fi: the robot faces the same choice (hotspot vs
+    Ethernet).
 
 ## Data storage
 - Bags: `~/Projects/a1/data/` (sibling of this repo) on the PC (~100 GB free recommended).
