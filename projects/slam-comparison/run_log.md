@@ -129,6 +129,32 @@ V01 was recorded at 10 Hz `/odom` (before `predict_to_current_time`), so its rep
 Result: the wheel gate removed on the robot (decisions.md 2026-12-01). **Bags recorded before
 2026-12-01 ~13:00 carry the gated `/odom`**; replays of them inherit its glitches.
 
+## 2026-12-01: live sensor and SLAM diagnostics at the university (robot; run by Claude)
+
+**Diagnostics, not project data.** Robot static in a university room, on its hotspot (5 GHz ch 36),
+PC on it through the USB Wi-Fi dongle; Robot Bringup + Camera + Mux restarted 18:4x after a USB
+reseat; speech module unplugged 18:47. Robot repo at `8633d49`. Configs live with
+`use_sim_time:=false`, otherwise the same nodes/params/remaps as `eval/replay_one.sh`. Bags in
+`/data/bags/` and outputs in `/data/eval/live_20261201_*/` **on the robot only (not yet copied)**.
+
+| Run ID | Time | What | Bag | Result |
+|---|---|---|---|---|
+| DX01 | 18:46 | No SLAM, 30 s, standard topic list | `NETTEST_NOSLAM_20261201_1846` (969 MiB, 29.2 s) | Cam **22.6 Hz** (658 RGB / 658 depth), `/odom` 30.0, scan 10.0, IMU 10.0 Hz; 0 USB errors; CPU 20–35 %/core |
+| DX02 | 18:50 | **B1 live** + 30 s bag (adds `/icp_odom`, `/odom_info`, `/map`) | `LIVE_B1_20261201_1850` (29.3 s) | `/icp_odom` **10.0 Hz** (294), cam 23.0 Hz (673), `/odom` 30.0 Hz; 0 USB errors; CPU 30–45 %/core |
+| DX03 | 18:51 | **C live** + 30 s bag (adds `/vis_odom`, `/odom_info`, `/map`), facing a blank wall | `LIVE_C_20261201_1851` (29.3 s) | **Cam 4.0 Hz** (117 RGB / 117 depth) for every subscriber, `/vis_odom` 4.0 Hz (PC saw 4.3 Hz); `/odom` 30.0 Hz. C's processing only 74 ms/frame (max 122), frame age 308 ms; CPU 13–38 %/core |
+
+**Why C was slow (tested afterwards, no SLAM, robot facing a pillar):** with 0 extra subscribers the
+camera ran at 24.9 Hz and the robot's Wi-Fi sent 26 KiB/s; with **3 plain subscribers on the robot**
+it fell to **2.8 Hz** while the Wi-Fi sent **~5 MB/s**. With more than one subscriber, CycloneDDS
+multicasts the images, and the hotspot sends multicast over the air at its lowest rate. Camera and
+TF timestamps were fine (≤ 5 ms old, TF 30 Hz). Bags with only the recorder subscribed are not
+affected. Fix (CycloneDDS `AllowMulticast spdp`) planned for 12-02; until then, no camera image
+views while recording.
+
+Also seen: the robot's USB hub dropped the camera 3 times on 12-01 (15:50, 16:22, 18:25) and the
+speech module repeatedly since 11-28, with no handling; and the RTL8822CE Wi-Fi driver dumps its
+TX rings every 2 s in hotspot mode (since 15:29 on 12-01).
+
 ## 2026-11-28: extrinsics calibration bags (camera pitch/roll/height, camera + lidar yaw)
 
 Protocol: `docs/calibration.md`, "Extrinsics test". Robot facing a flat woodgrain wall, both
