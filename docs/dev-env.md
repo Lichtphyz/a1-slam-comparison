@@ -161,14 +161,33 @@ Update it whenever the environment changes.
   | 5 GHz (after switching) | 9.4 MB/s | 11.6 MB/s | 5.1 / 16 ms |
 
   Enough for live scan/TF/map + compressed images. Raw RGB-D (~38 MB/s) needs onboard processing. Copy bags over Ethernet (`ROBOT=a1-eth scripts/robot-sync.sh bags`).
-- Robot hotspot `ROSMASTER-A1` (Yahboom default, starts at boot) is kept as a
-  **fallback** with `autoconnect-priority -10`, so it only comes up when home Wi-Fi
-  is absent. Yahboom docs list its default IP as 192.168.1.11 / 10.42.0.1.
+- **Independent networking** (robot hotspot): NM profile `Hotspot`, SSID `ROSMASTER-A1`,
+  robot at `192.168.1.11` (`ipv4.method shared`, DHCP .20–.254).
+  - Priority **30** (as of 2026-12-01), above home Wi-Fi (10/20), so the robot comes up
+    on its hotspot even at home. Deliberate for now (university sessions); was −10
+    (fallback only). Switch it back before relying on home Wi-Fi again.
+  - **5 GHz, channel 36** since 2026-12-01 (band `a`, channel 36; was automatic, which
+    picked 2.4 GHz ch 1). Ch 36 is one of the few 5 GHz channels the Jetson card may
+    transmit on as an AP (`iw list`: 44/153/157 are "no IR"; regulatory domain is unset, `00`).
+    Undo: `sudo nmcli con mod Hotspot 802-11-wireless.band "" 802-11-wireless.channel 0`.
+- **At the university (2026-12-01):**
+  - **SCU-Guest can't carry the robot link.** With both PC and robot signed on to its
+    portal, ping and SSH between them fail both ways (the network isolates clients).
+  - Use the **USB Wi-Fi dongle on the PC** (Netgear WNDA4100, `rt2800usb`, interface
+    `wlx000000000000`): the PC profile `a1-hotspot` is tied to it, so the dongle joins
+    `ROSMASTER-A1` while the built-in Wi-Fi stays on SCU-Guest for internet
+    (`a1-hotspot` has `never-default`). Measured on 5 GHz: 0% ping loss, ~20 ms avg,
+    3.4 MB/s over SSH; multicast arrives. On 2.4 GHz ch 1 (crowded by SCU APs) it lost
+    50–80% of pings and SSH failed.
+  - Ethernet (`a1-eth`) works too.
+  - DDS with two Wi-Fi links on the PC: see *Live link* below.
 - Setting the Wi-Fi password over SSH: `sudo nmcli --ask` fails ("no secrets"), so use
   `read -rsp` + `nmcli con mod <name> wifi-sec.psk "$p"` + `nmcli con up <name>`.
 - PC → robot SSH: key auth with the PC's `~/.ssh/id_ed25519` (on the **host**, not
   the dev container). `~/.ssh/config` aliases:
-  - `a1` → Wi-Fi IP
+  - `a1` → Wi-Fi IP; when the PC's `a1-hotspot` profile is active, a `Match` block sends
+    `a1` to the hotspot IP `192.168.1.11` instead
+  - `a1-hot` → `192.168.1.11` (always the hotspot)
   - `a1-eth` → `10.42.0.232` via a USB-C Ethernet adapter on the PC with the NM
     profile `robot-direct` (`ipv4.method shared`; the PC runs DHCP on that link).
     This is the fallback when Wi-Fi is down.
@@ -186,6 +205,11 @@ Update it whenever the environment changes.
   `--net=host`). Bag replays stay on domain 77, localhost only (fresh shell). Clocks: both
   machines sync with NTP (`timedatectl`: synchronized). Run RViz on the PC during Nav2 runs:
   with RViz on the Jetson (VNC), `/odom` dropped to 10 Hz and the controller to 13 of 20 Hz.
+  - *Untested (2026-12-01):* with the dongle, the PC has several networks (SCU-Guest, dongle,
+    Ethernet, Docker). CycloneDDS talks on one interface it picks itself; if that is SCU-Guest,
+    `ros2 topic list` comes back empty. Fix: name the interface before sourcing, e.g.
+    `export CYCLONEDDS_URI='<CycloneDDS><Domain><General><Interfaces><NetworkInterface name="wlx000000000000"/></Interfaces></General></Domain></CycloneDDS>'`.
+    The robot may face the same choice (hotspot vs Ethernet) if a cable is plugged in.
 
 ## Data storage
 - Bags: `~/Projects/a1/data/` (sibling of this repo) on the PC (~100 GB free recommended).
