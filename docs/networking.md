@@ -117,7 +117,13 @@ Moved out of `dev-env.md` on 2026-12-02. Passwords are not stored here.
   profile per setup (*Quick reference*), files in `~/.local/share/remmina/`. **One VNC session
   at a time**; a stale one gives "server closed connection" (robot log: "Refusing new VNC
   connection: already an active session"; happened 2026-12-02 after the robot changed networks
-  mid-session). Fix: `ssh a1-router 'systemctl --user restart gnome-remote-desktop'`, or reboot.
+  mid-session). Two places can hold the old session:
+  - **Remmina on the PC** still has a connection open (hidden tab/window, or a window that closed
+    but left the connection up). Check: `ss -tnp | grep :5900` on the PC. Fix: quit Remmina
+    completely and reopen (worked 2026-12-02).
+  - **The robot** keeps a session whose client is gone (no connection in
+    `ss -tn state established "( sport = :5900 )"` on the robot). Fix: reboot the robot
+    (restarting `gnome-remote-desktop` over SSH hung on 2026-12-02).
 - Editing on the robot: VS Code Remote-SSH → "Connect to Host…" → the alias. Close it while
   recording (Jetson RAM/CPU).
 
