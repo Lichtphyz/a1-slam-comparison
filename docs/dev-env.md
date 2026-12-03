@@ -230,8 +230,26 @@ Update it whenever the environment changes.
     ≈ 24 MB/s (the raw RGB stream) with the default, 0 with `spdp`. With a client associated the
     AP sends that at its lowest rate, which is what cut the camera to ~3 Hz on 12-01; with no
     client the radio drops it and the camera stays at 25 Hz. Home Wi-Fi: 25 Hz either way.
-    Fix: `<CycloneDDS><Domain><General><AllowMulticast>spdp</AllowMulticast></General></Domain></CycloneDDS>`
-    in `CYCLONEDDS_URI` on the robot and PC (decision pending; not applied yet).
+  - **Fix applied 2026-12-02: `AllowMulticast spdp` on robot and PC.** Multicast carries
+    discovery only; all data goes unicast. Only the hotspot (robot = AP) needs it; as a Wi-Fi
+    client (home Wi-Fi, travel router) Cyclone already behaves this way, so it changes nothing
+    there. It's on everywhere so the hotspot can't throttle the camera again.
+    - Robot `~/.bashrc` (not in git; added under `ROS_DOMAIN_ID=62`, backup
+      `~/.bashrc.bak-2026-12-02`; to undo, delete the block):
+      `export CYCLONEDDS_URI='<CycloneDDS><Domain><General><AllowMulticast>spdp</AllowMulticast></General></Domain></CycloneDDS>'`.
+      Every shell that sources it gets it, including Robot Bringup (`bash -ic`). Re-add after
+      a Yahboom image restore.
+    - PC: `robot/robot-link.sh` always sets it (plus the interface pin when one is chosen).
+    - Checked after applying: camera bringup OK; localhost-only replays (domain 77) still
+      discover; PC ↔ robot on home Wi-Fi `camera_info` 24 Hz. The old setting behaved the same
+      in every check.
+  - **Two links up = no robot topics.** With the Ethernet cable plugged in *and* both machines
+    on Wi-Fi, each side's Cyclone picks its own interface, and they didn't match: the PC saw only
+    `/parameter_events` and `/rosout` (old and new setting alike). Pin the PC side:
+    `A1_DDS_IFACE=wlp129s0 source /ws/robot/robot-link.sh` (Wi-Fi), or unplug the cable.
+  - Raw RGB (`rgb0/image`, ~23 MB/s) gave no rate on the PC over home Wi-Fi within 20 s, even
+    though `camera_info` ran at 24 Hz (old and new setting alike). For live viewing use a
+    compressed or throttled image; not investigated further.
 
 ## Data storage
 - Bags: `~/Projects/a1/data/` (sibling of this repo) on the PC (~100 GB free recommended).
@@ -259,3 +277,4 @@ Update it whenever the environment changes.
 | 2026-11-26 | `docker exec` one-liner for a container shell from a host terminal |
 | 2026-11-28 | Nav2 (Smac, RPP, MPPI, AMCL, collision monitor) in the container |
 | 2026-12-02 | Robot hotspot priority back to −10 (home Wi-Fi first); CycloneDDS multicast on the hotspot explained; built-in Ethernet port notes |
+| 2026-12-02 | CycloneDDS `AllowMulticast spdp` applied: robot `~/.bashrc` (backup `.bashrc.bak-2026-12-02`) + `robot-link.sh`; two-links-up discovery note |

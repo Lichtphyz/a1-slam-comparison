@@ -15,10 +15,17 @@ A1_DONGLE_IFACE=wlx000000000000
 if [ -z "${A1_DDS_IFACE:-}" ] && [ "$(cat /sys/class/net/$A1_DONGLE_IFACE/operstate 2>/dev/null)" = up ]; then
     A1_DDS_IFACE=$A1_DONGLE_IFACE
 fi
+# AllowMulticast spdp (2026-12-02): multicast for discovery only; all data goes unicast.
+# Cyclone's default also multicasts data to topics with >= 2 readers, except on interfaces it
+# detects as Wi-Fi. It does not detect the robot's hotspot (AP) as Wi-Fi, so on the hotspot the
+# camera images went out by multicast at the AP's lowest rate (camera ~3 Hz on 12-01). Not
+# needed when the robot is a Wi-Fi client (home Wi-Fi, travel router): there Cyclone already
+# does this. Harmless there, so it is always on. Same setting in the robot's ~/.bashrc.
+# Details: docs/dev-env.md, "Camera throttle on the hotspot".
+A1_DDS_GENERAL="<AllowMulticast>spdp</AllowMulticast>"
 if [ -n "${A1_DDS_IFACE:-}" ]; then
-    export CYCLONEDDS_URI="<CycloneDDS><Domain><General><Interfaces><NetworkInterface name=\"$A1_DDS_IFACE\"/></Interfaces></General></Domain></CycloneDDS>"
-else
-    unset CYCLONEDDS_URI
+    A1_DDS_GENERAL="<Interfaces><NetworkInterface name=\"$A1_DDS_IFACE\"/></Interfaces>$A1_DDS_GENERAL"
 fi
+export CYCLONEDDS_URI="<CycloneDDS><Domain><General>$A1_DDS_GENERAL</General></Domain></CycloneDDS>"
 
-echo "robot link: domain $ROS_DOMAIN_ID, $RMW_IMPLEMENTATION, interface ${A1_DDS_IFACE:-auto}  (check: ros2 topic list | head)"
+echo "robot link: domain $ROS_DOMAIN_ID, $RMW_IMPLEMENTATION, interface ${A1_DDS_IFACE:-auto}, multicast discovery only  (check: ros2 topic list | head)"

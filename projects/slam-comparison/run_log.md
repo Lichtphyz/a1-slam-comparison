@@ -195,6 +195,16 @@ RGB/depth sync on the Jetson), not CPU.
 in 15W. But **every frame was lost**: only 4–13 visual features (needs 20), so the robot faced a
 blank wall or a dark room. Live tracking rate with a real scene is still to be measured.
 
+**Live C re-run, room light on (same script, MAXN_SUPER only, robot static):** camera 24.9 Hz,
+`/odom` 30 Hz, **C `vis_odom` 7.6 Hz, 0 of 304 frames lost**, VO time median 87 ms (p90 94 ms;
+more features than the dark run, so slower per frame than the replay's 66 ms), board power
+5.5 W → 7.3 W with C, mean CPU 41 %/core. So live C runs at about the replay rate on the Jetson.
+Not yet measured while driving.
+
+**DDS fix applied (user OK'd):** `AllowMulticast spdp` in the robot's `~/.bashrc` and in
+`robot/robot-link.sh`; details and checks in dev-env.md *Live link*. Power mode left at
+MAXN_SUPER (the default; the robot was in it before these tests).
+
 ## 2026-11-28: extrinsics calibration bags (camera pitch/roll/height, camera + lidar yaw)
 
 Protocol: `docs/calibration.md`, "Extrinsics test". Robot facing a flat woodgrain wall, both
