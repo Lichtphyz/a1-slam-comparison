@@ -156,6 +156,45 @@ Also seen: the robot's USB hub dropped the camera 3 times on 12-01 (15:50, 16:22
 speech module repeatedly since 11-28, with no handling; and the RTL8822CE Wi-Fi driver dumps its
 TX rings every 2 s in hotspot mode (since 15:29 on 12-01).
 
+## 2026-12-02: DDS multicast and Jetson power-mode diagnostics (robot; run by Claude)
+
+**Diagnostics, not project data.** Robot static at home, PC on the wired link; robot repo copy
+`~/a1-eval` at `8633d49`; scripts and logs in `/tmp/ddstest/` on the robot (gone after reboot),
+replay outputs in `/data/eval/clocks_*` and `/data/eval/power/` on the robot. Robot clock was ~1 day
+behind at boot; set from the PC first.
+
+**DDS (camera only, 3 extra image subscribers on the robot, CycloneDDS 0.10.5):**
+
+| Robot network | `AllowMulticast` | Camera | IP multicast out | Cyclone's interface verdict |
+|---|---|---|---|---|
+| Home Wi-Fi (client) | default | 24.9 Hz | — (Wi-Fi TX 0) | `wireless`, "presumed flaky multicast, use for SPDP only" |
+| Home Wi-Fi (client) | `spdp` | 24.9 Hz | — (Wi-Fi TX 0) | — |
+| Hotspot (AP), no client | default | 24.8 Hz | **≈ 24 MB/s** | no `wireless` tag, "presumed robust multicast support, use for everything" |
+| Hotspot (AP), no client | `spdp` | 24.9 Hz | 0 | — |
+
+With no client the radio drops the multicast, so the camera isn't slowed; on 12-01 the PC's dongle
+was associated and the AP sent it at its lowest rate (→ ~3 Hz). Not re-tested with a client (the PC's
+only other link was its internet). Details: dev-env.md *Live link*.
+
+**Power mode / clocks (replay of V04 `C_TEST_20261130_2154`, configs at `8633d49`):**
+
+| Setting | C rate | C lost | C VO time (median) | D rate / lost | Board power (VDD_IN avg) |
+|---|---|---|---|---|---|
+| MAXN_SUPER (default governor) | 7.3–7.4 Hz | 7.1–7.6 % | 66 ms | 10.0 Hz / 0 % | 6.2 W |
+| MAXN_SUPER + `jetson_clocks` | 8.8 Hz | 6.1 % | 57 ms | — | — |
+| 25W | 6.8 Hz | 7.9 % | — | 10.0 Hz / 0 % | 6.1 W |
+| 15W | 7.1 Hz | 7.3 % | — | 10.0 Hz / 0 % | 6.1 W |
+
+The robot was already in MAXN_SUPER (mode 2). Power modes cap peak clocks and this load never
+reaches the caps, so rates and power barely change. C's visual odometry needs only ~66 ms/frame
+(~15 Hz possible) yet outputs ~7 Hz in replay: about half the frames never reach it (bag playback +
+RGB/depth sync on the Jetson), not CPU.
+
+**Live C on top of Robot Bringup (no bag, robot static):** camera 24.9 Hz, `/odom` 30 Hz, C received
+~16.6 frames/s (22 ms each), board power 5.5 W without C → 6.4 W with C, mean CPU ~36 %/core; same
+in 15W. But **every frame was lost**: only 4–13 visual features (needs 20), so the robot faced a
+blank wall or a dark room. Live tracking rate with a real scene is still to be measured.
+
 ## 2026-11-28: extrinsics calibration bags (camera pitch/roll/height, camera + lidar yaw)
 
 Protocol: `docs/calibration.md`, "Extrinsics test". Robot facing a flat woodgrain wall, both

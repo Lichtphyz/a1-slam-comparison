@@ -163,9 +163,10 @@ Update it whenever the environment changes.
   Enough for live scan/TF/map + compressed images. Raw RGB-D (~38 MB/s) needs onboard processing. Copy bags over Ethernet (`ROBOT=a1-eth scripts/robot-sync.sh bags`).
 - **Independent networking** (robot hotspot): NM profile `Hotspot`, SSID `ROSMASTER-A1`,
   robot at `192.168.1.11` (`ipv4.method shared`, DHCP .20–.254).
-  - Priority **30** (as of 2026-12-01), above home Wi-Fi (10/20), so the robot comes up
-    on its hotspot even at home. Deliberate for now (university sessions); was −10
-    (fallback only). Switch it back before relying on home Wi-Fi again.
+  - Priority **−10** (fallback only): at home the robot joins home Wi-Fi; away from it, it
+    hosts the hotspot. (Was 30 on 2026-12-01 for the university sessions; back to −10 on
+    2026-12-02 until the travel router arrives.) Force it: `sudo nmcli con up Hotspot`.
+  - **DDS on the hotspot needs `AllowMulticast spdp`** (see *Live link* below).
   - **5 GHz, channel 36** since 2026-12-01 (band `a`, channel 36; was automatic, which
     picked 2.4 GHz ch 1). Ch 36 is one of the few 5 GHz channels the Jetson card may
     transmit on as an AP (`iw list`: 44/153/157 are "no IR"; regulatory domain is unset, `00`).
@@ -191,6 +192,13 @@ Update it whenever the environment changes.
   - `a1-eth` → `10.42.0.232` via a USB-C Ethernet adapter on the PC with the NM
     profile `robot-direct` (`ipv4.method shared`; the PC runs DHCP on that link).
     This is the fallback when Wi-Fi is down.
+    - **Built-in Ethernet port (laptop, `enp130s0`, 2026-12-02):** `robot-direct` is tied to the
+      USB-C adapter, so on the built-in port NetworkManager's automatic "Wired connection 1"
+      waits for a DHCP server that doesn't exist, drops the link every ~45 s and finally gives
+      up. Temporary fix (in memory only, gone after reboot):
+      `nmcli con add type ethernet ifname enp130s0 con-name robot-direct-tmp ipv4.method shared ipv6.method link-local connection.autoconnect no save no && nmcli con up robot-direct-tmp`.
+      Before that, IPv6 link-local works with no setup: `ping -6 ff02::1%enp130s0` lists the
+      robot's `fe80::` address, then `ssh -o HostKeyAlias=a1-robot jetson@fe80::…%enp130s0`.
   - Both use `HostKeyAlias a1-robot` (ED25519 `<robot host key>`).
 - Latency: robot → router ~2 ms. The PC (Realtek RTL8852CE, `rtw89`) spikes to
   ~170 ms even with NM powersave off. Probably driver power saving/ASPM; the fix needs
@@ -212,6 +220,18 @@ Update it whenever the environment changes.
     automatic, as at home). Tested: 32 topics, `/scan` 10 Hz, `/odom` 30 Hz over the dongle.
     Unplug the Ethernet cable when using Wi-Fi: the robot faces the same choice (hotspot vs
     Ethernet).
+  - **Camera throttle on the hotspot = CycloneDDS multicast (tested 2026-12-02):** Cyclone
+    0.10.5's `AllowMulticast` default sends data by multicast when a topic has ≥ 2 readers,
+    **except on interfaces it detects as Wi-Fi**, where it keeps multicast to discovery only.
+    Its trace (`Tracing/Category config`) shows the choice: on home Wi-Fi (robot = client)
+    `wlP1p1s0 wireless … presumed flaky multicast, use for SPDP only`; on the hotspot (robot =
+    AP) the "wireless" tag is missing and it says `presumed robust multicast support, use for
+    everything`. Measured on the hotspot, camera + 3 local image subscribers: IP multicast out
+    ≈ 24 MB/s (the raw RGB stream) with the default, 0 with `spdp`. With a client associated the
+    AP sends that at its lowest rate, which is what cut the camera to ~3 Hz on 12-01; with no
+    client the radio drops it and the camera stays at 25 Hz. Home Wi-Fi: 25 Hz either way.
+    Fix: `<CycloneDDS><Domain><General><AllowMulticast>spdp</AllowMulticast></General></Domain></CycloneDDS>`
+    in `CYCLONEDDS_URI` on the robot and PC (decision pending; not applied yet).
 
 ## Data storage
 - Bags: `~/Projects/a1/data/` (sibling of this repo) on the PC (~100 GB free recommended).
@@ -238,3 +258,4 @@ Update it whenever the environment changes.
 | 2026-11-26 | bag-replay.md (Lichtblick/RViz replay; bridge `min_qos_depth:=10`); bags backed up to a USB drive |
 | 2026-11-26 | `docker exec` one-liner for a container shell from a host terminal |
 | 2026-11-28 | Nav2 (Smac, RPP, MPPI, AMCL, collision monitor) in the container |
+| 2026-12-02 | Robot hotspot priority back to −10 (home Wi-Fi first); CycloneDDS multicast on the hotspot explained; built-in Ethernet port notes |
