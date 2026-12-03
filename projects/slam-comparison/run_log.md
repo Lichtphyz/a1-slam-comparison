@@ -129,6 +129,82 @@ V01 was recorded at 10 Hz `/odom` (before `predict_to_current_time`), so its rep
 Result: the wheel gate removed on the robot (decisions.md 2026-12-01). **Bags recorded before
 2026-12-01 ~13:00 carry the gated `/odom`**; replays of them inherit its glitches.
 
+## 2026-12-01: live sensor and SLAM diagnostics at the university (robot; run by Claude)
+
+**Diagnostics, not project data.** Robot static in a university room, on its hotspot (5 GHz ch 36),
+PC on it through the USB Wi-Fi dongle; Robot Bringup + Camera + Mux restarted 18:4x after a USB
+reseat; speech module unplugged 18:47. Robot repo at `8633d49`. Configs live with
+`use_sim_time:=false`, otherwise the same nodes/params/remaps as `eval/replay_one.sh`. Bags in
+`/data/bags/` and outputs in `/data/eval/live_20261201_*/` **on the robot only (not yet copied)**.
+
+| Run ID | Time | What | Bag | Result |
+|---|---|---|---|---|
+| DX01 | 18:46 | No SLAM, 30 s, standard topic list | `NETTEST_NOSLAM_20261201_1846` (969 MiB, 29.2 s) | Cam **22.6 Hz** (658 RGB / 658 depth), `/odom` 30.0, scan 10.0, IMU 10.0 Hz; 0 USB errors; CPU 20–35 %/core |
+| DX02 | 18:50 | **B1 live** + 30 s bag (adds `/icp_odom`, `/odom_info`, `/map`) | `LIVE_B1_20261201_1850` (29.3 s) | `/icp_odom` **10.0 Hz** (294), cam 23.0 Hz (673), `/odom` 30.0 Hz; 0 USB errors; CPU 30–45 %/core |
+| DX03 | 18:51 | **C live** + 30 s bag (adds `/vis_odom`, `/odom_info`, `/map`), facing a blank wall | `LIVE_C_20261201_1851` (29.3 s) | **Cam 4.0 Hz** (117 RGB / 117 depth) for every subscriber, `/vis_odom` 4.0 Hz (PC saw 4.3 Hz); `/odom` 30.0 Hz. C's processing only 74 ms/frame (max 122), frame age 308 ms; CPU 13–38 %/core |
+| DX04 | ~19:3x (robot clock: 1969-12-31 16:12) | Manual joystick circuit of the classroom, camera bag (KeyCommands topic list) | `Classroom_19691231_1612` (1.2 GiB, 311.2 s) | **Camera 2.6 Hz** (812 RGB / 805 depth): a `ros2 topic hz` on `rgb0/image` was still running, so 2 camera subscribers → multicast throttle. scan 10 Hz (3114), `/odom` 30 Hz (9337), IMU 10 Hz. **Timestamps wrong:** the robot had restarted ~18 min before (cause unknown, user to confirm) and came up at the 1970 epoch (no RTC time, no NTP on the hotspot). Lidar/odometry usable for A/B1 replay only |
+
+**Why C was slow (tested afterwards, no SLAM, robot facing a pillar):** with 0 extra subscribers the
+camera ran at 24.9 Hz and the robot's Wi-Fi sent 26 KiB/s; with **3 plain subscribers on the robot**
+it fell to **2.8 Hz** while the Wi-Fi sent **~5 MB/s**. With more than one subscriber, CycloneDDS
+multicasts the images, and the hotspot sends multicast over the air at its lowest rate. Camera and
+TF timestamps were fine (≤ 5 ms old, TF 30 Hz). Bags with only the recorder subscribed are not
+affected. Fix (CycloneDDS `AllowMulticast spdp`) planned for 12-02; until then, no camera image
+views while recording.
+
+Also seen: the robot's USB hub dropped the camera 3 times on 12-01 (15:50, 16:22, 18:25) and the
+speech module repeatedly since 11-28, with no handling; and the RTL8822CE Wi-Fi driver dumps its
+TX rings every 2 s in hotspot mode (since 15:29 on 12-01).
+
+## 2026-12-02: DDS multicast and Jetson power-mode diagnostics (robot; run by Claude)
+
+**Diagnostics, not project data.** Robot static at home, PC on the wired link; robot repo copy
+`~/a1-eval` at `8633d49`; scripts and logs in `/tmp/ddstest/` on the robot (gone after reboot),
+replay outputs in `/data/eval/clocks_*` and `/data/eval/power/` on the robot. Robot clock was ~1 day
+behind at boot; set from the PC first.
+
+**DDS (camera only, 3 extra image subscribers on the robot, CycloneDDS 0.10.5):**
+
+| Robot network | `AllowMulticast` | Camera | IP multicast out | Cyclone's interface verdict |
+|---|---|---|---|---|
+| Home Wi-Fi (client) | default | 24.9 Hz | — (Wi-Fi TX 0) | `wireless`, "presumed flaky multicast, use for SPDP only" |
+| Home Wi-Fi (client) | `spdp` | 24.9 Hz | — (Wi-Fi TX 0) | — |
+| Hotspot (AP), no client | default | 24.8 Hz | **≈ 24 MB/s** | no `wireless` tag, "presumed robust multicast support, use for everything" |
+| Hotspot (AP), no client | `spdp` | 24.9 Hz | 0 | — |
+
+With no client the radio drops the multicast, so the camera isn't slowed; on 12-01 the PC's dongle
+was associated and the AP sent it at its lowest rate (→ ~3 Hz). Not re-tested with a client (the PC's
+only other link was its internet). Details: docs/networking.md *ROS link*.
+
+**Power mode / clocks (replay of V04 `C_TEST_20261130_2154`, configs at `8633d49`):**
+
+| Setting | C rate | C lost | C VO time (median) | D rate / lost | Board power (VDD_IN avg) |
+|---|---|---|---|---|---|
+| MAXN_SUPER (default governor) | 7.3–7.4 Hz | 7.1–7.6 % | 66 ms | 10.0 Hz / 0 % | 6.2 W |
+| MAXN_SUPER + `jetson_clocks` | 8.8 Hz | 6.1 % | 57 ms | — | — |
+| 25W | 6.8 Hz | 7.9 % | — | 10.0 Hz / 0 % | 6.1 W |
+| 15W | 7.1 Hz | 7.3 % | — | 10.0 Hz / 0 % | 6.1 W |
+
+The robot was already in MAXN_SUPER (mode 2). Power modes cap peak clocks and this load never
+reaches the caps, so rates and power barely change. C's visual odometry needs only ~66 ms/frame
+(~15 Hz possible) yet outputs ~7 Hz in replay: about half the frames never reach it (bag playback +
+RGB/depth sync on the Jetson), not CPU.
+
+**Live C on top of Robot Bringup (no bag, robot static):** camera 24.9 Hz, `/odom` 30 Hz, C received
+~16.6 frames/s (22 ms each), board power 5.5 W without C → 6.4 W with C, mean CPU ~36 %/core; same
+in 15W. But **every frame was lost**: only 4–13 visual features (needs 20), so the robot faced a
+blank wall or a dark room. Live tracking rate with a real scene is still to be measured.
+
+**Live C re-run, room light on (same script, MAXN_SUPER only, robot static):** camera 24.9 Hz,
+`/odom` 30 Hz, **C `vis_odom` 7.6 Hz, 0 of 304 frames lost**, VO time median 87 ms (p90 94 ms;
+more features than the dark run, so slower per frame than the replay's 66 ms), board power
+5.5 W → 7.3 W with C, mean CPU 41 %/core. So live C runs at about the replay rate on the Jetson.
+Not yet measured while driving.
+
+**DDS fix applied (user OK'd):** `AllowMulticast spdp` in the robot's `~/.bashrc` and in
+`robot/robot-link.sh`; details and checks in docs/networking.md *ROS link*. Power mode left at
+MAXN_SUPER (the default; the robot was in it before these tests).
+
 ## 2026-11-28: extrinsics calibration bags (camera pitch/roll/height, camera + lidar yaw)
 
 Protocol: `docs/calibration.md`, "Extrinsics test". Robot facing a flat woodgrain wall, both

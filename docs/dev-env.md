@@ -84,10 +84,8 @@ Update it whenever the environment changes.
 - Desktop: GDM autologin as `jetson` on X11. ibus Pinyin removed from the input
   sources (US keyboard only). Locale formats and timezone are still zh_CN / UTC+8.
 - Remote desktop: gnome-remote-desktop, VNC on 5900 (and RDP on 3389), same
-  password as the login. From the PC: Remmina → VNC → robot IP. **Only one VNC
-  session at a time**; a stale one gives "server closed connection". Fix:
-  `ssh a1 'systemctl --user restart gnome-remote-desktop'`. Wi-Fi only (not the
-  direct Ethernet link).
+  password as the login. Remmina profiles per network and the stale-session fix:
+  [networking.md](networking.md) *SSH and remote desktop*.
 - Factory teleop works out of the box (2026-11-13): see `hardware.md`.
 - **Startup (since 2026-11-20):** Yahboom's `Handle_ctrl` joystick autostart is
   **disabled** (`~/.config/autostart/sh-1.desktop`, `X-GNOME-Autostart-enabled=false`;
@@ -146,46 +144,11 @@ Update it whenever the environment changes.
 - TODO: foxglove_bridge install
 
 ## Networking
-- Robot Wi-Fi: home network, 5 GHz, IP `192.168.4.46`, reserved in the router (DHCP
-  reservation for the robot's Wi-Fi MAC). The NM profile has `autoconnect-priority 10`
-  and `powersave 2` (off).
-- **Band preference (2026-11-20):** profile `home-wifi-5G` (band `a`, priority 20) is
-  tried first; `home-wifi` (any band, priority 10) is the fallback. NetworkManager only
-  picks at connect time, so after moving the robot near a 5 GHz node, reconnect or reboot to switch.
-  Check the band with `iw dev wlP1p1s0 link` (freq 5xxx = 5 GHz).
-- Measured 2026-11-20 (robot away from the router), over SSH:
-
-  | Band | Robot→PC | PC→robot | Ping avg/max |
-  |---|---|---|---|
-  | 2.4 GHz | 4.4 MB/s | 1.0 MB/s | 8.7 / 24 ms |
-  | 5 GHz (after switching) | 9.4 MB/s | 11.6 MB/s | 5.1 / 16 ms |
-
-  Enough for live scan/TF/map + compressed images. Raw RGB-D (~38 MB/s) needs onboard processing. Copy bags over Ethernet (`ROBOT=a1-eth scripts/robot-sync.sh bags`).
-- Robot hotspot `ROSMASTER-A1` (Yahboom default, starts at boot) is kept as a
-  **fallback** with `autoconnect-priority -10`, so it only comes up when home Wi-Fi
-  is absent. Yahboom docs list its default IP as 192.168.1.11 / 10.42.0.1.
-- Setting the Wi-Fi password over SSH: `sudo nmcli --ask` fails ("no secrets"), so use
-  `read -rsp` + `nmcli con mod <name> wifi-sec.psk "$p"` + `nmcli con up <name>`.
-- PC → robot SSH: key auth with the PC's `~/.ssh/id_ed25519` (on the **host**, not
-  the dev container). `~/.ssh/config` aliases:
-  - `a1` → Wi-Fi IP
-  - `a1-eth` → `10.42.0.232` via a USB-C Ethernet adapter on the PC with the NM
-    profile `robot-direct` (`ipv4.method shared`; the PC runs DHCP on that link).
-    This is the fallback when Wi-Fi is down.
-  - Both use `HostKeyAlias a1-robot` (ED25519 `<robot host key>`).
-- Latency: robot → router ~2 ms. The PC (Realtek RTL8852CE, `rtw89`) spikes to
-  ~170 ms even with NM powersave off. Probably driver power saving/ASPM; the fix needs
-  module options + reboot. Deferred: it only affects live viewing, not recording.
-- Use **host** terminals for SSH/git and **container** terminals for ROS.
-- Editing on the robot: VS Code **Remote-SSH** (extension `ms-vscode-remote.remote-ssh` on the
-  PC) → "Remote-SSH: Connect to Host…" → `a1`. Installs VS Code Server to `~/.vscode-server`
-  on the robot. Close that window while recording (it uses Jetson RAM/CPU).
-- **Live link PC ↔ robot (2026-11-29):** the robot uses domain 62 + CycloneDDS (Yahboom's
-  `~/.bashrc`). The dev container has `ros-humble-rmw-cyclonedds-cpp`; in a container shell,
-  `source /ws/robot/robot-link.sh` joins the robot's graph (multicast discovery over Wi-Fi via
-  `--net=host`). Bag replays stay on domain 77, localhost only (fresh shell). Clocks: both
-  machines sync with NTP (`timedatectl`: synchronized). Run RViz on the PC during Nav2 runs:
-  with RViz on the Jetson (VNC), `/odom` dropped to 10 Hz and the controller to 13 of 20 Hz.
+All of it (travel router, home Wi-Fi, Ethernet, robot hotspot, SSH aliases, Remmina
+profiles, the ROS link and CycloneDDS settings, measurements) is in
+[networking.md](networking.md). In short: demos and field tests use the travel router
+(robot `192.168.8.121`, `ssh a1-router`); in a container shell,
+`source /ws/robot/robot-link.sh` joins the robot's ROS graph.
 
 ## Data storage
 - Bags: `~/Projects/a1/data/` (sibling of this repo) on the PC (~100 GB free recommended).
@@ -212,3 +175,6 @@ Update it whenever the environment changes.
 | 2026-11-26 | bag-replay.md (Lichtblick/RViz replay; bridge `min_qos_depth:=10`); bags backed up to a USB drive |
 | 2026-11-26 | `docker exec` one-liner for a container shell from a host terminal |
 | 2026-11-28 | Nav2 (Smac, RPP, MPPI, AMCL, collision monitor) in the container |
+| 2026-12-02 | Robot hotspot priority back to −10 (home Wi-Fi first); CycloneDDS multicast on the hotspot explained; built-in Ethernet port notes |
+| 2026-12-02 | CycloneDDS `AllowMulticast spdp` applied: robot `~/.bashrc` (backup `.bashrc.bak-2026-12-02`) + `robot-link.sh`; two-links-up discovery note |
+| 2026-12-02 | Networking moved to `networking.md`; travel router set up (robot `192.168.8.121`, `a1-router`) |
