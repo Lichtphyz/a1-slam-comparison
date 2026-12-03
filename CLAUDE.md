@@ -23,8 +23,11 @@ Rules are set **per project**. Check which project a task belongs to before help
 - Default to the slam-comparison rules unless the project's own docs say otherwise.
 
 ## Current focus (until 2026-12-08)
-Course deadline: report, talk and code due **2026-12-08**. Plan, rubric and schedule:
-`projects/slam-comparison/deliverables.md`. Draft results by 12-03, hard freeze 12-06.
+Course deadline: report, talk (with live nav demo) and code due **2026-12-08**.
+Master plan: `projects/slam-comparison/outline.md` (paper/talk/blog outlines, artifact
+inventory, data to record, schedule); keep its artifact statuses and open questions current
+as work lands. Rubric and recording checklist: `projects/slam-comparison/deliverables.md`.
+Hard freeze 12-06 midday.
 Flag anything that threatens the checkpoint or freeze.
 
 ## Engineering practices to enforce
