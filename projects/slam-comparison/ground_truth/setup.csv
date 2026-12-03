@@ -1,0 +1,9 @@
+key,value,notes
+pointer_ahead_of_base_footprint_m,,"front-bumper centre pointer, along x"
+survey_check_distance,,"which two marks"
+survey_check_residual_m,,"measured minus computed"
+repark_1_dx_dy_cm,,
+repark_2_dx_dy_cm,,
+repark_3_dx_dy_cm,,
+repark_4_dx_dy_cm,,
+repark_5_dx_dy_cm,,
