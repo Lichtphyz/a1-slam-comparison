@@ -8,8 +8,8 @@ a small Ackermann robot in a home environment, and where does fusion help?
 
 ## Goals
 - Course (ECEN 331): written report (Word or LaTeX), ≤ 10-minute talk in the class
-  template, and code on GitHub, all due **2026-12-08**. Rubrics, schedule and report
-  outline: [deliverables.md](deliverables.md).
+  template, and code on GitHub, all due **2026-12-08**. Outlines, artifacts and
+  schedule: [outline.md](outline.md); rubrics: [deliverables.md](deliverables.md).
 - **Public repo:** a public repo with a README, figures (trajectory
   overlays, map gallery, results table) and a demo video. A blog post or a cleaned-up
   public repo may come later.
@@ -76,7 +76,7 @@ Record the odometry source for every configuration.
 - Low obstacle seen by the depth camera but missed by the lidar
 
 ## Schedule
-**Final week: see [deliverables.md](deliverables.md)** (draft results 12-03, freeze 12-06, due 12-08).
+**Final week: see [outline.md](outline.md#schedule-and-open-questions)** (freeze 12-06, due 12-08).
 Travel week (laptop only, done): see [trip-plan.md](trip-plan.md).
 
 | Week | Focus |
