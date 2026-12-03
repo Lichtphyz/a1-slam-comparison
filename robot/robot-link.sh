@@ -6,12 +6,20 @@ export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
 export ROS_DOMAIN_ID=62
 unset ROS_LOCALHOST_ONLY
 
-# CycloneDDS talks on a single interface it picks itself. With the USB Wi-Fi dongle on the
-# robot's hotspot and the built-in Wi-Fi on another network (e.g. SCU-Guest, which can't reach
-# the robot), it can pick the wrong one and see no robot topics. So: use A1_DDS_IFACE if set,
-# else the dongle if it is connected, else leave CycloneDDS to choose (home Wi-Fi case).
-# (/sys, not `ip`: the dev container has no iproute2.)
+# CycloneDDS talks on a single interface it picks itself. With two networks up (e.g. travel
+# router cable + home Wi-Fi, or dongle on the robot hotspot + SCU-Guest) it can pick the wrong
+# one and see no robot topics. So the interface is chosen in this order:
+#   1. A1_DDS_IFACE, if set
+#   2. the travel router's network (192.168.8.0/24, robot at 192.168.8.121): the interface
+#      that has a route to it; the cable (en*) wins if both cable and Wi-Fi are on the router
+#   3. the USB Wi-Fi dongle, if it is up (robot-hotspot setup)
+#   4. none: CycloneDDS chooses (one network, e.g. home Wi-Fi)
+# (/proc and /sys, not `ip`: the dev container has no iproute2.)
+A1_ROUTER_NET_HEX=0008A8C0   # 192.168.8.0, as written in /proc/net/route (little-endian)
 A1_DONGLE_IFACE=wlx000000000000
+if [ -z "${A1_DDS_IFACE:-}" ]; then
+    A1_DDS_IFACE=$(awk -v n=$A1_ROUTER_NET_HEX '$2 == n {print $1}' /proc/net/route | sort | head -1)
+fi
 if [ -z "${A1_DDS_IFACE:-}" ] && [ "$(cat /sys/class/net/$A1_DONGLE_IFACE/operstate 2>/dev/null)" = up ]; then
     A1_DDS_IFACE=$A1_DONGLE_IFACE
 fi
@@ -21,7 +29,7 @@ fi
 # camera images went out by multicast at the AP's lowest rate (camera ~3 Hz on 12-01). Not
 # needed when the robot is a Wi-Fi client (home Wi-Fi, travel router): there Cyclone already
 # does this. Harmless there, so it is always on. Same setting in the robot's ~/.bashrc.
-# Details: docs/dev-env.md, "Camera throttle on the hotspot".
+# Details: docs/networking.md, "ROS link".
 A1_DDS_GENERAL="<AllowMulticast>spdp</AllowMulticast>"
 if [ -n "${A1_DDS_IFACE:-}" ]; then
     A1_DDS_GENERAL="<Interfaces><NetworkInterface name=\"$A1_DDS_IFACE\"/></Interfaces>$A1_DDS_GENERAL"

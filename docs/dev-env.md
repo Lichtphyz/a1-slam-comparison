@@ -84,10 +84,8 @@ Update it whenever the environment changes.
 - Desktop: GDM autologin as `jetson` on X11. ibus Pinyin removed from the input
   sources (US keyboard only). Locale formats and timezone are still zh_CN / UTC+8.
 - Remote desktop: gnome-remote-desktop, VNC on 5900 (and RDP on 3389), same
-  password as the login. From the PC: Remmina → VNC → robot IP. **Only one VNC
-  session at a time**; a stale one gives "server closed connection". Fix:
-  `ssh a1 'systemctl --user restart gnome-remote-desktop'`. Wi-Fi only (not the
-  direct Ethernet link).
+  password as the login. Remmina profiles per network and the stale-session fix:
+  [networking.md](networking.md) *SSH and remote desktop*.
 - Factory teleop works out of the box (2026-11-13): see `hardware.md`.
 - **Startup (since 2026-11-20):** Yahboom's `Handle_ctrl` joystick autostart is
   **disabled** (`~/.config/autostart/sh-1.desktop`, `X-GNOME-Autostart-enabled=false`;
@@ -146,110 +144,11 @@ Update it whenever the environment changes.
 - TODO: foxglove_bridge install
 
 ## Networking
-- Robot Wi-Fi: home network, 5 GHz, IP `192.168.4.46`, reserved in the router (DHCP
-  reservation for the robot's Wi-Fi MAC). The NM profile has `autoconnect-priority 10`
-  and `powersave 2` (off).
-- **Band preference (2026-11-20):** profile `home-wifi-5G` (band `a`, priority 20) is
-  tried first; `home-wifi` (any band, priority 10) is the fallback. NetworkManager only
-  picks at connect time, so after moving the robot near a 5 GHz node, reconnect or reboot to switch.
-  Check the band with `iw dev wlP1p1s0 link` (freq 5xxx = 5 GHz).
-- Measured 2026-11-20 (robot away from the router), over SSH:
-
-  | Band | Robot→PC | PC→robot | Ping avg/max |
-  |---|---|---|---|
-  | 2.4 GHz | 4.4 MB/s | 1.0 MB/s | 8.7 / 24 ms |
-  | 5 GHz (after switching) | 9.4 MB/s | 11.6 MB/s | 5.1 / 16 ms |
-
-  Enough for live scan/TF/map + compressed images. Raw RGB-D (~38 MB/s) needs onboard processing. Copy bags over Ethernet (`ROBOT=a1-eth scripts/robot-sync.sh bags`).
-- **Independent networking** (robot hotspot): NM profile `Hotspot`, SSID `ROSMASTER-A1`,
-  robot at `192.168.1.11` (`ipv4.method shared`, DHCP .20–.254).
-  - Priority **−10** (fallback only): at home the robot joins home Wi-Fi; away from it, it
-    hosts the hotspot. (Was 30 on 2026-12-01 for the university sessions; back to −10 on
-    2026-12-02 until the travel router arrives.) Force it: `sudo nmcli con up Hotspot`.
-  - **DDS on the hotspot needs `AllowMulticast spdp`** (see *Live link* below).
-  - **5 GHz, channel 36** since 2026-12-01 (band `a`, channel 36; was automatic, which
-    picked 2.4 GHz ch 1). Ch 36 is one of the few 5 GHz channels the Jetson card may
-    transmit on as an AP (`iw list`: 44/153/157 are "no IR"; regulatory domain is unset, `00`).
-    Undo: `sudo nmcli con mod Hotspot 802-11-wireless.band "" 802-11-wireless.channel 0`.
-- **At the university (2026-12-01):**
-  - **SCU-Guest can't carry the robot link.** With both PC and robot signed on to its
-    portal, ping and SSH between them fail both ways (the network isolates clients).
-  - Use the **USB Wi-Fi dongle on the PC** (Netgear WNDA4100, `rt2800usb`, interface
-    `wlx000000000000`): the PC profile `a1-hotspot` is tied to it, so the dongle joins
-    `ROSMASTER-A1` while the built-in Wi-Fi stays on SCU-Guest for internet
-    (`a1-hotspot` has `never-default`). Measured on 5 GHz: 0% ping loss, ~20 ms avg,
-    3.4 MB/s over SSH; multicast arrives. On 2.4 GHz ch 1 (crowded by SCU APs) it lost
-    50–80% of pings and SSH failed.
-  - Ethernet (`a1-eth`) works too.
-  - DDS with two Wi-Fi links on the PC: see *Live link* below.
-- Setting the Wi-Fi password over SSH: `sudo nmcli --ask` fails ("no secrets"), so use
-  `read -rsp` + `nmcli con mod <name> wifi-sec.psk "$p"` + `nmcli con up <name>`.
-- PC → robot SSH: key auth with the PC's `~/.ssh/id_ed25519` (on the **host**, not
-  the dev container). `~/.ssh/config` aliases:
-  - `a1` → Wi-Fi IP; when the PC's `a1-hotspot` profile is active, a `Match` block sends
-    `a1` to the hotspot IP `192.168.1.11` instead
-  - `a1-hot` → `192.168.1.11` (always the hotspot)
-  - `a1-eth` → `10.42.0.232` via a USB-C Ethernet adapter on the PC with the NM
-    profile `robot-direct` (`ipv4.method shared`; the PC runs DHCP on that link).
-    This is the fallback when Wi-Fi is down.
-    - **Built-in Ethernet port (laptop, `enp130s0`, 2026-12-02):** `robot-direct` is tied to the
-      USB-C adapter, so on the built-in port NetworkManager's automatic "Wired connection 1"
-      waits for a DHCP server that doesn't exist, drops the link every ~45 s and finally gives
-      up. Temporary fix (in memory only, gone after reboot):
-      `nmcli con add type ethernet ifname enp130s0 con-name robot-direct-tmp ipv4.method shared ipv6.method link-local connection.autoconnect no save no && nmcli con up robot-direct-tmp`.
-      Before that, IPv6 link-local works with no setup: `ping -6 ff02::1%enp130s0` lists the
-      robot's `fe80::` address, then `ssh -o HostKeyAlias=a1-robot jetson@fe80::…%enp130s0`.
-  - Both use `HostKeyAlias a1-robot` (ED25519 `<robot host key>`).
-- Latency: robot → router ~2 ms. The PC (Realtek RTL8852CE, `rtw89`) spikes to
-  ~170 ms even with NM powersave off. Probably driver power saving/ASPM; the fix needs
-  module options + reboot. Deferred: it only affects live viewing, not recording.
-- Use **host** terminals for SSH/git and **container** terminals for ROS.
-- Editing on the robot: VS Code **Remote-SSH** (extension `ms-vscode-remote.remote-ssh` on the
-  PC) → "Remote-SSH: Connect to Host…" → `a1`. Installs VS Code Server to `~/.vscode-server`
-  on the robot. Close that window while recording (it uses Jetson RAM/CPU).
-- **Live link PC ↔ robot (2026-11-29):** the robot uses domain 62 + CycloneDDS (Yahboom's
-  `~/.bashrc`). The dev container has `ros-humble-rmw-cyclonedds-cpp`; in a container shell,
-  `source /ws/robot/robot-link.sh` joins the robot's graph (multicast discovery over Wi-Fi via
-  `--net=host`). Bag replays stay on domain 77, localhost only (fresh shell). Clocks: both
-  machines sync with NTP (`timedatectl`: synchronized). Run RViz on the PC during Nav2 runs:
-  with RViz on the Jetson (VNC), `/odom` dropped to 10 Hz and the controller to 13 of 20 Hz.
-  - **Several networks on the PC (2026-12-01):** CycloneDDS talks on one interface it picks
-    itself. With the dongle on the hotspot and the built-in Wi-Fi on SCU-Guest it picked wrong:
-    `ros2 topic list` showed only `/parameter_events` and `/rosout`. `robot-link.sh` now sets
-    `CYCLONEDDS_URI` to the dongle when it is up (or to `A1_DDS_IFACE` if set; otherwise
-    automatic, as at home). Tested: 32 topics, `/scan` 10 Hz, `/odom` 30 Hz over the dongle.
-    Unplug the Ethernet cable when using Wi-Fi: the robot faces the same choice (hotspot vs
-    Ethernet).
-  - **Camera throttle on the hotspot = CycloneDDS multicast (tested 2026-12-02):** Cyclone
-    0.10.5's `AllowMulticast` default sends data by multicast when a topic has ≥ 2 readers,
-    **except on interfaces it detects as Wi-Fi**, where it keeps multicast to discovery only.
-    Its trace (`Tracing/Category config`) shows the choice: on home Wi-Fi (robot = client)
-    `wlP1p1s0 wireless … presumed flaky multicast, use for SPDP only`; on the hotspot (robot =
-    AP) the "wireless" tag is missing and it says `presumed robust multicast support, use for
-    everything`. Measured on the hotspot, camera + 3 local image subscribers: IP multicast out
-    ≈ 24 MB/s (the raw RGB stream) with the default, 0 with `spdp`. With a client associated the
-    AP sends that at its lowest rate, which is what cut the camera to ~3 Hz on 12-01; with no
-    client the radio drops it and the camera stays at 25 Hz. Home Wi-Fi: 25 Hz either way.
-  - **Fix applied 2026-12-02: `AllowMulticast spdp` on robot and PC.** Multicast carries
-    discovery only; all data goes unicast. Only the hotspot (robot = AP) needs it; as a Wi-Fi
-    client (home Wi-Fi, travel router) Cyclone already behaves this way, so it changes nothing
-    there. It's on everywhere so the hotspot can't throttle the camera again.
-    - Robot `~/.bashrc` (not in git; added under `ROS_DOMAIN_ID=62`, backup
-      `~/.bashrc.bak-2026-12-02`; to undo, delete the block):
-      `export CYCLONEDDS_URI='<CycloneDDS><Domain><General><AllowMulticast>spdp</AllowMulticast></General></Domain></CycloneDDS>'`.
-      Every shell that sources it gets it, including Robot Bringup (`bash -ic`). Re-add after
-      a Yahboom image restore.
-    - PC: `robot/robot-link.sh` always sets it (plus the interface pin when one is chosen).
-    - Checked after applying: camera bringup OK; localhost-only replays (domain 77) still
-      discover; PC ↔ robot on home Wi-Fi `camera_info` 24 Hz. The old setting behaved the same
-      in every check.
-  - **Two links up = no robot topics.** With the Ethernet cable plugged in *and* both machines
-    on Wi-Fi, each side's Cyclone picks its own interface, and they didn't match: the PC saw only
-    `/parameter_events` and `/rosout` (old and new setting alike). Pin the PC side:
-    `A1_DDS_IFACE=wlp129s0 source /ws/robot/robot-link.sh` (Wi-Fi), or unplug the cable.
-  - Raw RGB (`rgb0/image`, ~23 MB/s) gave no rate on the PC over home Wi-Fi within 20 s, even
-    though `camera_info` ran at 24 Hz (old and new setting alike). For live viewing use a
-    compressed or throttled image; not investigated further.
+All of it (travel router, home Wi-Fi, Ethernet, robot hotspot, SSH aliases, Remmina
+profiles, the ROS link and CycloneDDS settings, measurements) is in
+[networking.md](networking.md). In short: demos and field tests use the travel router
+(robot `192.168.8.121`, `ssh a1-router`); in a container shell,
+`source /ws/robot/robot-link.sh` joins the robot's ROS graph.
 
 ## Data storage
 - Bags: `~/Projects/a1/data/` (sibling of this repo) on the PC (~100 GB free recommended).
@@ -278,3 +177,4 @@ Update it whenever the environment changes.
 | 2026-11-28 | Nav2 (Smac, RPP, MPPI, AMCL, collision monitor) in the container |
 | 2026-12-02 | Robot hotspot priority back to −10 (home Wi-Fi first); CycloneDDS multicast on the hotspot explained; built-in Ethernet port notes |
 | 2026-12-02 | CycloneDDS `AllowMulticast spdp` applied: robot `~/.bashrc` (backup `.bashrc.bak-2026-12-02`) + `robot-link.sh`; two-links-up discovery note |
+| 2026-12-02 | Networking moved to `networking.md`; travel router set up (robot `192.168.8.121`, `a1-router`) |

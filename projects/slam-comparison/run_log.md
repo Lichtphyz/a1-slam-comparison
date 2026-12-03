@@ -174,7 +174,7 @@ behind at boot; set from the PC first.
 
 With no client the radio drops the multicast, so the camera isn't slowed; on 12-01 the PC's dongle
 was associated and the AP sent it at its lowest rate (→ ~3 Hz). Not re-tested with a client (the PC's
-only other link was its internet). Details: dev-env.md *Live link*.
+only other link was its internet). Details: docs/networking.md *ROS link*.
 
 **Power mode / clocks (replay of V04 `C_TEST_20261130_2154`, configs at `8633d49`):**
 
@@ -202,7 +202,7 @@ more features than the dark run, so slower per frame than the replay's 66 ms), b
 Not yet measured while driving.
 
 **DDS fix applied (user OK'd):** `AllowMulticast spdp` in the robot's `~/.bashrc` and in
-`robot/robot-link.sh`; details and checks in dev-env.md *Live link*. Power mode left at
+`robot/robot-link.sh`; details and checks in docs/networking.md *ROS link*. Power mode left at
 MAXN_SUPER (the default; the robot was in it before these tests).
 
 ## 2026-11-28: extrinsics calibration bags (camera pitch/roll/height, camera + lidar yaw)
