@@ -51,7 +51,7 @@ FT_P_20261204_1453,5,S,0.5,-0.1,0.2,1,2,
 FT_H1_20261204_1459,1,S,0,,,,,"high gear, half speed"
 FT_H1_20261204_1459,2,W1,3,,,,,"3.1 cm left"
 FT_H1_20261204_1459,3,W2,1,,,,,
-FT_H1_20261204_1459,4,W3,2,,,,,"2 cm left; came in too fast"
+FT_H1_20261204_1459,4,W3,2,,,,,"2 cm left; departed W3 too fast by accident (near full high-gear speed at first)"
 FT_H1_20261204_1459,5,S,1,0.0,0.8,8,2.5,
 FT_H2_20261204_1504,1,S,0,,,,,"high gear, full speed, hard to control"
 FT_H2_20261204_1504,2,W1,8,,,,,"past and left"
