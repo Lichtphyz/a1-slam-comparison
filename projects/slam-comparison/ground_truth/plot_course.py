@@ -2,7 +2,7 @@
 """Plot the course marks from marks.csv on the tile grid (draft of figure F3).
 
 Drawn in tile units as surveyed: x = tiles right of S's heading, y = tiles along it.
-The obstacle outline is approximate (not surveyed); route arrows are schematic.
+Objects (obstacle) come from objects.csv, corners by eye; route arrows are schematic.
 
 Usage: python3 plot_course.py [out.png]   (default: course.png next to this script)
 """
@@ -26,8 +26,13 @@ for i in range(-5, 12):
     ax.axvline(i, color="0.88", lw=0.6, zorder=0)
 for j in range(-6, 7):
     ax.axhline(j, color="0.88", lw=0.6, zorder=0)
-ax.add_patch(Rectangle((-1.25 - 0.42, -2.1), 0.84, 4.2, fc="0.45", alpha=0.5, ls="--", ec="k", zorder=1))
-ax.text(-1.25, 0.8, "obstacle\n(approx.)", ha="center", fontsize=7, color="w", rotation=90)
+with open(os.path.join(HERE, "objects.csv")) as f:
+    for o in csv.DictReader(f):
+        x0, x1 = float(o["tile_right_min"]), float(o["tile_right_max"])
+        y0, y1 = float(o["tile_fwd_min"]), float(o["tile_fwd_max"])
+        ax.add_patch(Rectangle((x0, y0), x1 - x0, y1 - y0, fc="0.45", alpha=0.5, ls="--", ec="k", zorder=1))
+        ax.text((x0 + x1) / 2, (y0 + y1) / 2, o["object"], ha="center", va="center", fontsize=7,
+                color="w", rotation=90)
 
 
 def path(pts, c, lab, off):
@@ -55,7 +60,7 @@ ax.set_ylim(-5.5, 6)
 ax.set_aspect("equal")
 ax.set_xlabel(f"tiles right of S heading   (1 tile = {TILE} m)")
 ax.set_ylabel("tiles along S heading")
-ax.set_title("Course marks on the tile grid (obstacle position approximate)")
+ax.set_title("Course marks on the tile grid (obstacle corners approximate)")
 ax.legend(loc="lower right", fontsize=7)
 fig.tight_layout()
 out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "course.png")

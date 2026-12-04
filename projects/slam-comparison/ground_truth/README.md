@@ -8,6 +8,7 @@ Read by the metric step.
   = position on the floor-tile grid as surveyed (tiles right of / along S's heading);
   `x_m`/`y_m` = the same in S's frame, ROS convention (origin = S pointer cross, x = S heading,
   y = left, metres; 1 tile = 0.361 m).
+- `objects.csv`: course objects (loop obstacle) as approximate tile-grid rectangles.
 - `plot_course.py` → `course.png`: the marks on the tile grid (draft of figure F3).
 - `features.csv`: map-geometry distances (measured at the lidar height, ~17 cm, where it applies).
 - `setup.csv`: tile pitch, survey check distances (all within 2 mm of the grid), pointer offset, re-park scatter.
