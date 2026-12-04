@@ -1,2 +1,2 @@
 object,tile_right_min,tile_right_max,tile_fwd_min,tile_fwd_max,height_m,measured_how,notes
-obstacle,-1.6,-1.0,-2.0,1.4,0.23,"approx. corners on the tile grid, by eye","folded canopy bag; just over 23 cm high; may get something stacked on top (update height)"
+obstacle,-1.6,-1.0,-2.0,1.4,0.45,"approx. corners on the tile grid, by eye","folded canopy bag (0.23 m) with an item stacked on top, 2026-12-04: ~0.45 m high over the middle, same width; the top item stops ~10 cm short of each end, so the end 10 cm are 0.23 m"
