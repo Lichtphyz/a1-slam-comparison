@@ -92,7 +92,7 @@ def replay_check(d, tr, odom):
     log = os.path.join(d, 'odom.log')
     if os.path.exists(log):
         with open(log, errors='replace') as f:
-            delays = [float(v) for v in re.findall(r'delay=([\d.]+)s', f.read())]
+            delays = [float(v) for v in re.findall(r'delay=([\d.]+)s', f.read())][5:]  # skip start-up
         if delays and max(delays) > LAG_MAX_S:
             issues.append(f'max odom delay {max(delays):.1f} s')
     if len(tr) and len(odom):
