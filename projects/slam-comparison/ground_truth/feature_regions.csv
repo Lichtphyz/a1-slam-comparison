@@ -1,0 +1,9 @@
+feature,wall,x0,x1,y0,y1,notes
+F1,a,0.60,1.15,-2.10,-1.00,"PLACEHOLDER: hallway -y wall (S frame m: x fwd, y left)"
+F1,b,1.70,2.60,-2.10,-1.00,"PLACEHOLDER: hallway top side (bookshelf face)"
+F2,a,-2.70,-2.05,0.10,1.00,"PLACEHOLDER: laundry wall behind W3"
+F2,b,1.95,2.60,0.70,1.30,"PLACEHOLDER: top wall beyond W1 (clear of the open door leaf)"
+F3,a,-0.90,0.90,1.10,1.70,"PLACEHOLDER: -x side furniture fronts (drawers / box / cabinet)"
+F3,b,0.35,1.10,-0.70,-0.25,"PLACEHOLDER: wall pier beside S"
+F5,a,-0.50,0.30,0.20,0.47,"PLACEHOLDER: obstacle side facing S"
+F5,b,-0.50,0.30,0.47,0.75,"PLACEHOLDER: obstacle side facing W2"

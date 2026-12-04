@@ -71,3 +71,17 @@ visit with the surveyed mark (S frame, pointer position), the sheet readings and
 base_footprint pose. Waypoint stops are those >= 8 s (plus the start); each is assigned to the
 nearest mark by odometry, repeats on one mark keep the last, and the sequence must equal the stop
 sheet or the bag is reported as a mismatch. No alignment or error math: that is the metric step.
+
+## Map geometry (`map_measure.py`)
+
+`python3 eval/map_measure.py [EVAL_ROOT] [BAG...]` measures each feature in
+`../ground_truth/feature_regions.csv` (two boxes per feature, one per wall, in S's frame: x = S
+heading, y = left, m) on every config's map: the map is moved into S's frame with that config's
+pose at the start stop (from `metric_input.csv`, so run that first), each box's occupied cells get
+a line fit, and the distance between the two lines is reported with the angle between them (a
+large angle = the box caught a corner or clutter). Writes `summary/map_features.csv` and
+`summary/map_features.png` (maps in S's frame with the boxes and fits, to place and check the
+boxes) per bag, plus `EVAL_ROOT/map_features_all.csv`; the measured distances from
+`ground_truth/features.csv` are copied alongside. No error math. The boxes shipped on 2026-12-04
+are placeholders from the approximate layout. R-A maps contain no hallway (F1 is R-B only).
+
