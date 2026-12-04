@@ -8,6 +8,6 @@ Read by the metric step.
   (origin = S pointer cross, x = S heading, y = left, metres).
 - `features.csv`: map-geometry distances (measured at the lidar height, ~17 cm, where it applies).
 - `setup.csv`: pointer offset, survey check residual, re-park scatter.
-- `make_targets.py`: printable 8 × 8 cm waypoint targets (print at 100%, check the 10 cm bar).
+- `make_targets.py` → `waypoint_targets.pdf`: printable 8 × 8 cm waypoint targets (S, W1–W3, H1, H2 + 2 blanks; print at 100%, check the 10 cm bar). The printed set used on 2026-12-03.
 - `stops_<bag>.csv`: one per bag, copied from `stops_TEMPLATE.csv`: which mark each stop
   was on and the pointer's offset from the cross (dx along x, dy along y, cm).
