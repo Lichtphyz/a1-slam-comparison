@@ -101,3 +101,12 @@ IMU yaw) against C's visual-odometry inliers, shading frames with < 15 inliers o
 waypoint stops; writes `summary/turns.png` and `summary/turns.csv` (per C frame: yaw rate,
 inliers, lost) for the analysis. Meant for the fast-turn bag; works on any bag that ran config C.
 
+## Metrics (`metrics.py`) and the walkthrough notebook
+
+`python3 eval/metrics.py [EVAL_ROOT]` computes waypoint error (anchored at S and best-fit, RMSE +
+max over W/H visits) and return-to-start per bag and config from `metric_input_all.csv`; writes
+`EVAL_ROOT/metrics.csv` (read by `aggregate.py`) and `metric_visits.csv`. Definitions:
+`decisions.md` 2026-12-04. `metrics_walkthrough.ipynb` recomputes the same numbers step by step
+with formulas, tables and plots, and asserts they match `metrics.py`. Environment:
+`requirements-notebook.txt`, see `docs/dev-env.md` (Eval notebook environment).
+
