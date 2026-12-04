@@ -13,10 +13,13 @@ Read by the metric step.
 - `features.csv`: map-geometry distances (measured at the lidar height, ~17 cm, where it applies).
 - `setup.csv`: tile pitch, survey check distances (all within 2 mm of the grid), pointer offset.
 - `make_targets.py` → `waypoint_targets.pdf`: printable 8 × 8 cm waypoint targets (S, W1–W3, H1, H2 + 2 blanks; print at 100%, check the 10 cm bar). The printed set used on 2026-12-03.
-- `stops_<bag>.csv`: one per bag, copied from `stops_TEMPLATE.csv`: which mark each stop
-  was on, the target ring the pin was inside (1/2/3 cm), and dx/dy (cm, along/left of the target
-  arrow) only when outside 2 cm. The final S stop (and the first, if not placed flush): dx/dy
-  read precisely, plus heading from the tyre-line tape: `tyre_front_mm`, `tyre_rear_mm` = gap
-  from the tape edge to the front and rear tyre on the tape side, **+ = gap (away from the tape),
-  − = tyre over the tape**. Heading offset = atan((front − rear) / 0.1935 m); with the tape on the
-  robot's left, front > rear means the nose is turned right (negative yaw). 1 mm ≈ 0.3°.
+- `stops.csv`: one row per stop, all bags in one file. `bag` = bag directory name; `stop` = order
+  within the bag (1 = first stop), matching the pipeline's `stops.csv` order; a mark can recur
+  (R-B: H1 twice, S first and last); unplanned stops (e.g. a long 3-point-turn cusp) get a row
+  with mark `-`. `ring_cm` = target ring the pin was inside (1/2/3); dx/dy (cm, along/left of the
+  target arrow) only when outside 2 cm. The final S stop: dx/dy read precisely, plus heading from
+  the tyre-line tape: `tyre_front_mm`, `tyre_rear_mm` = gap from the tape edge to the front and
+  rear tyre on the tape side, **+ = gap (away from the tape), − = tyre over the tape**. Heading
+  offset = atan((front − rear) / 0.1935 m); with the tape on the robot's left, front > rear means
+  the nose is turned right (negative yaw). 1 mm ≈ 0.3°. The robot is placed flush on S at the
+  start of every take, so the first S stop needs no readings.
