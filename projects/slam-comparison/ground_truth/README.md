@@ -13,6 +13,7 @@ Read by the metric step.
 - `features.csv`: map-geometry distances (measured at the lidar height, ~17 cm, where it applies).
 - `setup.csv`: tile pitch, survey check distances (all within 2 mm of the grid), pointer offset.
 - `make_targets.py` → `waypoint_targets.pdf`: printable 8 × 8 cm waypoint targets (S, W1–W3, H1, H2 + 2 blanks; print at 100%, check the 10 cm bar). The printed set used on 2026-12-03.
+- `make_stop_sheet.py` → `stop_sheet.pdf`: printable stop sheet (R-A and R-B ×3, stops and marks pre-filled; shaded cells normally empty).
 - `stops.csv`: one row per stop, all bags in one file. `bag` = bag directory name; `stop` = order
   within the bag (1 = first stop), matching the pipeline's `stops.csv` order; a mark can recur
   (R-B: H1 twice, S first and last); unplanned stops (e.g. a long 3-point-turn cusp) get a row
