@@ -1,0 +1,344 @@
+% References for the A1 SLAM comparison (paper, talk, blog).
+% Where each one is used and how far it is verified: references.md (same folder).
+% Package versions are the ones in the dev container / on the robot on 2026-12-04.
+
+% ---------------------------------------------------------------- SLAM background
+@article{cadena2016past,
+  author  = {Cadena, Cesar and Carlone, Luca and Carrillo, Henry and Latif, Yasir and Scaramuzza, Davide and Neira, Jos{\'e} and Reid, Ian and Leonard, John J.},
+  title   = {Past, Present, and Future of Simultaneous Localization and Mapping: Toward the Robust-Perception Age},
+  journal = {IEEE Transactions on Robotics},
+  volume  = {32},
+  number  = {6},
+  pages   = {1309--1332},
+  year    = {2016},
+  doi     = {10.1109/TRO.2016.2624754}
+}
+
+@book{thrun2005probabilistic,
+  author    = {Thrun, Sebastian and Burgard, Wolfram and Fox, Dieter},
+  title     = {Probabilistic Robotics},
+  publisher = {MIT Press},
+  address   = {Cambridge, MA},
+  year      = {2005}
+}
+
+% ---------------------------------------------------------------- SLAM packages (configs A-D)
+@article{macenski2021slamtoolbox,
+  author  = {Macenski, Steve and Jambrecic, Ivona},
+  title   = {{SLAM Toolbox}: {SLAM} for the dynamic world},
+  journal = {Journal of Open Source Software},
+  volume  = {6},
+  number  = {61},
+  pages   = {2783},
+  year    = {2021},
+  doi     = {10.21105/joss.02783}
+}
+
+@inproceedings{konolige2010spa,
+  author    = {Konolige, Kurt and Grisetti, Giorgio and K{\"u}mmerle, Rainer and Burgard, Wolfram and Limketkai, Benson and Vincent, Regis},
+  title     = {Efficient Sparse Pose Adjustment for {2D} Mapping},
+  booktitle = {Proc. IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)},
+  pages     = {22--29},
+  year      = {2010},
+  doi       = {10.1109/IROS.2010.5649043}
+}
+
+@misc{ceres,
+  author       = {Agarwal, Sameer and Mierle, Keir and {The Ceres Solver Team}},
+  title        = {Ceres Solver},
+  howpublished = {\url{http://ceres-solver.org}},
+  note         = {Optimizer used by slam\_toolbox (CeresSolver plugin)},
+  year         = {2023}
+}
+
+@article{labbe2019rtabmap,
+  author  = {Labb{\'e}, Mathieu and Michaud, Fran{\c{c}}ois},
+  title   = {{RTAB-Map} as an open-source lidar and visual simultaneous localization and mapping library for large-scale and long-term online operation},
+  journal = {Journal of Field Robotics},
+  volume  = {36},
+  number  = {2},
+  pages   = {416--446},
+  year    = {2019},
+  doi     = {10.1002/rob.21831}
+}
+
+@article{labbe2013loopclosure,
+  author  = {Labb{\'e}, Mathieu and Michaud, Fran{\c{c}}ois},
+  title   = {Appearance-Based Loop Closure Detection for Online Large-Scale and Long-Term Operation},
+  journal = {IEEE Transactions on Robotics},
+  volume  = {29},
+  number  = {3},
+  pages   = {734--745},
+  year    = {2013},
+  doi     = {10.1109/TRO.2013.2242375}
+}
+
+@article{besl1992icp,
+  author  = {Besl, Paul J. and McKay, Neil D.},
+  title   = {A Method for Registration of {3-D} Shapes},
+  journal = {IEEE Transactions on Pattern Analysis and Machine Intelligence},
+  volume  = {14},
+  number  = {2},
+  pages   = {239--256},
+  year    = {1992},
+  doi     = {10.1109/34.121791}
+}
+
+@article{campos2021orbslam3,
+  author  = {Campos, Carlos and Elvira, Richard and G{\'o}mez Rodr{\'i}guez, Juan J. and Montiel, Jos{\'e} M. M. and Tard{\'o}s, Juan D.},
+  title   = {{ORB-SLAM3}: An Accurate Open-Source Library for Visual, Visual-Inertial, and Multimap {SLAM}},
+  journal = {IEEE Transactions on Robotics},
+  volume  = {37},
+  number  = {6},
+  pages   = {1874--1890},
+  year    = {2021},
+  doi     = {10.1109/TRO.2021.3075644}
+}
+
+% ---------------------------------------------------------------- Odometry and sensor fusion
+@inproceedings{moore2014robotlocalization,
+  author    = {Moore, Thomas and Stouch, Daniel},
+  title     = {A Generalized Extended {Kalman} Filter Implementation for the {Robot Operating System}},
+  booktitle = {Intelligent Autonomous Systems 13 (IAS-13)},
+  series    = {Advances in Intelligent Systems and Computing},
+  volume    = {302},
+  pages     = {335--348},
+  publisher = {Springer},
+  year      = {2016},
+  doi       = {10.1007/978-3-319-08338-4_25}
+}
+
+@inproceedings{madgwick2011imu,
+  author    = {Madgwick, Sebastian O. H. and Harrison, Andrew J. L. and Vaidyanathan, Ravi},
+  title     = {Estimation of {IMU} and {MARG} orientation using a gradient descent algorithm},
+  booktitle = {Proc. IEEE International Conference on Rehabilitation Robotics (ICORR)},
+  pages     = {1--7},
+  year      = {2011},
+  doi       = {10.1109/ICORR.2011.5975346}
+}
+
+% ---------------------------------------------------------------- Evaluation method
+@inproceedings{sturm2012tum,
+  author    = {Sturm, J{\"u}rgen and Engelhard, Nikolas and Endres, Felix and Burgard, Wolfram and Cremers, Daniel},
+  title     = {A Benchmark for the Evaluation of {RGB-D} {SLAM} Systems},
+  booktitle = {Proc. IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)},
+  pages     = {573--580},
+  year      = {2012},
+  doi       = {10.1109/IROS.2012.6385773}
+}
+
+@article{kabsch1976,
+  author  = {Kabsch, Wolfgang},
+  title   = {A solution for the best rotation to relate two sets of vectors},
+  journal = {Acta Crystallographica Section A},
+  volume  = {32},
+  number  = {5},
+  pages   = {922--923},
+  year    = {1976},
+  doi     = {10.1107/S0567739476001873}
+}
+
+@article{umeyama1991,
+  author  = {Umeyama, Shinji},
+  title   = {Least-Squares Estimation of Transformation Parameters Between Two Point Patterns},
+  journal = {IEEE Transactions on Pattern Analysis and Machine Intelligence},
+  volume  = {13},
+  number  = {4},
+  pages   = {376--380},
+  year    = {1991},
+  doi     = {10.1109/34.88573}
+}
+
+@misc{grupp2017evo,
+  author       = {Grupp, Michael},
+  title        = {evo: Python package for the evaluation of odometry and {SLAM}},
+  howpublished = {\url{https://github.com/MichaelGrupp/evo}},
+  year         = {2017}
+}
+
+% ---------------------------------------------------------------- ROS 2 and navigation
+@article{macenski2022ros2,
+  author  = {Macenski, Steven and Foote, Tully and Gerkey, Brian and Lalancette, Chris and Woodall, William},
+  title   = {Robot Operating System 2: Design, architecture, and uses in the wild},
+  journal = {Science Robotics},
+  volume  = {7},
+  number  = {66},
+  pages   = {eabm6074},
+  year    = {2022},
+  doi     = {10.1126/scirobotics.abm6074}
+}
+
+@inproceedings{macenski2020nav2,
+  author    = {Macenski, Steve and Mart{\'i}n, Francisco and White, Ruffin and Gin{\'e}s Clavero, Jonatan},
+  title     = {The Marathon 2: A Navigation System},
+  booktitle = {Proc. IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)},
+  pages     = {2718--2725},
+  year      = {2020},
+  doi       = {10.1109/IROS45743.2020.9341207}
+}
+
+@misc{macenski2024smac,
+  author        = {Macenski, Steve and Booker, Matthew and Wallace, Josh},
+  title         = {Open-Source, Cost-Aware Kinematically Feasible Planning for Mobile and Surface Robotics},
+  year          = {2024},
+  eprint        = {2401.13078},
+  archivePrefix = {arXiv},
+  note          = {Nav2 Smac planners (Hybrid-A*)}
+}
+
+@article{dolgov2010hybridastar,
+  author  = {Dolgov, Dmitri and Thrun, Sebastian and Montemerlo, Michael and Diebel, James},
+  title   = {Path Planning for Autonomous Vehicles in Unknown Semi-structured Environments},
+  journal = {The International Journal of Robotics Research},
+  volume  = {29},
+  number  = {5},
+  pages   = {485--501},
+  year    = {2010},
+  doi     = {10.1177/0278364909359210}
+}
+
+@article{macenski2023rpp,
+  author  = {Macenski, Steve and Singh, Shrijit and Mart{\'i}n, Francisco and Gin{\'e}s, Jonatan},
+  title   = {Regulated pure pursuit for robot path tracking},
+  journal = {Autonomous Robots},
+  volume  = {47},
+  pages   = {685--694},
+  year    = {2023},
+  doi     = {10.1007/s10514-023-10097-6}
+}
+
+@inproceedings{williams2016mppi,
+  author    = {Williams, Grady and Drews, Paul and Goldfain, Brian and Rehg, James M. and Theodorou, Evangelos A.},
+  title     = {Aggressive driving with model predictive path integral control},
+  booktitle = {Proc. IEEE International Conference on Robotics and Automation (ICRA)},
+  pages     = {1433--1440},
+  year      = {2016},
+  doi       = {10.1109/ICRA.2016.7487277}
+}
+
+% ---------------------------------------------------------------- Software used (versions as run)
+@misc{ros2humble,
+  author       = {{Open Robotics}},
+  title        = {{ROS 2 Humble Hawksbill}},
+  howpublished = {\url{https://docs.ros.org/en/humble/}},
+  note         = {Ubuntu 22.04 dev container and Jetson},
+  year         = {2022}
+}
+
+@misc{sw_slamtoolbox,
+  title        = {slam\_toolbox, version 2.6.10},
+  howpublished = {\url{https://github.com/SteveMacenski/slam_toolbox}},
+  note         = {ROS 2 Humble binary package; config A},
+  year         = {2026}
+}
+
+@misc{sw_rtabmap,
+  title        = {rtabmap\_ros, version 0.23.13},
+  howpublished = {\url{https://github.com/introlab/rtabmap_ros}},
+  note         = {ROS 2 Humble binary package; configs B, C, D},
+  year         = {2026}
+}
+
+@misc{sw_robotlocalization,
+  title        = {robot\_localization, version 3.5.5},
+  howpublished = {\url{https://github.com/cra-ros-pkg/robot_localization}},
+  note         = {EKF fusing wheel speed and IMU yaw into /odom},
+  year         = {2026}
+}
+
+@misc{sw_madgwick,
+  title        = {imu\_filter\_madgwick (imu\_tools), version 2.1.6},
+  howpublished = {\url{https://github.com/CCNYRoboticsLab/imu_tools}},
+  year         = {2026}
+}
+
+@misc{sw_nav2,
+  title        = {Navigation2 (Nav2), version 1.1.20},
+  howpublished = {\url{https://github.com/ros-navigation/navigation2}},
+  note         = {Smac Hybrid-A* planner, Regulated Pure Pursuit controller},
+  year         = {2026}
+}
+
+@misc{sw_twistmux,
+  title        = {twist\_mux, version 4.3.0},
+  howpublished = {\url{https://github.com/ros-teleop/twist_mux}},
+  note         = {Joystick override over Nav2; built from source on the robot},
+  year         = {2026}
+}
+
+@misc{sw_rosbag2,
+  title        = {rosbag2, version 0.15.16},
+  howpublished = {\url{https://github.com/ros2/rosbag2}},
+  note         = {Recording and replay of all evaluation bags},
+  year         = {2026}
+}
+
+@misc{sw_cyclonedds,
+  title        = {Eclipse {Cyclone DDS} ({rmw\_cyclonedds\_cpp} 1.3.6)},
+  howpublished = {\url{https://github.com/eclipse-cyclonedds/cyclonedds}},
+  note         = {ROS 2 middleware between the robot and the PC},
+  year         = {2026}
+}
+
+@article{harris2020numpy,
+  author  = {Harris, Charles R. and Millman, K. Jarrod and van der Walt, St{\'e}fan J. and others},
+  title   = {Array programming with {NumPy}},
+  journal = {Nature},
+  volume  = {585},
+  pages   = {357--362},
+  year    = {2020},
+  doi     = {10.1038/s41586-020-2649-2}
+}
+
+@article{hunter2007matplotlib,
+  author  = {Hunter, John D.},
+  title   = {Matplotlib: A {2D} graphics environment},
+  journal = {Computing in Science \& Engineering},
+  volume  = {9},
+  number  = {3},
+  pages   = {90--95},
+  year    = {2007},
+  doi     = {10.1109/MCSE.2007.55}
+}
+
+@inproceedings{mckinney2010pandas,
+  author    = {McKinney, Wes},
+  title     = {Data Structures for Statistical Computing in {Python}},
+  booktitle = {Proc. 9th Python in Science Conference (SciPy 2010)},
+  pages     = {56--61},
+  year      = {2010},
+  doi       = {10.25080/Majora-92bf1922-00a}
+}
+
+% ---------------------------------------------------------------- Hardware (manufacturer pages)
+@misc{yahboom_a1,
+  author       = {{Yahboom Technology}},
+  title        = {{ROSMASTER A1} ROS 2 robot: tutorials and documentation},
+  howpublished = {\url{https://www.yahboom.net/study/ROSMASTER-A1/16368}},
+  note         = {Accessed 2026-11},
+  year         = {2026}
+}
+
+@misc{nvidia_orin_nano,
+  author       = {{NVIDIA}},
+  title        = {{Jetson Orin Nano Super} Developer Kit},
+  howpublished = {\url{https://developer.nvidia.com/embedded/learn/get-started-jetson-orin-nano-devkit}},
+  note         = {Compute on the robot (8 GB)},
+  year         = {2024}
+}
+
+@misc{slamtec_c1,
+  author       = {{SLAMTEC}},
+  title        = {{RPLIDAR C1} 360-degree laser range scanner},
+  howpublished = {\url{https://www.slamtec.com/en/C1}},
+  note         = {2D lidar, about 10 Hz},
+  year         = {2024}
+}
+
+@misc{angstrong_hp60c,
+  author       = {{Angstrong Technology}},
+  title        = {{Nuwa-HP60C} RGB-D camera},
+  howpublished = {\url{http://www.angstrong.com}},
+  note         = {Structured-light depth + RGB, 640x480 at 25 fps},
+  year         = {2024}
+}
