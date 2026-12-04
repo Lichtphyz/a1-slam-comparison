@@ -11,7 +11,8 @@ Read by the metric step.
 - `objects.csv`: course objects (loop obstacle) as approximate tile-grid rectangles.
 - `plot_course.py` → `course.png`: the marks on the tile grid (draft of figure F3).
 - `features.csv`: map-geometry distances (measured at the lidar height, ~17 cm, where it applies).
-- `setup.csv`: tile pitch, survey check distances (all within 2 mm of the grid), pointer offset, re-park scatter.
+- `setup.csv`: tile pitch, survey check distances (all within 2 mm of the grid), pointer offset.
 - `make_targets.py` → `waypoint_targets.pdf`: printable 8 × 8 cm waypoint targets (S, W1–W3, H1, H2 + 2 blanks; print at 100%, check the 10 cm bar). The printed set used on 2026-12-03.
 - `stops_<bag>.csv`: one per bag, copied from `stops_TEMPLATE.csv`: which mark each stop
-  was on and the pointer's offset from the cross (dx along x, dy along y, cm).
+  was on, the target ring the pin was inside (1/2/3 cm), and dx/dy (cm, along/left of the target
+  arrow) only when outside 2 cm. The first and last S stops: dx/dy always, read precisely.

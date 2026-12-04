@@ -1,2 +1,2 @@
-stop,mark,dx_cm,dy_cm,notes
-1,S,,,start
+stop,mark,ring_cm,dx_cm,dy_cm,notes
+1,S,,,,start (read dx/dy precisely)
