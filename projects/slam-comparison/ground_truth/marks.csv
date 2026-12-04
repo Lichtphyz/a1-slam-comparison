@@ -1,7 +1,7 @@
-mark,x_m,y_m,heading_deg,measured_how,notes
-S,0.000,0.000,0.0,origin,"pointer cross; heading = tyre line"
-W1,,,,,
-W2,,,,,
-W3,,,,,
-H1,,,,,
-H2,,,,,
+mark,tile_right,tile_fwd,x_m,y_m,placed_how,notes
+S,0,0,0.0000,0.0000,origin,pointer cross; heading = tyre-line tape
+W1,-1,4,1.4440,0.3610,tile intersection,
+W2,-2.5,0,0.0000,0.9025,half tile along a joint,
+W3,-1,-4,-1.4440,0.3610,tile intersection,
+H1,4,4,1.4440,-1.4440,tile intersection,hallway
+H2,8,4,1.4440,-2.8880,tile intersection,hallway; 3-point turn after this stop
