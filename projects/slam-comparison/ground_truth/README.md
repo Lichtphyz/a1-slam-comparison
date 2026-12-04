@@ -18,10 +18,11 @@ Read by the metric step.
 - `stops.csv`: one row per stop, all bags in one file. `bag` = bag directory name; `stop` = order
   within the bag (1 = first stop), matching the pipeline's `stops.csv` order; a mark can recur
   (R-B: H1 twice, S first and last); unplanned stops (e.g. a long 3-point-turn cusp) get a row
-  with mark `-`. `ring_cm` = target ring the pin was inside (1/2/3); dx/dy (cm, along/left of the
+  with mark `-`. `ring_cm` = the pin's estimated distance from the cross in cm as written on the sheet (0, 0.5, 0.8, 1, 2: often finer than the 1/2/3 rings); dx/dy (cm, along/left of the
   target arrow) only when outside 2 cm. The final S stop: dx/dy read precisely, plus heading from
   the tyre-line tape: `tyre_front_mm`, `tyre_rear_mm` = gap from the tape edge to the front and
   rear tyre on the tape side, **+ = gap (away from the tape), − = tyre over the tape**. Heading
   offset = atan((front − rear) / 0.1935 m); with the tape on the robot's left, front > rear means
   the nose is turned right (negative yaw). 1 mm ≈ 0.3°. The robot is placed flush on S at the
   start of every take, so the first S stop needs no readings.
+  Transcribed from the scanned sheets (`/data/eval/stop_sheets_AB.pdf`, not in git) on 2026-12-04.
