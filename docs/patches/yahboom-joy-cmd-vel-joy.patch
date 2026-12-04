@@ -10,16 +10,22 @@ xspeed_limit 0.6 (2026-12-01; node default 1.0): full stick = 0.6 m/s in high ge
 0.12 m/s in low gear (low is hard-coded to 1/5 of high in yahboom_joy_A1.py). Slower, smoother
 camera bags in low gear; a safer top speed in high gear.
 
+yspeed_limit 0.225 (2026-12-04; node default leaves steering full-lock-or-nothing): proportional
+steering 0-45 deg in LOW gear. The node scales steering by the gear too, so in high gear the
+command saturates past ~1/5 stick and the board clamps at full lock (accepted: low gear is where
+fine steering matters). Same value as the 2026-11-21 bags (run_log).
+
 --- a/yahboomcar_bringup/launch/yahboomcar_bringup_A1_launch.py
 +++ b/yahboomcar_bringup/launch/yahboomcar_bringup_A1_launch.py
-@@ -114,6 +114,10 @@
+@@ -114,6 +114,11 @@
      yahboom_joy_node = Node(
          package='yahboomcar_ctrl',
          executable='yahboom_joy_A1',
 +        # A1: into twist_mux (a1-robotics-ws robot/config/twist_mux.yaml), not /cmd_vel
 +        remappings=[('cmd_vel', 'cmd_vel_joy')],
 +        # A1 2026-12-01: full stick 0.6 m/s high gear, 0.12 m/s low gear (stock 1.0 / 0.2)
-+        parameters=[{'xspeed_limit': 0.6}],
++        # A1 2026-12-04: yspeed_limit 0.225 = proportional steering in low gear
++        parameters=[{'xspeed_limit': 0.6, 'yspeed_limit': 0.225}],
      )
      joy_node = Node(
          package='joy',

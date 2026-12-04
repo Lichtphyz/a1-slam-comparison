@@ -123,8 +123,10 @@ Update it whenever the environment changes.
      (or `colcon build --packages-select robot_localization`). Editing only `src/` has no effect.
      Check: `ros2 topic hz /odom` ≈ 30, and `ros2 param get /ekf_filter_node odom0_twist_rejection_threshold`
      prints 1.797e+308 (no gate). A YAML typo makes the EKF exit silently: no `/odom`, no `ekf_filter_node`.
-  4. Joystick into twist_mux, and `xspeed_limit` 0.6 (2026-12-01): `yahboom-joy-cmd-vel-joy.patch`,
-     rebuild `yahboomcar_bringup`. Check: `ros2 param get /joy_ctrl xspeed_limit` → 0.6.
+  4. Joystick into twist_mux, `xspeed_limit` 0.6 (2026-12-01) and `yspeed_limit` 0.225 (proportional
+     low-gear steering, 2026-12-04): `yahboom-joy-cmd-vel-joy.patch`, rebuild `yahboomcar_bringup`.
+     Check after a fresh Robot Bringup: `ros2 param get /joy_ctrl xspeed_limit` → 0.6,
+     `ros2 param get /joy_ctrl yspeed_limit` → 0.225.
   5. This repo: `rsync -a --exclude build/ --exclude install/ --exclude log/ ./ a1:~/a1-robotics-ws/`
      from the PC (no GitHub login on the robot), then on the robot
      `cd ~/a1-robotics-ws && colcon build --packages-select a1_nav --symlink-install`.
