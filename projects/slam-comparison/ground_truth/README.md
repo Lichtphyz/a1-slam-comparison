@@ -10,6 +10,7 @@ Read by the metric step.
   y = left, metres; 1 tile = 0.361 m).
 - `objects.csv`: course objects (loop obstacle) as approximate tile-grid rectangles.
 - `plot_course.py` → `course.png`: the marks on the tile grid (draft of figure F3).
+- `plot_layout.py` → `course_layout.png`: approximate walls, furniture and doors around the course (simple + detailed; ±0.5 tile, from photos). For diagrams, not ground truth.
 - `features.csv`: map-geometry distances (measured at the lidar height, ~17 cm, where it applies).
 - `setup.csv`: tile pitch, survey check distances (all within 2 mm of the grid), pointer offset.
 - `make_targets.py` → `waypoint_targets.pdf`: printable 8 × 8 cm waypoint targets (S, W1–W3, H1, H2 + 2 blanks; print at 100%, check the 10 cm bar). The printed set used on 2026-12-03.
