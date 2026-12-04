@@ -39,3 +39,13 @@ ros2 bag record -o FREE_1$(date +%Y%m%d_%H%M) \
 
 ring
 ros2 run yahboomcar_ctrl yahboom_joy_A1 --ros-args -r __node:=joy_ctrl  -p yspeed_limit:=0.225 -p angular_speed_limit:=0.5
+
+
+# final data collection BAG recording
+cd ~/bags && ros2 bag record -o RB_3_$(date +%Y%m%d_%H%M) \
+  /scan /tf /tf_static /robot_description /joint_states \
+  /odom /odom_raw /vel_raw /imu/data_raw /imu/data /imu/mag /voltage \
+  /ascamera_hp60c/camera_publisher/rgb0/image \
+  /ascamera_hp60c/camera_publisher/rgb0/camera_info \
+  /ascamera_hp60c/camera_publisher/depth0/image_raw \
+  /ascamera_hp60c/camera_publisher/depth0/camera_info
