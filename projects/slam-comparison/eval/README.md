@@ -94,3 +94,10 @@ prefix RA, RB, ...) into `EVAL_ROOT/aggregate/T2.md` / `T2.csv` (per route and c
 metric step, one row per bag and config:
 `bag,config,waypoint_err_cm,return_err_cm,return_err_deg,map_dim_err_pct` (config = odom, A, B1, C, D).
 
+## Turn-rate figure (`fig_turns.py`, F7 draft)
+
+`python3 eval/fig_turns.py EVAL_ROOT/<bag>` plots the yaw rate (from the bag odometry heading =
+IMU yaw) against C's visual-odometry inliers, shading frames with < 15 inliers or lost and the
+waypoint stops; writes `summary/turns.png` and `summary/turns.csv` (per C frame: yaw rate,
+inliers, lost) for the analysis. Meant for the fast-turn bag; works on any bag that ran config C.
+
