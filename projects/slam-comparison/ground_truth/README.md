@@ -25,4 +25,4 @@ Read by the metric step.
   offset = atan((front − rear) / 0.1935 m); with the tape on the robot's left, front > rear means
   the nose is turned right (negative yaw). 1 mm ≈ 0.3°. The robot is placed flush on S at the
   start of every take, so the first S stop needs no readings.
-  Transcribed from the scanned sheets (`/data/eval/stop_sheets_AB.pdf`, not in git) on 2026-12-04.
+  Transcribed from the scanned sheets (`/data/eval/stop_sheets_AB.pdf`, `stop_sheets_FT.pdf`; not in git) on 2026-12-04. Values above 3 in `ring_cm` are rough misses in cm (fast-turn bags).
