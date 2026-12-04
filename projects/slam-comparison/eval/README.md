@@ -61,3 +61,13 @@ projects/slam-comparison/eval/summarize.py /data/eval/<bag>                  # r
   report "lost"); those cells show —.
 - Map frames differ per config (each starts at the robot's start pose). Metrics against the
   taped layout need a 2-D alignment per run (the metric step).
+
+## Metric input (`metric_input.py`)
+
+`python3 eval/metric_input.py [EVAL_ROOT] [BAG...]` joins each bag's `summary/stops.csv` with the
+ground truth (`../ground_truth/`: marks, pointer offset, stop sheets) and writes
+`summary/metric_input.csv` per bag plus `EVAL_ROOT/metric_input_all.csv`: one row per waypoint
+visit with the surveyed mark (S frame, pointer position), the sheet readings and every config's
+base_footprint pose. Waypoint stops are those >= 8 s (plus the start); each is assigned to the
+nearest mark by odometry, repeats on one mark keep the last, and the sequence must equal the stop
+sheet or the bag is reported as a mismatch. No alignment or error math: that is the metric step.
