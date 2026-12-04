@@ -85,3 +85,12 @@ boxes) per bag, plus `EVAL_ROOT/map_features_all.csv`; the measured distances fr
 `ground_truth/features.csv` are copied alongside. No error math. The boxes shipped on 2026-12-04
 are placeholders from the approximate layout. R-A maps contain no hallway (F1 is R-B only).
 
+## Aggregation (`aggregate.py`)
+
+`python3 eval/aggregate.py [EVAL_ROOT] [ROUTE...]` combines the takes of each route (bag-name
+prefix RA, RB, ...) into `EVAL_ROOT/aggregate/T2.md` / `T2.csv` (per route and config: mean
+(min–max) over the takes) and `per_take.csv`. Pipeline stats come from each bag's
+`summary/table.csv`; the metric columns from an optional `EVAL_ROOT/metrics.csv` written by the
+metric step, one row per bag and config:
+`bag,config,waypoint_err_cm,return_err_cm,return_err_deg,map_dim_err_pct` (config = odom, A, B1, C, D).
+
