@@ -5,7 +5,7 @@ check_W1_W3_m,2.886,"grid 2.888 (8 tiles); diff -2 mm"
 check_W1_H2_m,3.248,"grid 3.249 (9 tiles); diff -1 mm"
 check_W2_W3_m,1.540,"grid 1.542 (4.272 tiles); diff -2 mm"
 survey_note,"marks agree with the grid within 2 mm","single readings, positioning +/-2 mm"
-pointer_ahead_of_base_footprint_m,,"front-bumper centre pointer, along x"
+pointer_ahead_of_base_footprint_m,0.133,"front-bumper centre pointer: 3.6 cm ahead of the front-axle centre + half the geometric wheelbase (0.1935/2); sits a little behind the bumper edge (angled mount)"
 repark_1_dx_dy_cm,,
 repark_2_dx_dy_cm,,
 repark_3_dx_dy_cm,,
