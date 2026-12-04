@@ -21,8 +21,7 @@ Read by the metric step.
   with mark `-`. `ring_cm` = the pin's estimated distance from the cross in cm as written on the sheet (0, 0.5, 0.8, 1, 2: often finer than the 1/2/3 rings); dx/dy (cm, along/left of the
   target arrow) only when outside 2 cm. The final S stop: dx/dy read precisely, plus heading from
   the tyre-line tape: `tyre_front_mm`, `tyre_rear_mm` = gap from the tape edge to the front and
-  rear tyre on the tape side, **+ = gap (away from the tape), − = tyre over the tape**. Heading
-  offset = atan((front − rear) / 0.1935 m); with the tape on the robot's left, front > rear means
-  the nose is turned right (negative yaw). 1 mm ≈ 0.3°. The robot is placed flush on S at the
+  rear tyre on the tape side, **+ = gap (away from the tape), − = tyre over the tape**. Heading offset = atan((front − rear) / 0.1935 m). The gaps were read on the robot's RIGHT side (all bags):
+  front > rear means the nose is turned LEFT (positive yaw). 1 mm ≈ 0.3°. The robot is placed flush on S at the
   start of every take, so the first S stop needs no readings.
   Transcribed from the scanned sheets (`/data/eval/stop_sheets_AB.pdf`, `stop_sheets_FT.pdf`; not in git) on 2026-12-04. Values above 3 in `ring_cm` (fast-turn bags) were measured with a ruler from the cross centre: distance in cm, reliable to about ±1 cm.
