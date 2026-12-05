@@ -322,6 +322,12 @@ cd ~/bags && ros2 bag record -o NAV_<B1|D>_$(date +%Y%m%d_%H%M) /scan /tf /tf_st
 # goals (robot on S, SLAM + Nav2 up)
 ros2 run a1_nav send_goals.py --marks H1:-90 H2:-90 W3:-90 S:0 --wait --pass-through H1
 ```
+**Shakedown NAV_D_0 (2026-12-04 20:46, D):** H1 reached; H2 failed 3× with "Goal pose is out of costmap!"
+(the global costmap was sized to D's live map, which didn't reach H2 yet; the slow reverse was the
+recovery between attempts), and the controller missed its 20 Hz rate 126 times. Changed for all trials
+(`nav2_common.yaml`): global costmap = rolling 10 × 10 m window around the robot (static layer copies the
+map in; unknown stays plannable), controller 10 Hz.
+
 At each goal: tape dx/dy of the pointer from the mark on the sheet, even when Nav2 reports success
 (it stops anywhere within 15 cm). D live on the Jetson has not been run before 12-04: check
 `ros2 topic hz /icp_odom` (~10 Hz) and controller rate warnings before the first trial.

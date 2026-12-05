@@ -116,7 +116,7 @@ bt_navigator:
 
 controller_server:
   ros__parameters:
-    controller_frequency: 20.0
+    controller_frequency: 10.0   # 2026-12-04: was 20; with D live on the Jetson the loop missed 20 Hz (126 warnings, NAV_D_1)
     min_x_velocity_threshold: 0.001
     min_y_velocity_threshold: 0.5
     min_theta_velocity_threshold: 0.001
@@ -166,6 +166,13 @@ global_costmap:
       robot_base_frame: base_footprint
       resolution: 0.05
       track_unknown_space: true
+      # 2026-12-04: rolling 10 x 10 m window instead of the map's size. With live SLAM the map
+      # only covers what has been seen (D: 3 m grid range), and Smac rejects goals outside the
+      # costmap ("Goal pose is out of costmap!", H2 in NAV_D_1). The static layer still copies
+      # the map into the window; unknown cells stay plannable (allow_unknown).
+      rolling_window: true
+      width: 10
+      height: 10
       footprint: "[[0.150, 0.110], [0.150, -0.110], [-0.131, -0.110], [-0.187, -0.065], [-0.187, 0.065], [-0.131, 0.110]]"
       footprint_padding: 0.02
       # plugins: set in sensors_*.yaml
