@@ -67,21 +67,22 @@ def ground_truth():
     sys.exit('ground_truth/marks.csv not found (looked in: ' + ', '.join(GT_DIRS) + ')')
 
 
-def start_pose(nav, timeout=10.0):
+def start_pose(nav, timeout=30.0):
     """The robot's current map -> base_footprint pose (x, y, yaw)."""
     buf = Buffer()
-    TransformListener(buf, nav)
+    TransformListener(buf, nav, spin_thread=True)   # own thread: the whole TF stream gets processed
     t_end = time.monotonic() + timeout
+    last = ''
     while time.monotonic() < t_end:
-        rclpy.spin_once(nav, timeout_sec=0.1)
         try:
-            tf = buf.lookup_transform('map', 'base_footprint', Time(), Duration(seconds=0.5))
+            tf = buf.lookup_transform('map', 'base_footprint', Time())
             q = tf.transform.rotation
             return (tf.transform.translation.x, tf.transform.translation.y,
                     math.atan2(2 * (q.w * q.z + q.x * q.y), 1 - 2 * (q.y * q.y + q.z * q.z)))
-        except Exception:
-            pass
-    sys.exit('no map -> base_footprint transform (is SLAM running?)')
+        except Exception as e:   # not there yet
+            last = str(e)
+            time.sleep(0.2)
+    sys.exit(f'no map -> base_footprint transform after {timeout:.0f} s (is SLAM running?): {last}')
 
 
 def mark_goals(nav, specs):
