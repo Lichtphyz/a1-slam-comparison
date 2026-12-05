@@ -29,5 +29,5 @@ rtabmap:
     Grid/NormalsSegmentation: "false"
     Grid/MaxGroundHeight: "0.025"
     Grid/MaxObstacleHeight: "0.25" # Keep above 0.171 m (the lidar's height). Below that, the lidar points get filtered out of the grid.
-    Grid/RayTracing: "true"
+    Grid/RayTracing: "false"
     Optimizer/GravitySigma: "0"
