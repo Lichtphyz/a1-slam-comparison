@@ -42,6 +42,59 @@ camera 24.5–24.7 Hz, `/odom` 30.0 Hz, `/scan` 10.0 Hz, `/tf_static` 4 messages
 | RB_2 | 2026-12-04 11:10 | Final course | R-B | `RB_2_20261204_1110` (16.3 GiB, 459.7 s) | `9f17980` | Operator walked behind the robot near H1; on the steps at H2 |
 | RB_3 | 2026-12-04 11:21 | Final course | R-B | `RB_3_20261204_1121` (14.7 GiB, 414.6 s) | `9f17980` | Front-right wheel locked (scrubbed) in the right turn into the hallway, rear wheels kept driving (wheel speed from the rear motor encoder, yaw from the IMU, so little effect expected); 3-point turn the other way; W3 turn too tight. Battery 11.8 V after → charged |
 
+## 2026-12-04 afternoon: fast-turn (FT) and tower (TW) bags
+
+Same course, marks and stop-sheet protocol as R-A (laundry loop), loop obstacle in place for FT,
+replaced by the tower row for TW. **From FT_L on: proportional low-gear steering** (`yspeed_limit`
+0.225, in the bringup launch since 14:35; decisions 2026-12-04); R-A/R-B used full-lock steering.
+Robot repo `9f17980`. Stop sheets: `data/eval/stop_sheets_FT.pdf`, `stop_sheets_TW.pdf` (TW_2 only; TW_1 rows filled in but the bag is discarded) →
+`ground_truth/stops.csv`. Copied to the PC over the home-LAN Ethernet (robot `192.168.4.43`,
+24–53 MB/s) with md5 checks; not yet on the USB drive (space).
+
+| Run ID | Date | Scenario | Route | Bag file | Git commit | Notes |
+|---|---|---|---|---|---|---|
+| FT_L (discarded) | 2026-12-04 14:44 | Fast turns | R-A | `FT_L_20261204_1444` (4.9 GiB, 139 s) | `9f17980` | **Not used:** a door open, and driven too fast. Not copied |
+| FT_L | 2026-12-04 14:47 | Fast turns: low gear, ~45% throttle, proportional steering | R-A loop, stops W1–W3 | `FT_L_20261204_1447` (8.6 GiB, 242.9 s) | `9f17980` | **Wheel odometry failed** at this crawl speed (1.8 m off at the end; B1/D within 2 cm of every mark). Stop matching uses D's pose since |
+| FT_P | 2026-12-04 14:53 | Fast turns: low gear, full throttle, proportional | R-A | `FT_P_20261204_1453` (5.8 GiB, 164.1 s) | `9f17980` | |
+| FT_H1 | 2026-12-04 14:59 | Fast turns: high gear, ~half throttle (full lock in turns) | R-A | `FT_H1_20261204_1459` (5.6 GiB, 158.6 s) | `9f17980` | Left W3 too fast by accident (near FT_H2 speed at first). W1 miss 3.1 cm |
+| FT_H2 | 2026-12-04 15:04 | Fast turns: high gear, more throttle | R-A | `FT_H2_20261204_1504` (4.7 GiB, 135.8 s) | `9f17980` | Hard to control; ruler-measured misses W1 8 / W2 4 / W3 4 cm; final S dy 2.3 cm |
+| TW_1 (discarded) | 2026-12-04 17:06 | Towers, loop | TW route | `TW_1_20261204_1706` (64 MiB, 527 s) | `9f17980` | **No camera data:** the camera driver had stopped publishing (node alive, 0 Hz) some time after 15:04. Fixed by Robot Stop + Bringup. Not copied |
+| TW_S1 | 2026-12-04 17:20 | Towers, square-on approach | Parked ~3 tiles beside the row, facing it; slow approach to ~20 cm, back away | `TW_S1_20261204_1720` (1.8 GiB, 54.2 s) | `9f17980` | Box moved temporarily for this take. Camera 23.6 Hz |
+| TW_2 | 2026-12-04 17:31 | Towers, loop (redo of TW_1) | S→W1→W2→W3→S CCW, 3-point turn past W1, W3→W2→W1 CW, park on S | `TW_2_20261204_1731` (15.6 GiB, 439.6 s) | `9f17980` | Towers T0–T6 (3.5–24.5 cm, 7×7 cm) on the x = −1 tile line, forward +2.0…−1.0 in half tiles (`objects.csv`). Long straight approaches to the row instead of tight turns. Operator on a stool in the inside corner behind-right of S |
+
+## 2026-12-04 evening: nav trials B1 vs D (Nav2 on the robot, live SLAM)
+
+Protocol: decisions.md 2026-12-04 (nav trials) and `docs/navigation.md` ("SLAM-comparison nav trials").
+M2 stack (`stack:=hybrid`); fresh live SLAM per run, started with the robot placed on S (carried, not
+driven, from D_1 on); goals `send_goals.py --marks H1:-90 H2:-90 W3:-90 S:0 --wait --pass-through H1`
+(full output per run: `ground_truth/nav_send_goals_20261204.txt`); tape dx/dy at H2, W3, S on the nav sheet
+(`ground_truth/nav_sheet.pdf`; transcribed 12-05 to `ground_truth/nav_trials.csv`). Robot on the travel router;
+from 0c on run over plain ssh with the long-running nodes detached (`setsid nohup`), no remote desktop.
+Bags: no camera images; costmaps recorded from D_1 on. Copied to the PC (`data/bags/`, RTAB-Map
+databases in `data/rtabmap/`, node logs in `data/bags/nav_logs_20261204/`) over the travel router, md5 checked.
+
+**Camera:** dropped off the robot's USB hub at ~20:2x (not in `lsusb`); robot rebooted, camera moved from
+the hub to a Jetson USB port directly: 24 Hz after. (Second camera failure of the day: TW_1, 17:06.)
+
+| Run ID | Time | Config | Towers | Bag | Robot commit | Result | Notes |
+|---|---|---|---|---|---|---|---|
+| NAV_D_0 (shakedown) | 20:46 | D | T0–T6 row | `NAV_D_0_20261204` (143 MiB) | `19ab826` | H1 ✓, H2 ✗ | H2 "Goal pose is out of costmap!" ×3 (global costmap sized to D's live map; slow reverse = recovery); controller missed 20 Hz ×126. → rolling 10 × 10 m global costmap, controller 10 Hz (`24a4847`) |
+| NAV_D_0b (shakedown) | 20:54 | D | T0–T6 row | `NAV_D_0b_20261204` (133 MiB) | `24a4847` | H1 ✗, H2 ✗ (stopped 2.25 tiles short) | Remmina remote desktop open: gnome-remote-desktop ~60 % CPU; 312 missed loops, 80 "collision ahead", "start in lethal space". → plain ssh, detached nodes |
+| NAV_D_0c (shakedown) | 21:04 | D | T0–T6 row | `NAV_D_0c_20261204` (475 MiB) | `24a4847` | H1 ✓, H2 ✓ (14 cm short), W3 ✗, S ✓ (11 cm short) | W3: stopped at the hallway doorway (28 "collision ahead", patience exceeded; a floor shadow there); 16 map → odom "extrapolation into the future". → `transform_tolerance` 0.5 s, costmaps in the bag (`22137a7`) |
+| **NAV_D_1** | 21:18 | D | T0–T6 row | `NAV_D_1_20261204` (426 MiB) | `22137a7` | 4/4 | H1 26.9 s, H2 15.2 s, W3 119.9 s (~25 s repositioning over W3), S 21.5 s. No transform errors; 37 "collision ahead"; 581 missed 10 Hz loops. Much smoother than the shakedowns, some overshoot at goals |
+| **NAV_B1_1** | 21:30 | B1 | T0–T6 row | `NAV_B1_1_20261204` (412 MiB) | `09571af` | 4/4, **drove through the tower row** | H1 21.5 s, H2 8.6 s (20 cm short), W3 51.5 s, S 12.9 s. "Very confident"; 0 "collision ahead", 338 missed loops. Phone video of the collision |
+| **NAV_D_2** | 21:47 | D | T2, T5, T6 only | `NAV_D_2_20261204` (306 MiB) | `09571af` | 4/4, **went around (left), no contact** | H1 20.5 s, H2 12.6 s, W3 86.0 s, S 35.3 s |
+| **NAV_B1_2** | 21:55 | B1 | T2, T5, T6 only | `NAV_B1_2_20261204` (200 MiB) | `09571af` | 4/4, **avoided T5/T6, hit T2** | H1 16.9 s, H2 8.7 s, W3 46.3 s, S 16.8 s. Phone video of the contact |
+| **NAV_D_3** (extra, low barriers) | 22:10 | D | 3 low barriers placed to force detours, incl. on D_2's path (layout: user's photos, to add) | `NAV_D_3_20261204` (261 MiB) | `09571af` | 4/4, **2 clips + drove through the last barrier** | H1 23.3 s, H2 11.3 s, W3 78.2 s, S 18.0 s. Avoided some barriers; clipped the first on the way back from H2 (tight turn), a wheel lightly near W3, drove through the barrier near S after slowing. 15 "collision ahead", 498 missed loops, local costmap cleared 5× and global 3× by recoveries. Bag check: before the clears at ~22:12:50 and ~22:13:38 the depth marks of a barrier next to the robot were in the local costmap, after the clear they were gone (camera can't see it at the side or close up); near S no clear, the barrier stayed marked |
+| NAV_D_4 (extra, low barriers, VoxelLayer) | 22:32 | D | same as D_3 (reset) | `NAV_D_4_20261204` (27MiB) | `f6266c0` | ✗ (H1, H2 failed; stopped) | Depth layer as 3D VoxelLayer + near-robot recovery clears. Two phantom blobs at the robot's nose from the first second (low depth noise the 3D rays never clear; not in D_3), 53 "collision ahead", 121 missed loops, crept ~16 cm; back-up recovery reversed into the barrier behind S. → depth layer back to 2D |
+| **NAV_D_5** (extra, low barriers) | 22:40 | D | same as D_3 (reset; all barriers > 7 cm) | `NAV_D_5_20261204` (161 MiB) | `35bc27e` | 4/4, **1 contact** (a barrier near W3); went around the barrier behind S | 2D depth layer + recovery clears keep 1.5 m around the robot (only change vs D_3). H1 21.7 s, H2 11.6 s, W3 78.0 s, S 65.6 s (D_3: 18.0 s straight through). 46 "collision ahead", 673 missed loops, 10 near-robot clears, 1 wait, 1 back-up (~47 s into the W3 leg), 1 "start in lethal". Marks near the robot survived the clears. Contact was driving forward on the approach to W3 (not during the back-up), with the barrier marked near the robot; cause to check (approach to a goal near a barrier, as at S in D_3?). Phone video of most of the run |
+
+Robot commits: `22137a7` → `09571af` changed only `send_goals.py`'s exit (no nav config change), so all four
+trials ran the same nav config. Pair 2 layout: T2 (forward +1.0 tile), T5 (−0.5), T6 (−1.0) on the x = −1 tile
+line as in `objects.csv`, other towers removed; same for D_2 and B1_2. "Missed loops" = controller_server
+"Control loop missed its desired rate" warnings; they occur with B1 too, so not only D's load (to investigate).
+Phone clips: times/names to add.
+
 ## 2026-11-21: mock-up driving bags
 
 Common to all rows below unless noted: Yahboom factory stack via Robot Bringup (IMU axis patch,

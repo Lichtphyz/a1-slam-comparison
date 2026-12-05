@@ -7,6 +7,19 @@ Each goal is "x,y,yaw" in the map frame (yaw in radians). For every goal it prin
 the Nav2 result, the time taken, and, when the fake A1 is running, the true final
 position and heading error from /fake_a1/ground_truth.
 
+Trial mode (2026-12-04): goals as course marks, for a robot parked on S at launch:
+
+    ros2 run a1_nav send_goals.py --marks H1:-90 H2:-90 W3:-90 S:0 --wait --pass-through H1
+
+MARK:HEADING = put the pointer on MARK (ground_truth/marks.csv, S frame) with the robot facing
+HEADING degrees from S's heading (+ = left). The robot's map pose at launch is taken as "pointer
+on S, facing S's heading" (pointer 0.133 m ahead of base_footprint, ground_truth/setup.csv), and
+each mark is converted into a base_footprint goal in the map frame. Needed because the map frame
+starts at the odometry origin (wherever the robot was at bring-up), not at S. The start pose and
+every converted goal are printed, so the run can be analysed against the marks later.
+--wait holds the robot at each reached goal until Enter is pressed (time for the tape reading);
+marks listed in --pass-through (e.g. H1) are driven to without waiting.
+
 A bring-up and testing tool, not the trial metrics pipeline.
 """
 
@@ -16,8 +29,14 @@ import re
 import sys
 import time
 
+import csv
+import os
+
 import rclpy
 from geometry_msgs.msg import PoseStamped
+from rclpy.duration import Duration
+from rclpy.time import Time
+from tf2_ros import Buffer, TransformListener
 from nav2_simple_commander.robot_navigator import BasicNavigator, TaskResult
 
 
@@ -30,9 +49,76 @@ def pose(nav, x, y, yaw):
     return p
 
 
+HERE = os.path.dirname(os.path.realpath(__file__))
+GT_DIRS = [os.path.join(HERE, '..', '..', '..', 'projects', 'slam-comparison', 'ground_truth'),
+           os.path.expanduser('~/a1-robotics-ws/projects/slam-comparison/ground_truth'),
+           '/ws/projects/slam-comparison/ground_truth']
+
+
+def ground_truth():
+    """(marks {name: (x, y)}, pointer offset m) from the repo's ground_truth/ folder."""
+    for d in GT_DIRS:
+        if os.path.exists(os.path.join(d, 'marks.csv')):
+            with open(os.path.join(d, 'marks.csv')) as f:
+                marks = {r['mark']: (float(r['x_m']), float(r['y_m'])) for r in csv.DictReader(f)}
+            with open(os.path.join(d, 'setup.csv')) as f:
+                setup = {r['key']: r['value'] for r in csv.DictReader(f)}
+            return marks, float(setup['pointer_ahead_of_base_footprint_m'])
+    sys.exit('ground_truth/marks.csv not found (looked in: ' + ', '.join(GT_DIRS) + ')')
+
+
+def start_pose(nav, timeout=30.0):
+    """The robot's current map -> base_footprint pose (x, y, yaw)."""
+    buf = Buffer()
+    TransformListener(buf, nav, spin_thread=True)   # own thread: the whole TF stream gets processed
+    t_end = time.monotonic() + timeout
+    last = ''
+    while time.monotonic() < t_end:
+        try:
+            tf = buf.lookup_transform('map', 'base_footprint', Time())
+            q = tf.transform.rotation
+            return (tf.transform.translation.x, tf.transform.translation.y,
+                    math.atan2(2 * (q.w * q.z + q.x * q.y), 1 - 2 * (q.y * q.y + q.z * q.z)))
+        except Exception as e:   # not there yet
+            last = str(e)
+            time.sleep(0.2)
+    sys.exit(f'no map -> base_footprint transform after {timeout:.0f} s (is SLAM running?): {last}')
+
+
+def mark_goals(nav, specs):
+    """MARK:HEADING_DEG list -> [(label, x, y, yaw)] in the map frame, robot parked on S now."""
+    marks, ptr = ground_truth()
+    x0, y0, th0 = start_pose(nav)
+    # S frame -> map: S frame origin = pointer at start = base + ptr ahead
+    sx, sy = x0 + ptr * math.cos(th0), y0 + ptr * math.sin(th0)
+    print(f'start (robot on S): map pose ({x0:.3f}, {y0:.3f}, {math.degrees(th0):.1f} deg); '
+          f'pointer {ptr:.3f} m', flush=True)
+    out = []
+    for spec in specs:
+        name, _, hdg = spec.partition(':')
+        if name not in marks:
+            sys.exit(f'unknown mark {name!r}; known: {", ".join(marks)}')
+        h = math.radians(float(hdg or 0))
+        mx, my = marks[name]
+        bx, by = mx - ptr * math.cos(h), my - ptr * math.sin(h)      # base_footprint in S frame
+        gx = sx + bx * math.cos(th0) - by * math.sin(th0)
+        gy = sy + bx * math.sin(th0) + by * math.cos(th0)
+        gyaw = math.atan2(math.sin(th0 + h), math.cos(th0 + h))
+        print(f'  {spec}: mark ({mx:.3f}, {my:.3f}) in S -> goal ({gx:.3f}, {gy:.3f}, '
+              f'{math.degrees(gyaw):.1f} deg) in map', flush=True)
+        out.append((spec, gx, gy, gyaw))
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    ap.add_argument('goals', nargs='+', help='x,y,yaw in the map frame')
+    ap.add_argument('goals', nargs='*', help='x,y,yaw in the map frame')
+    ap.add_argument('--marks', nargs='+', metavar='MARK:HEADING',
+                    help='goals as course marks (robot parked on S at launch), e.g. H2:-90 W3:-90 S:0')
+    ap.add_argument('--wait', action='store_true',
+                    help='after each goal, wait for Enter before the next (tape reading)')
+    ap.add_argument('--pass-through', nargs='+', default=[], metavar='MARK',
+                    help='with --wait: marks not to wait at, e.g. H1')
     ap.add_argument('--timeout', type=float, default=120.0, help='seconds per goal')
     argv = rclpy.utilities.remove_ros_args(sys.argv)[1:]
     # Goals like "-1.2,0.5,0" start with "-"; mark them as positional for argparse.
@@ -46,9 +132,15 @@ def main():
                             lambda m: truth.update(pose=m.pose), 10)
     nav.waitUntilNav2Active(localizer='bt_navigator')
 
+    if args.marks:
+        goals = mark_goals(nav, args.marks)
+    elif args.goals:
+        goals = [(t,) + tuple(float(v) for v in t.split(',')) for t in args.goals]
+    else:
+        sys.exit('give goals (x,y,yaw) or --marks')
+
     failures = 0
-    for i, text in enumerate(args.goals, 1):
-        x, y, yaw = (float(v) for v in text.split(','))
+    for i, (label, x, y, yaw) in enumerate(goals, 1):
         start = time.monotonic()
         nav.goToPose(pose(nav, x, y, yaw))
         while not nav.isTaskComplete():
@@ -57,7 +149,8 @@ def main():
                 nav.cancelTask()
         result = nav.getResult()
         elapsed = time.monotonic() - start
-        line = f'goal {i} ({x:.2f}, {y:.2f}, {yaw:.2f}): {result.name} in {elapsed:.1f} s'
+        line = (f'goal {i} {label} ({x:.2f}, {y:.2f}, {yaw:.2f}): {result.name} in {elapsed:.1f} s '
+                f'(wall clock {time.strftime("%H:%M:%S")})')
         for _ in range(5):
             rclpy.spin_once(nav, timeout_sec=0.05)
         if 'pose' in truth:
@@ -69,10 +162,13 @@ def main():
                      f'{math.degrees(dyaw):+.0f} deg')
         print(line, flush=True)
         failures += result != TaskResult.SUCCEEDED
+        if args.wait and i < len(goals) and label.split(':')[0] not in args.pass_through:
+            input(f'  at {label.split(":")[0]}: take the reading, then Enter for the next goal ')
 
-    nav.destroy_node()
-    rclpy.try_shutdown()
-    sys.exit(1 if failures else 0)
+    # Exit without rclpy teardown: with --marks the TF listener's spin thread raises
+    # ExternalShutdownException tracebacks during shutdown (harmless, but noisy).
+    sys.stdout.flush()
+    os._exit(1 if failures else 0)
 
 
 if __name__ == '__main__':

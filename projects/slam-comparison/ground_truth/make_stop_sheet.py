@@ -5,7 +5,9 @@ One block per take with stop numbers and marks pre-filled; the Bag ID is written
 block. Shaded cells are normally left empty (dx/dy only when outside the 2 cm ring; tyre gaps
 only at the final S). Blank rows at the end of each block are for unplanned stops.
 
-Usage: python3 make_stop_sheet.py [out.pdf]   (default: stop_sheet.pdf next to this script)
+Usage: python3 make_stop_sheet.py [out.pdf] [TITLE=ROUTE ...]
+  default: stop_sheet.pdf next to this script, R-A and R-B x3
+  e.g.  make_stop_sheet.py ft.pdf "FT_P proportional=R-A" "FT_H1 high half=R-A"
 """
 import os
 import sys
@@ -19,6 +21,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROUTES = {
     "R-A": ["S", "W1", "W2", "W3", "S"],
     "R-B": ["S", "H1", "H2", "H1", "W1", "W2", "W3", "S"],
+    # tower loop: lap 1 counter-clockwise (as R-A) to S; 3-point turn in the open area past W1;
+    # lap 2 clockwise (W3, W2, W1); back down the S lane, turn past W3 and park on S facing forward
+    "TW": ["S", "W1", "W2", "W3", "S", "W3", "W2", "W1", "S"],
 }
 TAKES = 3
 SPARE = 1  # blank rows per block for unplanned stops
@@ -28,11 +33,12 @@ SHADE = "0.88"
 PER_PAGE = 30  # rows
 
 
-def blocks():
-    for route, marks in ROUTES.items():
-        for take in range(1, TAKES + 1):
-            rows = [(str(i + 1), m) for i, m in enumerate(marks)] + [("", "")] * SPARE
-            yield f"{route} take {take}", rows
+def blocks(spec=None):
+    """spec: list of (title, route); default: every route in ROUTES x TAKES."""
+    spec = spec or [(f"{route} take {take}", route) for route in ROUTES for take in range(1, TAKES + 1)]
+    for title, route in spec:
+        rows = [(str(i + 1), m) for i, m in enumerate(ROUTES[route])] + [("", "")] * SPARE
+        yield title, rows
 
 
 def draw_page(pdf, page_blocks, page_no):
@@ -65,8 +71,9 @@ def draw_page(pdf, page_blocks, page_no):
 
 def main():
     out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "stop_sheet.pdf")
+    spec = [tuple(a.rsplit("=", 1)) for a in sys.argv[2:]] or None
     pages, cur, n = [], [], 0
-    for b in blocks():
+    for b in blocks(spec):
         if n + len(b[1]) > PER_PAGE:
             pages.append(cur); cur, n = [], 0
         cur.append(b); n += len(b[1])

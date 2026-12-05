@@ -27,7 +27,7 @@ projects/slam-comparison/eval/summarize.py /data/eval/<bag>                  # r
 | File | Content |
 |---|---|
 | `traj.csv` | `t, map_x, map_y, map_yaw, odom_x, odom_y, odom_yaw`: the config's live estimate `map → base_footprint` and the bag's EKF `odom → base_footprint`, sampled at 20 Hz sim time (`src/a1_slam/scripts/pose_logger.py`). t = bag time (s) |
-| `odom_info.csv` | RTAB-Map configs: one row per odometry update: `t, lost, inliers, matches, features, time_s` |
+| `odom_info.csv` | RTAB-Map configs: one row per odometry update: `t, lost, inliers, matches, features, time_s`, and from 2026-12-04 `icp_inliers_ratio, icp_structural_complexity, icp_correspondences` (lidar ICP odometry quality, B1/D; 0 for C). Runs before that have only the first six |
 | `slam_info.csv` | RTAB-Map configs: one row per graph update: `t, ref_id, loop_closure_id, proximity_id` (>0 = closure accepted at that update) |
 | `optimized_poses.txt` | RTAB-Map configs: final optimized graph poses after the whole bag (TUM format: `stamp x y z qx qy qz qw`, ROS frame), evo-compatible. Sparse (one per graph node) |
 | `cpu.csv` | `wall_t, n_procs, cpu_pct, rss_mb` of the config's processes, once per second (`proc_monitor.py`; 100 % = one core) |
@@ -69,7 +69,7 @@ ground truth (`../ground_truth/`: marks, pointer offset, stop sheets) and writes
 `summary/metric_input.csv` per bag plus `EVAL_ROOT/metric_input_all.csv`: one row per waypoint
 visit with the surveyed mark (S frame, pointer position), the sheet readings and every config's
 base_footprint pose. Waypoint stops are those >= 8 s (plus the start); each is assigned to the
-nearest mark by odometry, repeats on one mark keep the last, and the sequence must equal the stop
+nearest mark using config D's pose (fallback B1, then odometry; odometry alone failed on FT_L), repeats on one mark keep the last, and the sequence must equal the stop
 sheet or the bag is reported as a mismatch. No alignment or error math: that is the metric step.
 
 ## Map geometry (`map_measure.py`)
@@ -100,4 +100,13 @@ metric step, one row per bag and config:
 IMU yaw) against C's visual-odometry inliers, shading frames with < 15 inliers or lost and the
 waypoint stops; writes `summary/turns.png` and `summary/turns.csv` (per C frame: yaw rate,
 inliers, lost) for the analysis. Meant for the fast-turn bag; works on any bag that ran config C.
+
+## Metrics (`metrics.py`) and the walkthrough notebook
+
+`python3 eval/metrics.py [EVAL_ROOT]` computes waypoint error (anchored at S and best-fit, RMSE +
+max over W/H visits) and return-to-start per bag and config from `metric_input_all.csv`; writes
+`EVAL_ROOT/metrics.csv` (read by `aggregate.py`) and `metric_visits.csv`. Definitions:
+`decisions.md` 2026-12-04. `metrics_walkthrough.ipynb` recomputes the same numbers step by step
+with formulas, tables and plots, and asserts they match `metrics.py`. Environment:
+`requirements-notebook.txt`, see `docs/dev-env.md` (Eval notebook environment).
 

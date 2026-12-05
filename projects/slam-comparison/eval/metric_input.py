@@ -9,15 +9,16 @@ and writes <eval>/<bag>/summary/metric_input.csv (+ <eval>/metric_input_all.csv)
 
 Matching (no error math here; alignment and errors are the metric step's job):
   1. Waypoint stops = stops of >= MIN_STOP_S, plus the bag's first stop (the start on S).
-  2. Each one is assigned to the nearest surveyed mark, using the bag odometry anchored at the
-     first stop (= S) and the pointer offset (setup.csv). Odometry drift is far smaller than the
-     >= 0.9 m between marks.
+  2. Each one is assigned to the nearest surveyed mark, using a reference pose anchored at the
+     first stop (= S) and the pointer offset (setup.csv): config D if it has a pose at that stop,
+     else B1, else the bag odometry. (Odometry alone failed on FT_L, 1.8 m off by the end at
+     crawl speed; D and B1 sit within ~2 cm of the marks.) The reference is only for matching.
   3. Consecutive stops on the same mark are one visit (re-park, retry): the LAST one is kept.
   4. The visit sequence must equal the stop sheet's mark sequence for that bag; otherwise the
      bag is reported as a mismatch and no rows are written for it.
 
 Output columns: bag, visit (= stop-sheet stop number), mark, pipeline stop index, t_end, dur_s,
-assign_dist_m (odometry pointer to mark, a sanity value), the mark in S's frame
+assign_dist_m (reference-pose pointer to mark, a sanity value), the mark in S's frame
 (mark_x_m forward, mark_y_m left; pointer position), the sheet readings (ring_cm, dx_cm, dy_cm,
 tyre_front_mm, tyre_rear_mm, notes), pointer_ahead_m, then odom_x/y/yaw and <cfg>_x/y/yaw:
 base_footprint poses (not the pointer) in each config's own map frame (empty = no pose).
@@ -62,25 +63,38 @@ def main():
         cfgs = [c[:-2] for c in stops[0] if c.endswith('_x') and c != 'odom_x']
         t_bag0 = float(stops[0]['t_start'])  # close enough: the start stop begins within seconds
 
-        def pointer(r):
-            x, y, yaw = float(r['odom_x']), float(r['odom_y']), float(r['odom_yaw'])
+        refs = [c for c in ('D', 'B1', 'odom') if f'{c}_x' in stops[0]]
+
+        def ref_of(r):
+            # first config with a pose at this stop AND at the start stop (same frame needed)
+            for c in refs:
+                if r.get(f'{c}_x') and stops[0].get(f'{c}_x'):
+                    return c
+            return None
+
+        def pointer(r, c):
+            x, y, yaw = float(r[f'{c}_x']), float(r[f'{c}_y']), float(r[f'{c}_yaw'])
             return x + ptr * math.cos(yaw), y + ptr * math.sin(yaw)
 
         first = stops[0]
         if float(first['t_start']) - t_bag0 > START_WINDOW_S:
             print(f'{bag}: first stop is not at the start; skipped')
             continue
-        sx, sy = pointer(first)
-        syaw = float(first['odom_yaw'])
-        pred = {m: (sx + mx * math.cos(syaw) - my * math.sin(syaw),
-                    sy + mx * math.sin(syaw) + my * math.cos(syaw)) for m, (mx, my) in marks.items()}
+        def predicted(c):
+            sx, sy = pointer(first, c)
+            syaw = float(first[f'{c}_yaw'])
+            return {m: (sx + mx * math.cos(syaw) - my * math.sin(syaw),
+                        sy + mx * math.sin(syaw) + my * math.cos(syaw)) for m, (mx, my) in marks.items()}
+        preds = {c: predicted(c) for c in refs if first.get(f'{c}_x')}
 
         visits = []  # [mark, stop_row, dist]
         for k, r in enumerate(stops):
-            if not r['odom_x'] or (k > 0 and float(r['dur_s']) < MIN_STOP_S):
+            c = ref_of(r)
+            if c is None or (k > 0 and float(r['dur_s']) < MIN_STOP_S):
                 continue
-            px, py = pointer(r)
-            m, d = min(((m, math.hypot(px - qx, py - qy)) for m, (qx, qy) in pred.items()), key=lambda v: v[1])
+            px, py = pointer(r, c)
+            m, d = min(((m, math.hypot(px - qx, py - qy)) for m, (qx, qy) in preds[c].items()),
+                       key=lambda v: v[1])
             if visits and visits[-1][0] == m:
                 visits[-1] = [m, r, d]       # same mark again: re-park / retry, keep the last
             else:

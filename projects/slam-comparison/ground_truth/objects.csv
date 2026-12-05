@@ -1,2 +1,9 @@
 object,tile_right_min,tile_right_max,tile_fwd_min,tile_fwd_max,height_m,measured_how,notes
 obstacle,-1.6,-1.0,-2.0,1.4,0.45,"approx. corners on the tile grid, by eye","folded canopy bag (0.23 m) with an item stacked on top, 2026-12-04: ~0.45 m high over the middle, same width; the top item stops ~10 cm short of each end, so the end 10 cm are 0.23 m"
+T0,-1.097,-0.903,1.903,2.097,0.0350,"tile grid position; height = 1 x 3.5 cm layers (nominal)","tower, 7 x 7 cm footprint; TW_1 loop layout 2026-12-04 (on the x = -1 tile line)"
+T1,-1.097,-0.903,1.403,1.597,0.0700,"tile grid position; height = 2 x 3.5 cm layers (nominal)","tower, 7 x 7 cm footprint; TW_1 loop layout 2026-12-04 (on the x = -1 tile line)"
+T2,-1.097,-0.903,0.903,1.097,0.1050,"tile grid position; height = 3 x 3.5 cm layers (nominal)","tower, 7 x 7 cm footprint; TW_1 loop layout 2026-12-04 (on the x = -1 tile line)"
+T3,-1.097,-0.903,0.403,0.597,0.1400,"tile grid position; height = 4 x 3.5 cm layers (nominal)","tower, 7 x 7 cm footprint; TW_1 loop layout 2026-12-04 (on the x = -1 tile line)"
+T4,-1.097,-0.903,-0.097,0.097,0.1750,"tile grid position; height = 5 x 3.5 cm layers (nominal)","tower, 7 x 7 cm footprint; TW_1 loop layout 2026-12-04 (on the x = -1 tile line)"
+T5,-1.097,-0.903,-0.597,-0.403,0.2100,"tile grid position; height = 6 x 3.5 cm layers (nominal)","tower, 7 x 7 cm footprint; TW_1 loop layout 2026-12-04 (on the x = -1 tile line)"
+T6,-1.097,-0.903,-1.097,-0.903,0.2450,"tile grid position; height = 7 x 3.5 cm layers (nominal)","tower, 7 x 7 cm footprint; TW_1 loop layout 2026-12-04 (on the x = -1 tile line)"

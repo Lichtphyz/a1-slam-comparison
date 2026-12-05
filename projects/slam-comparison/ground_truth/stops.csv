@@ -38,3 +38,30 @@ RB_3_20261204_1121,5,W1,1,,,,,"(ditto: 0.8, near ring 1)"
 RB_3_20261204_1121,6,W2,0.5,,,,,
 RB_3_20261204_1121,7,W3,2,,,,,"turn too tight, near ring 2"
 RB_3_20261204_1121,8,S,0.5,-0.1,0.1,0,0.5,
+FT_L_20261204_1447,1,S,0,,,,,"low gear ~half throttle, proportional steering"
+FT_L_20261204_1447,2,W1,1,,,,,
+FT_L_20261204_1447,3,W2,0.5,,,,,
+FT_L_20261204_1447,4,W3,2,,,,,"1.5 cm left"
+FT_L_20261204_1447,5,S,0.5,0.0,0.1,0,1.5,
+FT_P_20261204_1453,1,S,0,,,,,"low gear full throttle, proportional steering"
+FT_P_20261204_1453,2,W1,2,,,,,"1.5 cm left"
+FT_P_20261204_1453,3,W2,1,,,,,"1 cm right/forward"
+FT_P_20261204_1453,4,W3,0.5,,,,,
+FT_P_20261204_1453,5,S,0.5,-0.1,0.2,1,2,
+FT_H1_20261204_1459,1,S,0,,,,,"high gear, half speed"
+FT_H1_20261204_1459,2,W1,3,,,,,"3.1 cm left"
+FT_H1_20261204_1459,3,W2,1,,,,,
+FT_H1_20261204_1459,4,W3,2,,,,,"2 cm left; departed W3 too fast by accident (near full high-gear speed at first)"
+FT_H1_20261204_1459,5,S,1,0.0,0.8,8,2.5,
+FT_H2_20261204_1504,1,S,0,,,,,"high gear, full speed, hard to control"
+FT_H2_20261204_1504,2,W1,8,,,,,"past and left"
+FT_H2_20261204_1504,3,W2,4,,,,,"past and left"
+FT_H2_20261204_1504,4,W3,4,,,,,"4 cm left"
+FT_H2_20261204_1504,5,S,3,0.6,2.3,22,17,
+TW_2_20261204_1731,1,S,0,,,,,"tower loop; W1 skipped on lap 1 (sheet stop 2)"
+TW_2_20261204_1731,3,W2,1,,,,,"left"
+TW_2_20261204_1731,5,S,1,,,,,"W3 skipped on lap 1 (sheet stop 4)"
+TW_2_20261204_1731,6,W3,1,,,,,"right, inside"
+TW_2_20261204_1731,7,W2,2,,,,,"2 cm inside, 1 cm past"
+TW_2_20261204_1731,8,W1,2,,,,,"right, inside"
+TW_2_20261204_1731,9,S,1,-0.4,-0.5,-5,-6,

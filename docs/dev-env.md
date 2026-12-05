@@ -164,6 +164,18 @@ profiles, the ROS link and CycloneDDS settings, measurements) is in
 - Backup: a copy of the bags is on a USB drive (since 2026-11-26).
 - Vendor snapshots: `~/Projects/a1/vendor/` (outside git; reference them by date in `run_log.md`).
 
+## Eval notebook environment (host)
+
+Jupyter is not in the dev container. The metric notebook
+(`projects/slam-comparison/eval/metrics_walkthrough.ipynb`) runs in a host venv, outside git:
+```
+python3 -m venv ~/Projects/a1/venvs/eval
+~/Projects/a1/venvs/eval/bin/pip install -r projects/slam-comparison/eval/requirements-notebook.txt
+```
+In VS Code pick `~/Projects/a1/venvs/eval/bin/python` as the notebook kernel. To re-run it headless:
+`~/Projects/a1/venvs/eval/bin/jupyter nbconvert --to notebook --execute --inplace metrics_walkthrough.ipynb`
+(from `projects/slam-comparison/eval/`). It reads the pipeline outputs in `~/Projects/a1/data/eval/`.
+
 ## Change log
 | Date | Change |
 |---|---|
@@ -180,3 +192,4 @@ profiles, the ROS link and CycloneDDS settings, measurements) is in
 | 2026-12-02 | Robot hotspot priority back to −10 (home Wi-Fi first); CycloneDDS multicast on the hotspot explained; built-in Ethernet port notes |
 | 2026-12-02 | CycloneDDS `AllowMulticast spdp` applied: robot `~/.bashrc` (backup `.bashrc.bak-2026-12-02`) + `robot-link.sh`; two-links-up discovery note |
 | 2026-12-02 | Networking moved to `networking.md`; travel router set up (robot `192.168.8.121`, `a1-router`) |
+| 2026-12-04 | Host venv `~/Projects/a1/venvs/eval` (numpy, matplotlib, pandas, Jupyter kernel) for the eval notebook |

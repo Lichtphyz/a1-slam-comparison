@@ -1,0 +1,13 @@
+bag,config,run,towers,goal,mark,reached,contact,dx_cm,dy_cm,goal_yaw_deg,along_cm,left_cm,err_cm,time_s,notes
+NAV_D_1_20261204,D,1,T0-T6,G1,H2,Y,,5,16,-90,-16.0,5.0,16.8,15.2,
+NAV_D_1_20261204,D,1,T0-T6,G2,W3,Y,,-5,16,-90,-16.0,-5.0,16.8,119.9,~25 s repositioning over W3
+NAV_D_1_20261204,D,1,T0-T6,G3,S,Y,,-13,-0.5,0,-13.0,-0.5,13.0,21.5,
+NAV_B1_1_20261204,B1,1,T0-T6,G1,H2,Y,,7,20,-90,-20.0,7.0,21.2,8.6,
+NAV_B1_1_20261204,B1,1,T0-T6,G2,W3,Y,T0-T3,-7,-1,-90,1.0,-7.0,7.1,51.5,drove through the tower row (hit lots of towers); phone video
+NAV_B1_1_20261204,B1,1,T0-T6,G3,S,Y,,-15,0.5,0,-15.0,0.5,15.0,12.9,
+NAV_D_2_20261204,D,2,"T2,T5,T6",G1,H2,Y,,6.5,13,-90,-13.0,6.5,14.5,12.6,
+NAV_D_2_20261204,D,2,"T2,T5,T6",G2,W3,Y,,0.5,-16,-90,16.0,0.5,16.0,86.0,went around the towers (left)
+NAV_D_2_20261204,D,2,"T2,T5,T6",G3,S,Y,,-4.3,-14,0,-4.3,-14.0,14.6,35.3,
+NAV_B1_2_20261204,B1,2,"T2,T5,T6",G1,H2,Y,,5,17,-90,-17.0,5.0,17.7,8.7,
+NAV_B1_2_20261204,B1,2,"T2,T5,T6",G2,W3,Y,T2,-14,-1.5,-90,1.5,-14.0,14.1,46.3,avoided T5/T6 (above the lidar plane); phone video
+NAV_B1_2_20261204,B1,2,"T2,T5,T6",G3,S,Y,,-12,-2.5,0,-12.0,-2.5,12.3,16.8,

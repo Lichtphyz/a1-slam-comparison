@@ -288,6 +288,66 @@ is on its hotspot (CycloneDDS multicast throttles the camera; see run_log 2026-1
 For AMCL on a saved map instead of 2: `localization:=amcl map:=$HOME/maps/nav_test_1.yaml`, then
 set the 2D Pose Estimate. Shutdown: bag, Nav2, SLAM, then Robot Stop.
 
+## SLAM-comparison nav trials: B1 vs D (from 2026-12-04)
+Protocol: outline.md ("Data to record"), sheet `projects/slam-comparison/ground_truth/nav_sheet.pdf`.
+M2 stack (`stack:=hybrid`), live SLAM started fresh with the robot **parked on S**, goals sent as
+course marks. Route S → H1 (pass-through) → H2 → W3 → S: `send_goals.py --marks H1:-90 H2:-90 W3:-90 S:0 --wait --pass-through H1`. H1 is there because D maps only 3 m and H2 (3.2 m from S) may be off its map at the start (Nav2 rejects goals outside the map). `--wait` holds the robot at each goal until Enter (tape reading) (headings as driven
+on R-A/R-B: −90° = facing a quarter turn right of S's heading; the planner makes the 3-point turn
+after H2 itself, `allow_reversing`). The map frame starts at the odometry origin, not at S, so
+`--marks` reads the robot's map pose at launch and converts each mark; it prints the start pose and
+the goals (copy that output into the run log).
+
+Per run (robot terminals, after Robot Bringup):
+```bash
+# 0. checks: clock (no RTC: after a reboot without NTP it starts at 1970) and camera
+date
+ros2 topic hz /ascamera_hp60c/camera_publisher/rgb0/image   # ~24 Hz; 0 Hz or "not published" = camera
+#    driver stalled (Camera window: Ctrl-C, relaunch) or the camera dropped off USB (not in lsusb:
+#    reseat the cable / power cycle). Without it D's rtabmap never starts: no map frame, Nav2 waits
+# SLAM, B1 (as in the bring-up sequence above), or D: same two nodes with the D params + camera remaps
+CAM=/ascamera_hp60c/camera_publisher
+P=~/a1-robotics-ws/src/a1_slam/config/D_rtabmap_icp_rgbd.yaml
+ros2 run rtabmap_odom icp_odometry --ros-args --params-file $P -p use_sim_time:=false -r odom:=icp_odom
+ros2 run rtabmap_slam rtabmap -d --ros-args --params-file $P -p use_sim_time:=false \
+  -p database_path:=/data/rtabmap/NAV_D_$(date +%Y%m%d_%H%M).db -r odom:=icp_odom \
+  -r rgb/image:=$CAM/rgb0/image -r rgb/camera_info:=$CAM/rgb0/camera_info -r depth/image:=$CAM/depth0/image_raw
+# Nav2: sensors:=lidar for B1, sensors:=both for D
+ros2 launch a1_nav nav.launch.py stack:=hybrid sensors:=both localization:=external
+# Jetson load
+tegrastats --interval 1000 --logfile ~/bags/<bag name>_tegra.log
+# bag (no camera images: Jetson load; the trial metrics come from the live poses)
+cd ~/bags && ros2 bag record -o NAV_<B1|D>_$(date +%Y%m%d_%H%M) /scan /tf /tf_static /odom /odom_raw \
+  /vel_raw /imu/data /map /icp_odom /odom_info /info /cmd_vel /cmd_vel_nav /cmd_vel_auto /cmd_vel_joy \
+  /plan /local_plan /goal_pose /rosout /local_costmap/costmap /global_costmap/costmap
+# goals (robot on S, SLAM + Nav2 up)
+ros2 run a1_nav send_goals.py --marks H1:-90 H2:-90 W3:-90 S:0 --wait --pass-through H1
+```
+**Shakedown NAV_D_0 (2026-12-04 20:46, D):** H1 reached; H2 failed 3× with "Goal pose is out of costmap!"
+(the global costmap was sized to D's live map, which didn't reach H2 yet; the slow reverse was the
+recovery between attempts), and the controller missed its 20 Hz rate 126 times. Changed for all trials
+(`nav2_common.yaml`): global costmap = rolling 10 × 10 m window around the robot (static layer copies the
+map in; unknown stays plannable), controller 10 Hz.
+**Shakedowns NAV_D_0b (20:54) and NAV_D_0c (21:04), D:** 0b ran with the Remmina remote desktop open
+(gnome-remote-desktop ~60 % CPU on the Jetson: 312 missed controller loops, phantom "collision ahead",
+"start in lethal space"); run the robot over plain ssh from now on, long-running nodes detached with
+`setsid nohup` (an ssh drop must not kill the driver or Nav2: the board has no command timeout).
+0c: H1, H2 (14 cm short) and S (11 cm short) reached; W3 failed at the hallway doorway (28 "collision
+ahead", controller patience exceeded; a shadow on the floor there) with 16 map -> odom "extrapolation
+into the future" errors. Changed: `transform_tolerance` 0.5 s in the RPP controller and both costmaps,
+and the bag now records both costmaps (to tell real from phantom obstacles).
+**NAV_D_3 (22:10, extra run, 3 low barriers):** 4/4 goals but clipped two barriers and drove through the one
+right behind S. Bag + photos: recovery `ClearEntireCostmap` erased barrier marks beside the robot that the camera
+could not re-see, and the 2D depth layer's clearing rays to taller things behind a low barrier erased the barrier
+itself. Changed after the trials: depth layer = `VoxelLayer` (3D clearing; `sensors_both/depth.yaml`), BT clears =
+`ClearCostmapExceptRegion` 1.5 m (keeps marks near the robot). Re-run D on the same layout to verify.
+**NAV_D_4 (22:32, VoxelLayer):** phantom marks at the robot's nose from the start (3D clearing never removes
+low depth noise: the rays pass above it), "collision ahead" ×53, H1 and H2 failed; the back-up recovery reversed
+into the barrier behind S (no low-obstacle sensing to the rear). Depth layer back to 2D; the 1.5 m recovery clear stays.
+
+At each goal: tape dx/dy of the pointer from the mark on the sheet, even when Nav2 reports success
+(it stops anywhere within 15 cm). D live on the Jetson has not been run before 12-04: check
+`ros2 topic hz /icp_odom` (~10 Hz) and controller rate warnings before the first trial.
+
 ## M3 robot test (next run, planned 2026-11-30)
 Goal: decide between M2 (RPP) and M3 (MPPI) as the one controller for the SLAM trials,
 then stop maintaining the other. **Only the controller changes**: same Hybrid-A\* planner

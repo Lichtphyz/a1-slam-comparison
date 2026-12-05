@@ -4,7 +4,8 @@
 Reads, for every bag whose name starts with a route prefix (RA_, RB_, ...):
   <eval>/<bag>/summary/table.csv     pipeline stats per config (summarize.py)
   <eval>/metrics.csv  (optional)     the metric step's results, one row per bag and config:
-      bag,config,waypoint_err_cm,return_err_cm,return_err_deg,map_dim_err_pct
+      bag,config,waypoint_rmse_cm,waypoint_max_cm,waypoint_fit_rmse_cm,return_err_cm,return_err_deg,
+      map_dim_err_pct   (metrics.py writes all but the last; extra columns are ignored)
       config = odom | A | B1 | C | D ; empty cells allowed
 Writes <eval>/aggregate/:
   per_take.csv    one row per bag x config, every number used
@@ -21,11 +22,13 @@ CODES = {'Odometry only': 'odom', 'A.': 'A', 'B.': 'B1', 'C.': 'C', 'D.': 'D'}
 LABEL = {'odom': 'Odometry only', 'A': 'A. slam_toolbox', 'B1': 'B. RTAB lidar',
          'C': 'C. RTAB RGB-D', 'D': 'D. RTAB fused'}
 ORDER = ['odom', 'A', 'B1', 'C', 'D']
-METRICS = ['waypoint_err_cm', 'return_err_cm', 'return_err_deg', 'map_dim_err_pct']
+METRICS = ['waypoint_rmse_cm', 'waypoint_max_cm', 'waypoint_fit_rmse_cm', 'return_err_cm', 'return_err_deg',
+           'map_dim_err_pct']
 STATS = ['tracking_lost_pct', 'loop_global', 'loop_proximity', 'odom_rate_hz', 'slam_updates_hz',
          'cpu_mean_pct', 'cpu_max_pct', 'rss_max_mb', 'path_m']
 COLS = METRICS + STATS
-FMT = {'tracking_lost_pct': '{:.1f}', 'loop_global': '{:.0f}', 'loop_proximity': '{:.0f}',
+FMT = {'waypoint_rmse_cm': '{:.1f}', 'waypoint_max_cm': '{:.1f}', 'waypoint_fit_rmse_cm': '{:.1f}',
+       'return_err_cm': '{:.1f}', 'return_err_deg': '{:.1f}','tracking_lost_pct': '{:.1f}', 'loop_global': '{:.0f}', 'loop_proximity': '{:.0f}',
        'rss_max_mb': '{:.0f}', 'cpu_mean_pct': '{:.0f}', 'cpu_max_pct': '{:.0f}'}
 
 

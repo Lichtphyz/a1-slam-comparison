@@ -5,6 +5,14 @@
 # just marked (the low-tower case). Separate layers keep their own grids, and the
 # costmap takes the maximum, so each sensor can only clear its own marks.
 # Layer settings match sensors_lidar.yaml and sensors_depth.yaml.
+#
+# Known limit (NAV_D_3, 2026-12-04): this 2D layer's clearing rays to anything up to 35 cm
+# high behind a low obstacle clear every cell they cross, so the low obstacle's own marks get
+# erased as the robot looks past it (drove through a barrier right behind S after first
+# planning around it; same effect as RTAB-Map's Grid/RayTracing erasing the low towers).
+# A 3D VoxelLayer was tried (NAV_D_4): low depth noise just ahead of the robot then never
+# clears (rays pass above it) and phantom marks at the nose pinned the robot at the start.
+# Back to 2D; a tuned VoxelLayer is future work.
 
 local_costmap:
   local_costmap:

@@ -10,7 +10,9 @@ Writes into the directory given by the `out_dir` parameter:
                sampled at `rate` Hz of sim time; a row is written only when both
                lookups succeed. t = stamp of the map->base transform (sim time, s).
   odom_info.csv  (RTAB-Map configs) one row per rtabmap odometry update:
-               t, lost (0/1), inliers, matches, features, time_s
+               t, lost (0/1), inliers, matches, features, time_s,
+               icp_inliers_ratio, icp_structural_complexity, icp_correspondences
+               (the icp_* columns are 0 for camera-only odometry; added 2026-12-04)
   slam_info.csv  (RTAB-Map configs) one row per rtabmap graph update:
                t, ref_id, loop_closure_id, proximity_id
 Columns are documented in projects/slam-comparison/eval/README.md.
@@ -73,7 +75,8 @@ class PoseLogger(Node):
 
         if OdomInfo is not None and odom_info_topic:
             self.odom_info = self._open('odom_info.csv',
-                                        ['t', 'lost', 'inliers', 'matches', 'features', 'time_s'])
+                                        ['t', 'lost', 'inliers', 'matches', 'features', 'time_s',
+                                         'icp_inliers_ratio', 'icp_structural_complexity', 'icp_correspondences'])
             self.create_subscription(OdomInfo, odom_info_topic, self.on_odom_info, 100)
         if Info is not None and slam_info_topic:
             self.slam_info = self._open('slam_info.csv',
@@ -106,7 +109,9 @@ class PoseLogger(Node):
 
     def on_odom_info(self, msg):
         self.odom_info.writerow([f'{stamp_s(msg.header.stamp):.4f}', int(msg.lost),
-                                 msg.inliers, msg.matches, msg.features, f'{msg.time_estimation:.4f}'])
+                                 msg.inliers, msg.matches, msg.features, f'{msg.time_estimation:.4f}',
+                                 f'{msg.icp_inliers_ratio:.4f}', f'{msg.icp_structural_complexity:.4f}',
+                                 msg.icp_correspondences])
 
     def on_slam_info(self, msg):
         self.slam_info.writerow([f'{stamp_s(msg.header.stamp):.4f}', msg.ref_id,

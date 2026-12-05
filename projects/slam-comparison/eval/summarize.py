@@ -18,6 +18,7 @@ Plumbing only: no ground truth and no error metric here (see eval/README.md).
 import csv
 import math
 import os
+import re
 import sys
 
 import numpy as np
@@ -78,6 +79,37 @@ def map_info(d):
                 res = float(line.split(':')[1])
     img = read_pgm(os.path.join(d, 'map.pgm'))
     return img, res
+
+
+LAG_MAX_S = 1.0    # odometry processing delay above this = replay starved (disk/CPU), results invalid
+COVER_MIN = 0.95   # trajectory must cover this fraction of the bag odometry's time span
+
+
+def replay_check(d, tr, odom):
+    """'ok' or the reason the replay looks starved: processing delay (RTAB-Map odometry logs
+    'delay=') or a trajectory that does not cover the bag (slam_toolbox has no delay log)."""
+    issues = []
+    log = os.path.join(d, 'odom.log')
+    if os.path.exists(log):
+        with open(log, errors='replace') as f:
+            delays = [float(v) for v in re.findall(r'delay=([\d.]+)s', f.read())][5:]  # skip start-up
+        if delays and max(delays) > LAG_MAX_S:
+            issues.append(f'max odom delay {max(delays):.1f} s')
+    if len(tr) and len(odom):
+        cover = (tr[-1, 0] - tr[0, 0]) / max(odom[-1, 0] - odom[0, 0], 1e-6)
+        if cover < COVER_MIN:
+            issues.append(f'poses cover {100 * cover:.0f}% of the bag')
+        # gaps only count if the robot moved meanwhile (loggers write nothing while it stands still)
+        worst = 0.0
+        for a, b in zip(tr[:-1, 0], tr[1:, 0]):
+            if b - a > 2.0:
+                xa = np.interp(a, odom[:, 0], odom[:, 4]), np.interp(a, odom[:, 0], odom[:, 5])
+                xb = np.interp(b, odom[:, 0], odom[:, 4]), np.interp(b, odom[:, 0], odom[:, 5])
+                if math.hypot(xb[0] - xa[0], xb[1] - xa[1]) > 0.05:
+                    worst = max(worst, b - a)
+        if worst:
+            issues.append(f'{worst:.0f} s pose gap while moving')
+    return 'ok' if not issues else 'LAGGED: ' + '; '.join(issues)
 
 
 def find_stops(t, x, y):
@@ -144,14 +176,15 @@ def main():
     rows = []
     header = ['config', 'waypoint_err_cm', 'map_dim_err_pct', 'return_err_cm_deg',
               'tracking_lost', 'odom_rate_hz', 'slam_updates_hz', 'loop_closures',
-              'cpu_mean_pct', 'cpu_max_pct', 'rss_max_mb', 'path_m', 'map_cells', 'pose_span_s']
+              'cpu_mean_pct', 'cpu_max_pct', 'rss_max_mb', 'path_m', 'map_cells', 'pose_span_s',
+              'replay_check']
 
     def fmt(v, f='{:.1f}'):
         return '' if v is None else f.format(v)
 
     rows.append(['Odometry only', '', '', '', '—', '', '', '—', '', '', '',
                  fmt(path_len(odom[:, 4:6]), '{:.2f}'), '—',
-                 fmt(odom[-1, 0] - odom[0, 0] if len(odom) else None)])
+                 fmt(odom[-1, 0] - odom[0, 0] if len(odom) else None), '—'])
     for c in cfgs:
         r = runs[c]
         tr, oi, si, cpu = r['traj'], r['odom_info'], r['slam_info'], r['cpu']
@@ -177,7 +210,8 @@ def main():
                      fmt(rate), fmt(sl_rate, '{:.2f}'), lc if lc is not None else ('—' if c == 'A' else ''),
                      fmt(cm), fmt(cx), fmt(rss, '{:.0f}'),
                      fmt(path_len(tr[:, 1:3]) if len(tr) else None, '{:.2f}'), cells,
-                     fmt(tr[-1, 0] - tr[0, 0] if len(tr) else None)])
+                     fmt(tr[-1, 0] - tr[0, 0] if len(tr) else None),
+                     replay_check(r['dir'], tr, odom)])
 
     with open(os.path.join(out, 'table.csv'), 'w', newline='') as f:
         w = csv.writer(f)
@@ -186,6 +220,10 @@ def main():
     with open(os.path.join(out, 'table.md'), 'w') as f:
         f.write(f'Bag `{bag}`. Desktop replay (not Jetson numbers). Empty metric columns are '
                 'filled by the metric scripts.\n\n')
+        bad = [r[0] for r in rows if str(r[-1]).startswith('LAGGED')]
+        if bad:
+            f.write(f'**WARNING: starved replay for {", ".join(bad)}: re-run this bag with nothing '
+                    'else using the disk (see replay_check).**\n\n')
         f.write('| ' + ' | '.join(header) + ' |\n|' + '---|' * len(header) + '\n')
         for r in rows:
             f.write('| ' + ' | '.join(str(v) for v in r) + ' |\n')
