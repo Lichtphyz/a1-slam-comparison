@@ -335,6 +335,11 @@ map in; unknown stays plannable), controller 10 Hz.
 ahead", controller patience exceeded; a shadow on the floor there) with 16 map -> odom "extrapolation
 into the future" errors. Changed: `transform_tolerance` 0.5 s in the RPP controller and both costmaps,
 and the bag now records both costmaps (to tell real from phantom obstacles).
+**NAV_D_3 (22:10, extra run, 3 low barriers):** 4/4 goals but clipped two barriers and drove through the one
+right behind S. Bag + photos: recovery `ClearEntireCostmap` erased barrier marks beside the robot that the camera
+could not re-see, and the 2D depth layer's clearing rays to taller things behind a low barrier erased the barrier
+itself. Changed after the trials: depth layer = `VoxelLayer` (3D clearing; `sensors_both/depth.yaml`), BT clears =
+`ClearCostmapExceptRegion` 1.5 m (keeps marks near the robot). Re-run D on the same layout to verify.
 
 At each goal: tape dx/dy of the pointer from the mark on the sheet, even when Nav2 reports success
 (it stops anywhere within 15 cm). D live on the Jetson has not been run before 12-04: check

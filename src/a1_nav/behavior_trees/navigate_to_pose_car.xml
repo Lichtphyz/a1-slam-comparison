@@ -9,6 +9,10 @@
   Changes from the stock tree:
   - No Spin recovery: a spin is impossible on this robot (v = 0 ignores the turn rate).
     Recoveries: clear costmaps, wait, back up straight.
+  - Clears keep a 1.5 m square around the robot (ClearCostmapExceptRegion, from 2026-12-04;
+    was ClearEntireCostmap). The depth camera cannot re-see a low obstacle beside or right
+    in front of the robot, so a full clear erased real low obstacles the robot then drove
+    into (NAV_D_3). Marks farther out are still cleared and re-seen if real.
   - The planner/controller IDs stay "GridBased"/"FollowPath", so the same tree works
     with every stack_*.yaml.
 -->
@@ -19,20 +23,20 @@
         <RateController hz="1.0" name="RateControllerComputePathToPose">
           <RecoveryNode number_of_retries="1" name="RecoveryComputePathToPose">
             <ComputePathToPose goal="{goal}" path="{path}" planner_id="GridBased"/>
-            <ClearEntireCostmap name="ClearGlobalCostmap-Context" service_name="global_costmap/clear_entirely_global_costmap"/>
+            <ClearCostmapExceptRegion name="ClearGlobalCostmap-Context" service_name="global_costmap/clear_except_global_costmap" reset_distance="1.5"/>
           </RecoveryNode>
         </RateController>
         <RecoveryNode number_of_retries="1" name="RecoveryFollowPath">
           <FollowPath path="{path}" controller_id="FollowPath"/>
-          <ClearEntireCostmap name="ClearLocalCostmap-Context" service_name="local_costmap/clear_entirely_local_costmap"/>
+          <ClearCostmapExceptRegion name="ClearLocalCostmap-Context" service_name="local_costmap/clear_except_local_costmap" reset_distance="1.5"/>
         </RecoveryNode>
       </PipelineSequence>
       <ReactiveFallback name="FallbackRecoveries">
         <GoalUpdated/>
         <RoundRobin name="RecoveryActions">
           <Sequence name="ClearingActions">
-            <ClearEntireCostmap name="ClearLocalCostmap-Subtree" service_name="local_costmap/clear_entirely_local_costmap"/>
-            <ClearEntireCostmap name="ClearGlobalCostmap-Subtree" service_name="global_costmap/clear_entirely_global_costmap"/>
+            <ClearCostmapExceptRegion name="ClearLocalCostmap-Subtree" service_name="local_costmap/clear_except_local_costmap" reset_distance="1.5"/>
+            <ClearCostmapExceptRegion name="ClearGlobalCostmap-Subtree" service_name="global_costmap/clear_except_global_costmap" reset_distance="1.5"/>
           </Sequence>
           <Wait name="WaitRecovery" wait_duration="3"/>
           <BackUp name="BackUpRecovery" backup_dist="0.20" backup_speed="0.05"/>
