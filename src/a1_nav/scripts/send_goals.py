@@ -165,9 +165,10 @@ def main():
         if args.wait and i < len(goals) and label.split(':')[0] not in args.pass_through:
             input(f'  at {label.split(":")[0]}: take the reading, then Enter for the next goal ')
 
-    nav.destroy_node()
-    rclpy.try_shutdown()
-    sys.exit(1 if failures else 0)
+    # Exit without rclpy teardown: with --marks the TF listener's spin thread raises
+    # ExternalShutdownException tracebacks during shutdown (harmless, but noisy).
+    sys.stdout.flush()
+    os._exit(1 if failures else 0)
 
 
 if __name__ == '__main__':
