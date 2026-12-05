@@ -288,6 +288,39 @@ is on its hotspot (CycloneDDS multicast throttles the camera; see run_log 2026-1
 For AMCL on a saved map instead of 2: `localization:=amcl map:=$HOME/maps/nav_test_1.yaml`, then
 set the 2D Pose Estimate. Shutdown: bag, Nav2, SLAM, then Robot Stop.
 
+## SLAM-comparison nav trials: B1 vs D (from 2026-12-04)
+Protocol: outline.md ("Data to record"), sheet `projects/slam-comparison/ground_truth/nav_sheet.pdf`.
+M2 stack (`stack:=hybrid`), live SLAM started fresh with the robot **parked on S**, goals sent as
+course marks. Route S → H2 → W3 → S: `send_goals.py --marks H2:-90 W3:-90 S:0` (headings as driven
+on R-A/R-B: −90° = facing a quarter turn right of S's heading; the planner makes the 3-point turn
+after H2 itself, `allow_reversing`). The map frame starts at the odometry origin, not at S, so
+`--marks` reads the robot's map pose at launch and converts each mark; it prints the start pose and
+the goals (copy that output into the run log).
+
+Per run (robot terminals, after Robot Bringup):
+```bash
+# SLAM, B1 (as in the bring-up sequence above), or D: same two nodes with the D params + camera remaps
+CAM=/ascamera_hp60c/camera_publisher
+P=~/a1-robotics-ws/src/a1_slam/config/D_rtabmap_icp_rgbd.yaml
+ros2 run rtabmap_odom icp_odometry --ros-args --params-file $P -p use_sim_time:=false -r odom:=icp_odom
+ros2 run rtabmap_slam rtabmap -d --ros-args --params-file $P -p use_sim_time:=false \
+  -p database_path:=/data/rtabmap/NAV_D_$(date +%Y%m%d_%H%M).db -r odom:=icp_odom \
+  -r rgb/image:=$CAM/rgb0/image -r rgb/camera_info:=$CAM/rgb0/camera_info -r depth/image:=$CAM/depth0/image_raw
+# Nav2: sensors:=lidar for B1, sensors:=both for D
+ros2 launch a1_nav nav.launch.py stack:=hybrid sensors:=both localization:=external
+# Jetson load
+tegrastats --interval 1000 --logfile ~/bags/<bag name>_tegra.log
+# bag (no camera images: Jetson load; the trial metrics come from the live poses)
+cd ~/bags && ros2 bag record -o NAV_<B1|D>_$(date +%Y%m%d_%H%M) /scan /tf /tf_static /odom /odom_raw \
+  /vel_raw /imu/data /map /icp_odom /odom_info /info /cmd_vel /cmd_vel_nav /cmd_vel_auto /cmd_vel_joy \
+  /plan /local_plan /goal_pose /rosout
+# goals (robot on S, SLAM + Nav2 up)
+ros2 run a1_nav send_goals.py --marks H2:-90 W3:-90 S:0
+```
+At each goal: tape dx/dy of the pointer from the mark on the sheet, even when Nav2 reports success
+(it stops anywhere within 15 cm). D live on the Jetson has not been run before 12-04: check
+`ros2 topic hz /icp_odom` (~10 Hz) and controller rate warnings before the first trial.
+
 ## M3 robot test (next run, planned 2026-11-30)
 Goal: decide between M2 (RPP) and M3 (MPPI) as the one controller for the SLAM trials,
 then stop maintaining the other. **Only the controller changes**: same Hybrid-A\* planner
