@@ -6,6 +6,8 @@
 #   CONFIG    A | B1 | C | D   (files in src/a1_slam/config/)
 #   BAG_DIR   bag directory name under /data/bags, or an absolute path
 #   OUT_ROOT  default /data/eval   -> results in OUT_ROOT/<bag>/<CONFIG>/
+#   PLAY_SECONDS (env, optional): stop playback after this many seconds (partial-bag runs;
+#             Humble's bag play has no duration option). Use a separate OUT_ROOT for these.
 #
 # Output (see eval/README.md): traj.csv, odom_info.csv + slam_info.csv (RTAB-Map),
 # cpu.csv, map.pgm/.yaml, optimized_poses.txt (RTAB-Map, TUM format), rtabmap.db,
@@ -72,7 +74,7 @@ python3 $REPO/projects/slam-comparison/eval/proc_monitor.py "$OUT/cpu.csv" $PATT
 
 sleep 6
 DUR=$(ros2 bag info "$BAG_PATH" | awk '/Duration/{print int($2)}')
-ros2 bag play "$BAG_PATH" --clock > "$OUT/play.log" 2>&1 & PLAY=$!
+${PLAY_SECONDS:+timeout -s INT $PLAY_SECONDS} ros2 bag play "$BAG_PATH" --clock > "$OUT/play.log" 2>&1 & PLAY=$!
 # rtabmap stops republishing /map when playback ends, so save it a few seconds before.
 sleep $((DUR > 10 ? DUR - 4 : DUR))
 timeout 30 ros2 run nav2_map_server map_saver_cli -f "$OUT/map" \
@@ -89,5 +91,6 @@ if [ -f "$OUT/rtabmap.db" ]; then
     > "$OUT/export.log" 2>&1
   mv "$OUT"/optimized_poses.txt "$OUT/optimized_poses.txt" 2>/dev/null || true
 fi
+[ -n "${PLAY_SECONDS:-}" ] && echo "play_seconds: $PLAY_SECONDS (partial bag)" >> "$OUT/meta.txt"
 echo "finished: $(date -Iseconds)" >> "$OUT/meta.txt"
 echo "done $CFG $BAG_NAME -> $OUT ($(($(wc -l < "$OUT/traj.csv") - 1)) poses)"
