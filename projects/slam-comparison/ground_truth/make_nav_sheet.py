@@ -24,7 +24,7 @@ import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-CONFIGS = ["B1", "D"]
+CONFIGS = ["D", "B1"]   # run order alternates D, B1, D, B1 (blocks list D first)
 RUNS = 2
 COLS = ["Bag ID", "Config", "Run", "Goal", "Mark", "Reached\n(Y/N)", "Contact /\nintervention",
         "dx cm", "dy cm", "Notes"]
@@ -49,7 +49,8 @@ def draw_page(pdf, page_blocks, page_no):
     ax.set_xlim(0, sum(WIDTHS)); ax.set_ylim(0, PER_PAGE + 1.4); ax.invert_yaxis(); ax.axis("off")
     fig.text(0.03, 0.955, f"Nav trial sheet → ground_truth/nav_trials.csv   (page {page_no})",
              fontsize=12, weight="bold")
-    fig.text(0.03, 0.937, "Start every run parked on S. Reached = Nav2 success with no intervention.", fontsize=7.5)
+    fig.text(0.03, 0.937, "Start every run parked on S. Route S → H1 (pass-through, no reading) → G1 → G2 → G3; "
+             "order D, B1, D, B1. Reached = Nav2 success with no intervention.", fontsize=7.5)
     fig.text(0.03, 0.923, "dx/dy at every goal, even on success (Nav2 stops anywhere within 15 cm): "
              "tape, pointer minus mark, dx along S heading, dy left.", fontsize=7.5)
     fig.text(0.03, 0.909, "Contact: which tower / wall, or 'pushed', 'stopped by hand'. Tower path: one row at the end; "

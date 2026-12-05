@@ -9,7 +9,7 @@ position and heading error from /fake_a1/ground_truth.
 
 Trial mode (2026-12-04): goals as course marks, for a robot parked on S at launch:
 
-    ros2 run a1_nav send_goals.py --marks H2:-90 W3:-90 S:0
+    ros2 run a1_nav send_goals.py --marks H1:-90 H2:-90 W3:-90 S:0 --wait --pass-through H1
 
 MARK:HEADING = put the pointer on MARK (ground_truth/marks.csv, S frame) with the robot facing
 HEADING degrees from S's heading (+ = left). The robot's map pose at launch is taken as "pointer
@@ -17,6 +17,8 @@ on S, facing S's heading" (pointer 0.133 m ahead of base_footprint, ground_truth
 each mark is converted into a base_footprint goal in the map frame. Needed because the map frame
 starts at the odometry origin (wherever the robot was at bring-up), not at S. The start pose and
 every converted goal are printed, so the run can be analysed against the marks later.
+--wait holds the robot at each reached goal until Enter is pressed (time for the tape reading);
+marks listed in --pass-through (e.g. H1) are driven to without waiting.
 
 A bring-up and testing tool, not the trial metrics pipeline.
 """
@@ -112,6 +114,10 @@ def main():
     ap.add_argument('goals', nargs='*', help='x,y,yaw in the map frame')
     ap.add_argument('--marks', nargs='+', metavar='MARK:HEADING',
                     help='goals as course marks (robot parked on S at launch), e.g. H2:-90 W3:-90 S:0')
+    ap.add_argument('--wait', action='store_true',
+                    help='after each goal, wait for Enter before the next (tape reading)')
+    ap.add_argument('--pass-through', nargs='+', default=[], metavar='MARK',
+                    help='with --wait: marks not to wait at, e.g. H1')
     ap.add_argument('--timeout', type=float, default=120.0, help='seconds per goal')
     argv = rclpy.utilities.remove_ros_args(sys.argv)[1:]
     # Goals like "-1.2,0.5,0" start with "-"; mark them as positional for argparse.
@@ -155,6 +161,8 @@ def main():
                      f'{math.degrees(dyaw):+.0f} deg')
         print(line, flush=True)
         failures += result != TaskResult.SUCCEEDED
+        if args.wait and i < len(goals) and label.split(':')[0] not in args.pass_through:
+            input(f'  at {label.split(":")[0]}: take the reading, then Enter for the next goal ')
 
     nav.destroy_node()
     rclpy.try_shutdown()
