@@ -57,3 +57,16 @@ goal 1 H1:-90 (1.45, -1.09, -1.02): SUCCEEDED in 23.3 s (wall clock 22:12:04)
 goal 2 H2:-90 (2.21, -2.32, -1.02): SUCCEEDED in 11.3 s (wall clock 22:12:15)
 goal 3 W3:-90 (-1.95, -1.07, -1.02): SUCCEEDED in 78.2 s (wall clock 22:13:43)
 goal 4 S:0 (-0.58, -0.80, 0.55): SUCCEEDED in 18.0 s (wall clock 22:14:12)
+
+## NAV_D_4_20261204 (D, extra: same barriers, depth VoxelLayer): H1 and H2 failed, stopped by hand; no output kept
+
+## NAV_D_5_20261204 (D, extra: same barriers, near-robot recovery clears, 2D depth layer)
+start (robot on S): map pose (-0.439, -0.785, 53.2 deg); pointer 0.133 m
+  H1:-90: mark (1.444, -1.444) in S -> goal (1.555, -0.309, -36.8 deg) in map
+  H2:-90: mark (1.444, -2.888) in S -> goal (2.711, -1.175, -36.8 deg) in map
+  W3:-90: mark (-1.444, 0.361) in S -> goal (-1.620, -1.539, -36.8 deg) in map
+  S:0: mark (0.000, 0.000) in S -> goal (-0.439, -0.785, 53.2 deg) in map
+goal 1 H1:-90 (1.56, -0.31, -0.64): SUCCEEDED in 21.7 s (wall clock 22:41:42)
+goal 2 H2:-90 (2.71, -1.17, -0.64): SUCCEEDED in 11.6 s (wall clock 22:41:53)
+goal 3 W3:-90 (-1.62, -1.54, -0.64): SUCCEEDED in 78.0 s (wall clock 22:43:19)
+goal 4 S:0 (-0.44, -0.79, 0.93): SUCCEEDED in 65.6 s (wall clock 22:44:47)
