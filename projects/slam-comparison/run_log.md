@@ -47,7 +47,7 @@ camera 24.5–24.7 Hz, `/odom` 30.0 Hz, `/scan` 10.0 Hz, `/tf_static` 4 messages
 Same course, marks and stop-sheet protocol as R-A (laundry loop), loop obstacle in place for FT,
 replaced by the tower row for TW. **From FT_L on: proportional low-gear steering** (`yspeed_limit`
 0.225, in the bringup launch since 14:35; decisions 2026-12-04); R-A/R-B used full-lock steering.
-Robot repo `9f17980`. Stop sheets: `data/eval/stop_sheets_FT.pdf` (and TW, to scan) →
+Robot repo `9f17980`. Stop sheets: `data/eval/stop_sheets_FT.pdf`, `stop_sheets_TW.pdf` (TW_2 only; TW_1 rows filled in but the bag is discarded) →
 `ground_truth/stops.csv`. Copied to the PC over the home-LAN Ethernet (robot `192.168.4.43`,
 24–53 MB/s) with md5 checks; not yet on the USB drive (space).
 
