@@ -141,6 +141,7 @@ local_costmap:
   local_costmap:
     ros__parameters:
       update_frequency: 5.0
+      transform_tolerance: 0.5   # 2026-12-04: default 0.3; D's map->odom arrives late on the Jetson
       publish_frequency: 2.0
       global_frame: odom
       robot_base_frame: base_footprint
@@ -161,6 +162,7 @@ global_costmap:
   global_costmap:
     ros__parameters:
       update_frequency: 1.0
+      transform_tolerance: 0.5   # 2026-12-04: default 0.3; D's map->odom arrives late on the Jetson
       publish_frequency: 1.0
       global_frame: map
       robot_base_frame: base_footprint

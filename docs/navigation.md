@@ -318,7 +318,7 @@ tegrastats --interval 1000 --logfile ~/bags/<bag name>_tegra.log
 # bag (no camera images: Jetson load; the trial metrics come from the live poses)
 cd ~/bags && ros2 bag record -o NAV_<B1|D>_$(date +%Y%m%d_%H%M) /scan /tf /tf_static /odom /odom_raw \
   /vel_raw /imu/data /map /icp_odom /odom_info /info /cmd_vel /cmd_vel_nav /cmd_vel_auto /cmd_vel_joy \
-  /plan /local_plan /goal_pose /rosout
+  /plan /local_plan /goal_pose /rosout /local_costmap/costmap /global_costmap/costmap
 # goals (robot on S, SLAM + Nav2 up)
 ros2 run a1_nav send_goals.py --marks H1:-90 H2:-90 W3:-90 S:0 --wait --pass-through H1
 ```
@@ -327,6 +327,14 @@ ros2 run a1_nav send_goals.py --marks H1:-90 H2:-90 W3:-90 S:0 --wait --pass-thr
 recovery between attempts), and the controller missed its 20 Hz rate 126 times. Changed for all trials
 (`nav2_common.yaml`): global costmap = rolling 10 × 10 m window around the robot (static layer copies the
 map in; unknown stays plannable), controller 10 Hz.
+**Shakedowns NAV_D_0b (20:54) and NAV_D_0c (21:04), D:** 0b ran with the Remmina remote desktop open
+(gnome-remote-desktop ~60 % CPU on the Jetson: 312 missed controller loops, phantom "collision ahead",
+"start in lethal space"); run the robot over plain ssh from now on, long-running nodes detached with
+`setsid nohup` (an ssh drop must not kill the driver or Nav2: the board has no command timeout).
+0c: H1, H2 (14 cm short) and S (11 cm short) reached; W3 failed at the hallway doorway (28 "collision
+ahead", controller patience exceeded; a shadow on the floor there) with 16 map -> odom "extrapolation
+into the future" errors. Changed: `transform_tolerance` 0.5 s in the RPP controller and both costmaps,
+and the bag now records both costmaps (to tell real from phantom obstacles).
 
 At each goal: tape dx/dy of the pointer from the mark on the sheet, even when Nav2 reports success
 (it stops anywhere within 15 cm). D live on the Jetson has not been run before 12-04: check

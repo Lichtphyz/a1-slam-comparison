@@ -53,7 +53,7 @@ controller_server:
       max_lookahead_dist: 0.60
       lookahead_time: 1.5
       use_velocity_scaled_lookahead_dist: true
-      transform_tolerance: 0.2
+      transform_tolerance: 0.5   # 2026-12-04: was 0.2; map->odom extrapolation errors with D live (NAV_D_0c)
       min_approach_linear_velocity: 0.08   # 0.05 risks stalling (NAV_1 bag)
       approach_velocity_scaling_dist: 0.4
       use_collision_detection: true
