@@ -1,0 +1,37 @@
+\section{Introduction}
+\label{sec:intro}
+
+An autonomous vehicle has to know where it is and what is around it before it can plan a
+path. Simultaneous localization and mapping (SLAM) provides both: it estimates the vehicle's
+pose while building a map of its surroundings~\cite{cadena2016past,thrun2005probabilistic}.
+The choice of sensor shapes how well this works. A planar lidar measures range precisely and
+is insensitive to lighting, but it sees only a single horizontal slice of the world. An RGB-D
+camera sees the full scene in front of it, including objects below or above the lidar's
+plane, but it has a narrow field of view, a short range, and visual tracking that degrades
+with motion blur and featureless surfaces.
+
+This project asks what each sensor buys a small Ackermann-steered robot, and whether better
+mapping translates into better navigation. We compare four SLAM configurations on the same
+recorded drives: a lidar baseline (slam\_toolbox~\cite{macenski2021slamtoolbox}), and
+RTAB-Map~\cite{labbe2019rtabmap} run with lidar only, RGB-D only, and lidar and RGB-D fused.
+We then run the lidar-only and fused configurations live on the robot as the localization
+and obstacle sensing for autonomous navigation through a course with obstacles lower than the
+lidar's scan plane.
+
+The contributions are:
+\begin{itemize}
+  \item A controlled comparison on real hardware: every configuration replays the same
+        recorded sensor data with the same wheel/IMU odometry, so only the SLAM algorithm and
+        its exteroceptive sensors differ.
+  \item Waypoint and return-to-start accuracy against a surveyed floor course, without motion
+        capture, with a measurement floor of about \SI{2}{cm}.
+  \item A measured height threshold for obstacle detection: which obstacle heights each
+        configuration puts in its map.
+  \item A task-level test: navigation success, contacts and time with lidar-only versus fused
+        perception, and what it takes for a costmap to remember low obstacles a forward-facing
+        camera can no longer see.
+\end{itemize}
+
+\note{Related work: one short paragraph here or folded into the paragraphs above. Candidates in
+references.md; course list items \#14 (vSLAM), \#19 (SLAM with the Sphero robot) and \#21 (sensor
+fusion review) still need full details. A lidar-vs-visual comparison paper would help.}

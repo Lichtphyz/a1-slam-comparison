@@ -176,6 +176,16 @@ In VS Code pick `~/Projects/a1/venvs/eval/bin/python` as the notebook kernel. To
 `~/Projects/a1/venvs/eval/bin/jupyter nbconvert --to notebook --execute --inplace metrics_walkthrough.ipynb`
 (from `projects/slam-comparison/eval/`). It reads the pipeline outputs in `~/Projects/a1/data/eval/`.
 
+## Report build (LaTeX, host)
+
+The report source is `projects/slam-comparison/paper/` (IEEEtran). It needs TeX Live on the host
+(not in the dev container):
+```
+sudo apt install latexmk texlive-latex-extra texlive-publishers texlive-science
+projects/slam-comparison/paper/build.sh     # -> paper/main.pdf
+```
+`pandoc` (optional) converts it to .docx or Markdown (`paper/README.md`, "Switching").
+
 ## Change log
 | Date | Change |
 |---|---|
@@ -193,3 +203,4 @@ In VS Code pick `~/Projects/a1/venvs/eval/bin/python` as the notebook kernel. To
 | 2026-12-02 | CycloneDDS `AllowMulticast spdp` applied: robot `~/.bashrc` (backup `.bashrc.bak-2026-12-02`) + `robot-link.sh`; two-links-up discovery note |
 | 2026-12-02 | Networking moved to `networking.md`; travel router set up (robot `192.168.8.121`, `a1-router`) |
 | 2026-12-04 | Host venv `~/Projects/a1/venvs/eval` (numpy, matplotlib, pandas, Jupyter kernel) for the eval notebook |
+| 2026-12-05 | Report build: TeX Live packages on the host for `paper/` (IEEEtran) |

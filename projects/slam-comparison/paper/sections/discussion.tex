@@ -1,0 +1,11 @@
+\section{Discussion and Limitations}
+\label{sec:discussion}
+
+\note{Where fusion helps (low obstacles, keeps lidar accuracy) and what it costs (slower
+navigation, phantom obstacles, compute). Seeing vs remembering low obstacles.}
+
+\note{Limitations: home scale; no motion capture (2~cm floor); one run per navigation variant,
+and D\_5's change made after seeing D\_3; cheap IMU with a firmware zeroing fault; R-A/R-B driven
+with full-lock steering, later drives proportional; no depth-on/off contrast within one algorithm
+(ORB-SLAM3~\cite{campos2021orbslam3} cut); C at $\sim$7~Hz on the Jetson; desktop vs Jetson
+RTAB-Map versions; Nav2's 15~cm goal tolerance; what changes on a full-size car.}

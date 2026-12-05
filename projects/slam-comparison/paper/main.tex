@@ -1,0 +1,43 @@
+% ECEN 331 final report: lidar vs RGB-D vs fused SLAM on a small Ackermann robot.
+% Build: ./build.sh  (or: latexmk -pdf main.tex). Sections live in sections/*.tex.
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{siunitx}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{figures/}}
+
+% ---- Draft helpers: set \drafttrue to show notes and placeholders, \draftfalse for submission.
+\newif\ifdraft \drafttrue
+\newcommand{\note}[1]{\ifdraft{\color{blue}\footnotesize[\textbf{Note:} #1]}\fi}
+\newcommand{\todo}[1]{\ifdraft{\color{red}[\textbf{TODO:} #1]}\fi}
+% \placeholderfig{ID}{what it will show}: a framed box until the real figure exists.
+\newcommand{\placeholderfig}[2]{\fbox{\parbox[c][3.2cm][c]{0.94\columnwidth}{\centering\small\textbf{#1}\\[2pt]#2}}}
+
+\begin{document}
+
+\title{What Does Each Sensor Buy? Lidar, RGB-D and Fused SLAM on a Small Ackermann Robot}
+
+\author{\IEEEauthorblockN{Daniel Licht}
+\IEEEauthorblockA{ECEN 331 Autonomous Vehicle Systems, Fall 2026\\
+Santa Clara University, Santa Clara, CA 95053, USA}}
+
+\maketitle
+
+\input{sections/abstract}
+\input{sections/introduction}
+\input{sections/platform}
+\input{sections/method}
+\input{sections/results}
+\input{sections/discussion}
+\input{sections/conclusion}
+\input{sections/disclosure}
+
+\bibliographystyle{IEEEtran}
+\bibliography{../references}
+
+\end{document}

@@ -1,0 +1,72 @@
+\section{Results}
+\label{sec:results}
+
+\note{Order follows the headline findings in outline.md. Numbers below are drafts from the
+notebooks (12-05); regenerate the tables from \texttt{eval/} at the freeze.}
+
+\subsection{Mapping accuracy}
+
+\begin{table}[t]
+  \centering
+  \caption{Waypoint error (anchored RMSE) and return-to-start error, mean over three takes
+  (min--max), in cm.}
+  \label{tab:accuracy}
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{@{}lllll@{}}
+    \toprule
+    & \multicolumn{2}{c}{R-A (room)} & \multicolumn{2}{c}{R-B (room + hallway)} \\
+    \cmidrule(lr){2-3}\cmidrule(l){4-5}
+    Config & Waypoint & Return & Waypoint & Return \\
+    \midrule
+    Odometry only & 18.3 (12.7--22.5) & 9.0 & 25.9 (23.3--30.8) & 34.1 \\
+    A slam\_toolbox & 2.4 (1.8--3.2) & 1.6 & 7.0 (4.9--10.2) & 1.2 \\
+    B RTAB lidar & 2.5 (2.2--2.7) & 0.7 & 3.9 (3.0--4.7) & 0.5 \\
+    C RTAB RGB-D & 101 (48--133) & 2.1$^{*}$ & 312 (240--447) & --- \\
+    D RTAB fused & 2.4 (2.2--2.7) & 0.3 & 3.9 (2.3--5.0) & 0.2 \\
+    \bottomrule
+  \end{tabular}\\[2pt]
+  \footnotesize $^{*}$One take; C had no pose at the end of the others.
+\end{table}
+
+\note{Findings 1--2: lidar sets the accuracy; B and D at the $\sim$2~cm floor on R-A; D = B because
+its motion comes from lidar ICP. Anchored vs best-fit: A on R-B has the right shape but a heading
+offset (best-fit 2.0 vs anchored 7.0~cm). Decide whether to add the best-fit column, the max, and
+map-geometry error (not computed yet).}
+
+\begin{figure}[t]
+  \centering
+  \placeholderfig{F4 / F5}{Maps A--D from one R-B take with callouts; trajectories with the
+  waypoint marks}
+  \caption{\todo{caption}}
+  \label{fig:maps}
+\end{figure}
+
+\subsection{Why camera-only tracking fails}
+\note{Finding 3, F7: tracking weak/lost in $\sim$2\% of frames below 10$^\circ$/s, 20--29\% at
+10--60$^\circ$/s, $\sim$65\% above; error rises in steps during weak tracking (about 8$\times$ the
+rate of good tracking) and loop closures pull it back; does well only where it revisits places
+(tower loop: 80~cm RMS but back on S within 1~cm). Jagged live path (75~m vs D's 33~m).}
+
+\subsection{Low obstacles}
+\note{Finding 4, T5, F6: lidar configs map only the 21 and 24.5~cm towers; C maps 10.5--24.5~cm,
+D maps 7, 10.5, 21 and 24.5~cm. D's map loses low towers because lidar ray tracing over them
+erases the camera's marks; with ray tracing off all seven stay, but occupied cells go from 941 to
+1729 (thicker walls, 16 false cells on the driven path).}
+
+\subsection{Dependence on odometry}
+\note{Finding 7: on the slowest fast-turn take the IMU's gyro zeroed itself during slow steady
+turns (41$^\circ$ heading error at the end); slam\_toolbox, which uses odometry as its motion prior,
+failed (197~cm) while B and D stayed at 2.5~cm. High gear raised B and D to 10--14~cm (cause not
+tested). Flag that this take's odometry and A numbers show the gyro fault.}
+
+\subsection{Navigation}
+\note{Findings 5--6, T4, F8, F10: all 16 goals reached by both; B drove into towers below its
+scan plane in both runs, D touched none (closest 9~cm). D took 1.7--1.9$\times$ longer and drove
+23--33\% further (collision-ahead stops, about a third phantoms). Stops at the edge of the 15~cm
+goal tolerance in both (median 14.8~cm). Low-barrier runs: stock recoveries and 2D clearing rays
+erase obstacles the camera can't re-see; a near-robot clear fixed the side clips; a 3D voxel layer
+kept phantoms.}
+
+\subsection{Onboard compute}
+\note{T3: Jetson replay of an earlier drive (V04): CPU per config A 7\%, B 43\%, C 85\%, D 63\% of
+one core; C's visual odometry at 7.4~Hz vs 10~Hz for B and D. Final-bag run optional.}
