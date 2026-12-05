@@ -42,6 +42,26 @@ camera 24.5–24.7 Hz, `/odom` 30.0 Hz, `/scan` 10.0 Hz, `/tf_static` 4 messages
 | RB_2 | 2026-12-04 11:10 | Final course | R-B | `RB_2_20261204_1110` (16.3 GiB, 459.7 s) | `9f17980` | Operator walked behind the robot near H1; on the steps at H2 |
 | RB_3 | 2026-12-04 11:21 | Final course | R-B | `RB_3_20261204_1121` (14.7 GiB, 414.6 s) | `9f17980` | Front-right wheel locked (scrubbed) in the right turn into the hallway, rear wheels kept driving (wheel speed from the rear motor encoder, yaw from the IMU, so little effect expected); 3-point turn the other way; W3 turn too tight. Battery 11.8 V after → charged |
 
+## 2026-12-04 afternoon: fast-turn (FT) and tower (TW) bags
+
+Same course, marks and stop-sheet protocol as R-A (laundry loop), loop obstacle in place for FT,
+replaced by the tower row for TW. **From FT_L on: proportional low-gear steering** (`yspeed_limit`
+0.225, in the bringup launch since 14:35; decisions 2026-12-04); R-A/R-B used full-lock steering.
+Robot repo `9f17980`. Stop sheets: `data/eval/stop_sheets_FT.pdf` (and TW, to scan) →
+`ground_truth/stops.csv`. Copied to the PC over the home-LAN Ethernet (robot `192.168.4.43`,
+24–53 MB/s) with md5 checks; not yet on the USB drive (space).
+
+| Run ID | Date | Scenario | Route | Bag file | Git commit | Notes |
+|---|---|---|---|---|---|---|
+| FT_L (discarded) | 2026-12-04 14:44 | Fast turns | R-A | `FT_L_20261204_1444` (4.9 GiB, 139 s) | `9f17980` | **Not used:** a door open, and driven too fast. Not copied |
+| FT_L | 2026-12-04 14:47 | Fast turns: low gear, ~45% throttle, proportional steering | R-A loop, stops W1–W3 | `FT_L_20261204_1447` (8.6 GiB, 242.9 s) | `9f17980` | **Wheel odometry failed** at this crawl speed (1.8 m off at the end; B1/D within 2 cm of every mark). Stop matching uses D's pose since |
+| FT_P | 2026-12-04 14:53 | Fast turns: low gear, full throttle, proportional | R-A | `FT_P_20261204_1453` (5.8 GiB, 164.1 s) | `9f17980` | |
+| FT_H1 | 2026-12-04 14:59 | Fast turns: high gear, ~half throttle (full lock in turns) | R-A | `FT_H1_20261204_1459` (5.6 GiB, 158.6 s) | `9f17980` | Left W3 too fast by accident (near FT_H2 speed at first). W1 miss 3.1 cm |
+| FT_H2 | 2026-12-04 15:04 | Fast turns: high gear, more throttle | R-A | `FT_H2_20261204_1504` (4.7 GiB, 135.8 s) | `9f17980` | Hard to control; ruler-measured misses W1 8 / W2 4 / W3 4 cm; final S dy 2.3 cm |
+| TW_1 (discarded) | 2026-12-04 17:06 | Towers, loop | TW route | `TW_1_20261204_1706` (64 MiB, 527 s) | `9f17980` | **No camera data:** the camera driver had stopped publishing (node alive, 0 Hz) some time after 15:04. Fixed by Robot Stop + Bringup. Not copied |
+| TW_S1 | 2026-12-04 17:20 | Towers, square-on approach | Parked ~3 tiles beside the row, facing it; slow approach to ~20 cm, back away | `TW_S1_20261204_1720` (1.8 GiB, 54.2 s) | `9f17980` | Box moved temporarily for this take. Camera 23.6 Hz |
+| TW_2 | 2026-12-04 17:31 | Towers, loop (redo of TW_1) | S→W1→W2→W3→S CCW, 3-point turn past W1, W3→W2→W1 CW, park on S | `TW_2_20261204_1731` (15.6 GiB, 439.6 s) | `9f17980` | Towers T0–T6 (3.5–24.5 cm, 7×7 cm) on the x = −1 tile line, forward +2.0…−1.0 in half tiles (`objects.csv`). Long straight approaches to the row instead of tight turns. Operator on a stool in the inside corner behind-right of S |
+
 ## 2026-11-21: mock-up driving bags
 
 Common to all rows below unless noted: Yahboom factory stack via Robot Bringup (IMU axis patch,
