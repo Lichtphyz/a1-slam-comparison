@@ -132,9 +132,11 @@ RTAB-Map's ray tracing switched off, D's map keeps all seven towers, but it also
 false cell: the occupied cells rise from 941 to 1729, the walls thicken, and 16 false cells
 appear on the robot's own path. Neither setting gives a map that is both complete and clean.
 
-\note{T5 check: the 17.5~cm tower is above the scan plane yet missing from A and B's final maps;
-B's live costmap did hold it in the navigation trials. One sentence on why (beam height and
-divergence, ray tracing) if confirmed.}
+The \SI{17.5}{cm} tower clears the nominal scan plane by only \SI{5}{mm}, within the
+uncertainty of the scan height: a tilt of \SI{0.3}{\degree} moves the beam that much at
+\SI{1}{m}, and the robot pitches as it drives. The lidar hits it only now and then, and the
+scans that pass over it outvote those hits in the map; the navigation costmap, which shows the
+latest scans, held it while the lidar was hitting it.
 
 \subsection{Dependence on odometry}
 The fast-turn drives also exposed a fault in the robot's IMU. At crawl speed a slow, steady
@@ -144,14 +146,12 @@ On the slowest take this left the filtered odometry \SI{107}{\degree} off at wor
 \SI{41}{\degree} off at the end. The fault is upstream of ROS (replaying the odometry filter with
 and without its IMU gate gives identical results), and faster driving does not trigger it.
 Every configuration received this odometry. B and D, whose lidar scan matching overrides the
-motion prior, kept their waypoint error at \SI{2.5}{cm}; slam\_toolbox, which leans on
-odometry as its prior, failed at \SI{197}{cm}. We keep this take in the results, with its
+motion prior, kept their waypoint error (anchored RMSE) at \SI{2.5}{cm}; slam\_toolbox, which leans on
+odometry as its prior, failed at \SI{197}{cm}, worse than the odometry alone (\SI{99}{cm}). We keep this take in the results, with its
 odometry and A numbers flagged. At the other end of the speed range, lidar ICP never lost
 tracking (its inlier ratio fell from 0.76 to 0.67 above \SI{60}{\degree/s}), yet B and D rose to
 \SIrange{10}{14}{cm} on the high-gear takes; scan distortion during fast turns is a candidate
 cause we did not test.
-
-\note{Confirm the metric behind 197~cm and 2.5~cm (anchored waypoint RMSE?) before the freeze.}
 
 \subsection{Navigation}
 
@@ -163,7 +163,7 @@ cause we did not test.
   \setlength{\tabcolsep}{3pt}
   \begin{tabular}{@{}lccccc@{}}
     \toprule
-    Run & Goals & Towers hit & Time (s) & Path (m) & Stops$^{*}$ \\
+    Run & Reached & Towers hit & Time (s) & Path (m) & Stops$^{*}$ \\
     \midrule
     B run 1 & 4/4 & 4 & 95 & 12.6 & 0 \\
     D run 1 & 4/4 & 0 & 184 & 16.8 & 37 \\
@@ -183,7 +183,8 @@ cause we did not test.
 \end{figure}
 
 At the task level, fusion avoids low obstacles (Table~\ref{tab:nav}). Both configurations
-reached all 16 goals, but B drove into towers below its scan plane in both runs: through the
+reached all 16 goals (four per run) without intervention, but B drove into towers below its
+scan plane in both runs: through the
 four lowest towers in run 1, and into the \SI{10.5}{cm} tower in run 2. D touched none; its
 closest pass was \SI{9}{cm}. A footprint check on the recorded poses reproduces the contacts
 noted by hand. The costmaps show why (Fig.~\ref{fig:nav}): in B's, the row is only the towers
@@ -193,11 +194,11 @@ and the plan goes beside it.
 Seeing more has a price. D took 1.7--1.9 times as long and drove 23--33\% further, mostly
 because its controller stopped for obstacles ahead 37 and 68 times, called 11 and 14 costmap
 clears and backed up 1 and 2 times; B did none of these. Classifying the obstacle cells ahead of the robot at each stop against the final map and the
-towers, 45 of 106 stops were for real walls, furniture or towers, 32 (about a third) for
-phantoms from depth noise, and 29 had no lethal cell in the strip ahead at all. The Nav2 controller missed its \SI{10}{Hz} cycle about
+towers, 45 of the 105 stops were for real walls, furniture or towers, 32 (about a third) for
+phantoms from depth noise, and 28 had no lethal cell in the strip ahead at all. The Nav2 controller missed its \SI{10}{Hz} cycle about
 3.5 times per second in all four runs, so this is a cost of the robot, not of D.
 
-Neither configuration stops precisely: the stopped pointer was \SIrange{7}{21}{cm} from the
+Neither configuration stops precisely: at the 12 taped goals the stopped pointer was \SIrange{7}{21}{cm} from the
 goal mark (median \SI{14.8}{cm}), at the edge of Nav2's \SI{15}{cm} goal tolerance, and mostly
 short along the direction of travel. Nav2 declares success as soon as its estimated pose enters
 the tolerance circle, which an approaching car enters from behind; localization error adds the

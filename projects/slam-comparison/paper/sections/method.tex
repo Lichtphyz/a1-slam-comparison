@@ -105,10 +105,12 @@ Pursuit~\cite{macenski2023rpp} with reversing allowed. Obstacle sensing matches 
 configuration: B's costmap uses the lidar only, D's uses the lidar and the depth camera as
 separate layers. Each run starts a fresh map with the robot parked on S and drives
 S$\rightarrow$H1$\rightarrow$H2$\rightarrow$W3$\rightarrow$S with the row of towers on the
-path. Runs alternated D, B, D, B. A goal counts as reached when the estimated pose is within Nav2's \SI{15}{cm} goal tolerance.
-For each goal we record success (reached with no intervention and no contact), contacts with
-obstacles, time, and the offset of the stopped pointer from the goal mark, read with a tape on
-the floor target.
+path; H1 is a pass-through goal, so the stop offset is read only at H2, W3 and S. Runs
+alternated D, B, D, B. A goal counts as reached when Nav2 reports success, that is, when its
+estimated pose comes within the \SI{15}{cm} goal tolerance, with no intervention by the
+operator. Contacts with obstacles are counted separately, from the operator's notes and from
+the robot's footprint along its recorded path. For each goal we also record the time and the
+offset of the stopped pointer from the goal mark, read with a tape on the floor target.
 
 The replays ran under ROS~2 Humble in a Docker container on a desktop computer with RTAB-Map
 0.23.13; the robot runs RTAB-Map 0.21.10 and slam\_toolbox 2.6.10 from the Ubuntu packages.
