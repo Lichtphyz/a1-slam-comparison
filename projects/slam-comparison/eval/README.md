@@ -69,7 +69,7 @@ ground truth (`../ground_truth/`: marks, pointer offset, stop sheets) and writes
 `summary/metric_input.csv` per bag plus `EVAL_ROOT/metric_input_all.csv`: one row per waypoint
 visit with the surveyed mark (S frame, pointer position), the sheet readings and every config's
 base_footprint pose. Waypoint stops are those >= 8 s (plus the start); each is assigned to the
-nearest mark by odometry, repeats on one mark keep the last, and the sequence must equal the stop
+nearest mark using config D's pose (fallback B1, then odometry; odometry alone failed on FT_L), repeats on one mark keep the last, and the sequence must equal the stop
 sheet or the bag is reported as a mismatch. No alignment or error math: that is the metric step.
 
 ## Map geometry (`map_measure.py`)
