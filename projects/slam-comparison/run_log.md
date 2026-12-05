@@ -205,6 +205,28 @@ V01 was recorded at 10 Hz `/odom` (before `predict_to_current_time`), so its rep
 Result: the wheel gate removed on the robot (decisions.md 2026-12-01). **Bags recorded before
 2026-12-01 ~13:00 carry the gated `/odom`**; replays of them inherit its glitches.
 
+## 2026-12-05: FT_L IMU-gate replay check (desktop, dev container; run by Claude, user's OK)
+
+Why: FT_L's `/odom` heading ended 41° off D (107° at worst); hypothesis was the EKF's IMU rejection gate. Method:
+`eval/replay_ekf.sh` played FT_L's `/odom_raw` + `/imu/data` + static TFs (`--clock`) through robot_localization 3.5.5
+with the robot's `ekf_A1.yaml` (vendor copy + `docs/patches/robot_localization-ekf-a1-imu-yaw.patch`,
+`use_sim_time` true), once as is and once without `imu0_twist_rejection_threshold`; outputs in
+`data/eval/odom_check/FT_L_ekf_{gate,nogate}` (bags) and `FT_L_ekf_replays.npz`. Heading sources from the bag:
+`eval/imu_dump.py` (also FT_P, FT_H1, RA_1). Analysis: `fast_turn_analysis.ipynb`, "FT_L heading loss".
+
+| Source | Max error vs D | End error vs D |
+|---|---|---|
+| Recorded `/odom` | 107.2° | −41.2° |
+| EKF replay, gate (robot config) | 107.2° (within 0.3° of recorded) | −41.2° |
+| EKF replay, no IMU gate | 107.2° (within 1° of gated) | −41.2° |
+| Raw gyro integral | 107.1° | −40.9° |
+| Wheel model (`/odom_raw`) | 9.2° | −1.8° |
+
+Result: the gate is not the cause; nothing changed on the robot. The raw gyro picks up an offset equal to minus the
+true turn rate during slow steady turns (automatic zero-rate calibration upstream of ROS; firmware or
+`Rosmaster_Lib`, not confirmed). First no-gate attempt discarded: the gated run's EKF node was still running and
+published into it (cleanup fixed in the script).
+
 ## 2026-12-01: live sensor and SLAM diagnostics at the university (robot; run by Claude)
 
 **Diagnostics, not project data.** Robot static in a university room, on its hotspot (5 GHz ch 36),
