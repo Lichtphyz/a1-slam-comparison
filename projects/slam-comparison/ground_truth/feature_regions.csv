@@ -1,7 +1,7 @@
 feature,wall,x0,x1,y0,y1,notes
 G1,a,-2.60,-2.05,0.34,0.74,"laundry wall behind W3 (line y = 0.54, 1.5 tiles left of S, the obstacle's left edge)"
 G1,b,1.95,2.50,0.45,0.74,far wall beyond W1; stops short of the ~17 cm jog in that wall at y = 0.35
-G2,a,-0.50,0.70,1.10,1.65,"cabinet front (line x = 0.722, 2 tiles ahead of S; the cabinet ends just past it)"
+G2,a,0.16,0.74,1.10,1.65,"cabinet front, its whole 58.5 cm (doors 54 cm flush, frame <1 cm back for 4.5 cm more); line x = 0.722 is near its end"
 G2,b,0.40,1.00,-0.50,-0.30,face of the wall section right of the door (sticks out ~0.2 m from the wall behind it)
 G3,a,0.98,1.90,1.70,2.20,"left wall past the cabinet (line x = 1.083, 3 tiles ahead of S; room's widest point)"
 G3,b,0.90,1.30,-0.50,-0.30,"same wall section face, at the same line"

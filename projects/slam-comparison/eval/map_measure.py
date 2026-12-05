@@ -13,7 +13,8 @@ that contains that wall's occupied cells on the maps. For every bag and config:
      map is measured where the room was. Features without a line fall back to the separation of the
      two wall lines along their mean normal (between the centroids). The angle between the two lines
      is reported as a check on the map's local distortion. A fit whose crossing with the laser line falls
-     outside its box (+/-10 cm) is not that wall (fragmented maps, mostly C) and counts as no fit.
+     outside its box (+/-10 cm) is not that wall (fragmented maps, mostly C), and one more than 10 cm past
+     the wall's occupied cells would be an extrapolation; both count as no fit.
 Output: <eval>/<bag>/summary/map_features.csv (map - measured = error_m) (+ map_features.png, the maps in S's frame with
 the boxes and fitted lines, to check that each box holds the wall it should), and
 <eval>/map_features_all.csv. The measured (tape/laser) distances come from ground_truth/
@@ -107,6 +108,14 @@ def in_box(p, r, margin=0.10):
     return x0 - margin <= p[0] <= x1 + margin and y0 - margin <= p[1] <= y1 + margin
 
 
+def on_cells(p, fit, cells, margin=0.10):
+    """Does point p on a fitted wall lie within its occupied cells' extent along the wall, give or take margin?
+    (no extrapolating a wall the map only holds part of to the laser line)"""
+    c, d, _ = fit
+    t = (cells - c) @ d
+    return t.min() - margin <= (p - c) @ d <= t.max() + margin
+
+
 def feature_line(row):
     """The laser line of a features.csv row, or None."""
     if row and row.get('line_axis') and row.get('line_value_m'):
@@ -156,8 +165,9 @@ def main():
                 err = ''
                 if a and b:
                     d, pa, pb = feature_dist(a, b, feature_line(gt))
-                    if not (in_box(pa, walls['a']) and in_box(pb, walls['b'])):
-                        a = b = None      # the fitted wall crosses the laser line outside its box: not a wall
+                    if not (in_box(pa, walls['a']) and in_box(pb, walls['b'])
+                            and on_cells(pa, a, got['a']) and on_cells(pb, b, got['b'])):
+                        a = b = None      # crossing outside the box (not that wall) or beyond the mapped cells
                 if a and b:
                     dist = f'{d:.3f}'
                     ang = f'{math.degrees(math.acos(min(1.0, abs(a[1] @ b[1])))):.1f}'
