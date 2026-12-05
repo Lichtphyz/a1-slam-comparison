@@ -299,6 +299,11 @@ the goals (copy that output into the run log).
 
 Per run (robot terminals, after Robot Bringup):
 ```bash
+# 0. checks: clock (no RTC: after a reboot without NTP it starts at 1970) and camera
+date
+ros2 topic hz /ascamera_hp60c/camera_publisher/rgb0/image   # ~24 Hz; 0 Hz or "not published" = camera
+#    driver stalled (Camera window: Ctrl-C, relaunch) or the camera dropped off USB (not in lsusb:
+#    reseat the cable / power cycle). Without it D's rtabmap never starts: no map frame, Nav2 waits
 # SLAM, B1 (as in the bring-up sequence above), or D: same two nodes with the D params + camera remaps
 CAM=/ascamera_hp60c/camera_publisher
 P=~/a1-robotics-ws/src/a1_slam/config/D_rtabmap_icp_rgbd.yaml
