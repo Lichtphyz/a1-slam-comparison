@@ -1,7 +1,7 @@
-feature,description,distance_m,height_m,measured_how,notes
-F1,hallway width,,0.17,,
-F2,laundry room length,,0.17,,
-F3,laundry room width,,0.17,,
-F4,loop obstacle length,,,,
-F5,loop obstacle width,,,,
-F6,cabinet to wall,,0.17,,
+feature,description,line_axis,line_value_m,distance_m,height_m,measured_how,notes
+G1,laundry room length,y,0.542,4.450,0.17,"laser meter, 2026-12-05","wall behind W3 to the far wall, 1.5 tiles left of S (obstacle's left edge)"
+G2,laundry room width at the cabinet,x,0.722,1.703,0.17,"laser meter, 2026-12-05","cabinet front to the face of the wall section right of the door, 2 tiles ahead of S, square to G1; the cabinet ends just past this line"
+G3,laundry room width at its widest,x,1.083,2.318,0.17,"laser meter, 2026-12-05","wall to wall, 3 tiles ahead of S"
+G4,laundry room width at W3,x,-1.444,2.325,0.17,"laser meter, 2026-12-05","wall to wall through W3, 4 tiles behind S, square to G1; right side is the washer and dryer (curved fronts, a few cm of variation along x away from this line)"
+G5,loop obstacle width,x,-0.10,0.250,0.17,"laser meter, 2026-12-05","the object itself near its middle; +/-1 cm, the canopy bag is not uniform"
+G6,hallway width,y,-0.903,1.397,0.17,"laser meter, 2026-12-05","wall to wall, just inside the doorway, 1.5 tiles left of H1; a 1 cm deep horizontal groove in the wall at 18-19 cm, just above the lidar plane, may make the lidar read up to ~1 cm long"

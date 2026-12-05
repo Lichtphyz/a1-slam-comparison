@@ -11,7 +11,8 @@ Read by the metric step.
 - `objects.csv`: course objects (loop obstacle) as approximate tile-grid rectangles.
 - `plot_course.py` → `course.png`: the marks on the tile grid (draft of figure F3).
 - `plot_layout.py` → `course_layout.png`: approximate walls, furniture and doors around the course (simple + detailed; ±0.5 tile, from photos). For diagrams, not ground truth.
-- `features.csv`: map-geometry distances (measured at the lidar height, ~17 cm, where it applies).
+- `features.csv`: map-geometry distances G1–G6, laser meter at the lidar height (~17 cm), 2026-12-05. `line_axis`/`line_value_m` = the tile line the reading was taken on, in S's frame ('x', v: a line along y at x = v; 'y', v: a line along x at y = v); the map distance is taken on the same line.
+- `feature_regions.csv`: per feature, a box around each of the two surfaces (wall a, wall b) that holds their occupied cells on the maps (read by `eval/map_measure.py`; `eval/feature_plan.py` draws them on a map).
 - `setup.csv`: tile pitch, survey check distances (all within 2 mm of the grid), pointer offset.
 - `make_targets.py` → `waypoint_targets.pdf`: printable 8 × 8 cm waypoint targets (S, W1–W3, H1, H2 + 2 blanks; print at 100%, check the 10 cm bar). The printed set used on 2026-12-03.
 - `make_stop_sheet.py` → `stop_sheet.pdf`: printable stop sheet (R-A and R-B ×3, stops and marks pre-filled; shaded cells normally empty).
