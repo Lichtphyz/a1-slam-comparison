@@ -25,3 +25,15 @@ Read by the metric step.
   front > rear means the nose is turned LEFT (positive yaw). 1 mm ≈ 0.3°. The robot is placed flush on S at the
   start of every take, so the first S stop needs no readings.
   Transcribed from the scanned sheets (`/data/eval/stop_sheets_AB.pdf`, `stop_sheets_FT.pdf`; not in git) on 2026-12-04. Values above 3 in `ring_cm` (fast-turn bags) were measured with a ruler from the cross centre: distance in cm, reliable to about ±1 cm.
+- `make_nav_sheet.py` → `nav_sheet.pdf`: printable nav trial sheet (B1 and D, 2 runs each).
+- `nav_trials.csv`: one row per nav goal (H2, W3, S; H1 was pass-through, no reading) for
+  NAV_D_1, NAV_B1_1, NAV_D_2, NAV_B1_2. `reached` = Nav2 success with no intervention; `contact` =
+  towers touched on the way to that goal; `dx_cm`/`dy_cm` = tape, pointer minus mark, along S heading /
+  left, in the course (S) frame like every target sheet, not the robot's frame; `goal_yaw_deg` = the goal's
+  heading (the car arrives driving that way: H2, W3 at −90°, S at 0°); `along_cm` = the same offset along the
+  direction of travel (**− = stopped short**, + = past the mark), `left_cm` = to the left of it, `err_cm` =
+  distance from the mark (at W3 the robot often arrived from other directions or after correction
+  manoeuvres, so its `along_cm`/`left_cm` split is unreliable; use `err_cm` there); `time_s` = time to that goal from `nav_send_goals_20261204.txt`. Transcribed from the scanned
+  sheet (`/data/eval/stop_sheets_Nav.pdf`, not in git) on 2026-12-05. On the sheet the two D blocks were
+  relabelled by hand (the first block is D run 2, 3 towers); the CSV follows the corrected labels. The
+  low-barrier runs NAV_D_3 to D_5 were not measured on the sheet.

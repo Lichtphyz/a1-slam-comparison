@@ -68,7 +68,7 @@ Protocol: decisions.md 2026-12-04 (nav trials) and `docs/navigation.md` ("SLAM-c
 M2 stack (`stack:=hybrid`); fresh live SLAM per run, started with the robot placed on S (carried, not
 driven, from D_1 on); goals `send_goals.py --marks H1:-90 H2:-90 W3:-90 S:0 --wait --pass-through H1`
 (full output per run: `ground_truth/nav_send_goals_20261204.txt`); tape dx/dy at H2, W3, S on the nav sheet
-(`ground_truth/nav_sheet.pdf`, scan to come → `ground_truth/nav_trials.csv`). Robot on the travel router;
+(`ground_truth/nav_sheet.pdf`; transcribed 12-05 to `ground_truth/nav_trials.csv`). Robot on the travel router;
 from 0c on run over plain ssh with the long-running nodes detached (`setsid nohup`), no remote desktop.
 Bags: no camera images; costmaps recorded from D_1 on. Copied to the PC (`data/bags/`, RTAB-Map
 databases in `data/rtabmap/`, node logs in `data/bags/nav_logs_20261204/`) over the travel router, md5 checked.
