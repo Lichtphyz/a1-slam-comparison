@@ -1,0 +1,7 @@
+feature,description,distance_m,height_m,measured_how,notes
+F1,hallway width,,0.17,,
+F2,laundry room length,,0.17,,
+F3,laundry room width,,0.17,,
+F4,loop obstacle length,,,,
+F5,loop obstacle width,,,,
+F6,cabinet to wall,,0.17,,

@@ -19,6 +19,29 @@ One row per recorded run. Bags live in `~/Projects/a1/data/` (sibling of this re
 - Conditions: warm artificial light, many sources. Charger not connected.
 - Copied to laptop: `~/Projects/a1/data/bags/static_wall_20261120_1953/`.
 
+## 2026-12-04: final course bags R-A and R-B (laundry room + hallway)
+
+Course, marks and protocol: `deliverables.md` (Course and protocol), `ground_truth/`
+(marks on the 0.361 m tile grid, survey checks within 2 mm, pointer 0.133 m ahead of
+`base_footprint`, stop sheets in `stops.csv`; scans of the sheets: `data/eval/stop_sheets_AB.pdf`).
+Recorded by the user, teleop, low gear; robot repo at `9f17980` (main), fixed EKF (wheel-speed
+gate off, `/odom` 30 Hz), joystick `xspeed_limit` 0.6. Obstacle: canopy bag with an item stacked
+on top (~0.45 m, ends 0.23 m). Doors: laundry↔hallway fully open against the top wall, others
+shut (**except RA_1: a door near W1 open**, visible on all maps). Operator mostly behind the
+obstacle in R-A; in R-B in the hallway (on the steps where possible), mostly still while the
+robot drives, moving during stops. Robot placed flush on S at every start. All bags: 16 topics,
+camera 24.5–24.7 Hz, `/odom` 30.0 Hz, `/scan` 10.0 Hz, `/tf_static` 4 messages (checked with
+`ros2 bag info`). Copied to the PC with md5 checks; R-A also on the USB drive (R-B USB pending: space).
+
+| Run ID | Date | Scenario | Route | Bag file | Git commit | Notes |
+|---|---|---|---|---|---|---|
+| RA_1 | 2026-12-04 10:27 | Final course | R-A: S→W1→W2→W3→S, one CCW lap | `RA_1_20261204_1027` (7.7 GiB, 218.7 s) | `9f17980` | Door near W1 open (this take only). W3: stopped, reversed, re-parked. Battery 12.5 V before |
+| RA_2 | 2026-12-04 10:34 | Final course | R-A | `RA_2_20261204_1034` (9.0 GiB, 254.2 s) | `9f17980` | W1 heading ~10° off |
+| RA_3 | 2026-12-04 10:42 | Final course | R-A | `RA_3_20261204_1042` (7.9 GiB, 223.7 s) | `9f17980` | W1 and W2 small reverse to re-park; W3 off to one side (ring 2) |
+| RB_1 | 2026-12-04 11:00 | Final course | R-B: S→H1→H2→3-pt turn→H1→W1→W2→W3→S | `RB_1_20261204_1100` (13.0 GiB, 366.5 s) | `9f17980` | Battery 12.1 V before, 12.0 after |
+| RB_2 | 2026-12-04 11:10 | Final course | R-B | `RB_2_20261204_1110` (16.3 GiB, 459.7 s) | `9f17980` | Operator walked behind the robot near H1; on the steps at H2 |
+| RB_3 | 2026-12-04 11:21 | Final course | R-B | `RB_3_20261204_1121` (14.7 GiB, 414.6 s) | `9f17980` | Front-right wheel locked (scrubbed) in the right turn into the hallway, rear wheels kept driving (wheel speed from the rear motor encoder, yaw from the IMU, so little effect expected); 3-point turn the other way; W3 turn too tight. Battery 11.8 V after → charged |
+
 ## 2026-11-21: mock-up driving bags
 
 Common to all rows below unless noted: Yahboom factory stack via Robot Bringup (IMU axis patch,

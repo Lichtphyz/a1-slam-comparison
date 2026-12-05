@@ -61,3 +61,43 @@ projects/slam-comparison/eval/summarize.py /data/eval/<bag>                  # r
   report "lost"); those cells show —.
 - Map frames differ per config (each starts at the robot's start pose). Metrics against the
   taped layout need a 2-D alignment per run (the metric step).
+
+## Metric input (`metric_input.py`)
+
+`python3 eval/metric_input.py [EVAL_ROOT] [BAG...]` joins each bag's `summary/stops.csv` with the
+ground truth (`../ground_truth/`: marks, pointer offset, stop sheets) and writes
+`summary/metric_input.csv` per bag plus `EVAL_ROOT/metric_input_all.csv`: one row per waypoint
+visit with the surveyed mark (S frame, pointer position), the sheet readings and every config's
+base_footprint pose. Waypoint stops are those >= 8 s (plus the start); each is assigned to the
+nearest mark by odometry, repeats on one mark keep the last, and the sequence must equal the stop
+sheet or the bag is reported as a mismatch. No alignment or error math: that is the metric step.
+
+## Map geometry (`map_measure.py`)
+
+`python3 eval/map_measure.py [EVAL_ROOT] [BAG...]` measures each feature in
+`../ground_truth/feature_regions.csv` (two boxes per feature, one per wall, in S's frame: x = S
+heading, y = left, m) on every config's map: the map is moved into S's frame with that config's
+pose at the start stop (from `metric_input.csv`, so run that first), each box's occupied cells get
+a line fit, and the distance between the two lines is reported with the angle between them (a
+large angle = the box caught a corner or clutter). Writes `summary/map_features.csv` and
+`summary/map_features.png` (maps in S's frame with the boxes and fits, to place and check the
+boxes) per bag, plus `EVAL_ROOT/map_features_all.csv`; the measured distances from
+`ground_truth/features.csv` are copied alongside. No error math. The boxes shipped on 2026-12-04
+are placeholders from the approximate layout. R-A maps contain no hallway (F1 is R-B only).
+
+## Aggregation (`aggregate.py`)
+
+`python3 eval/aggregate.py [EVAL_ROOT] [ROUTE...]` combines the takes of each route (bag-name
+prefix RA, RB, ...) into `EVAL_ROOT/aggregate/T2.md` / `T2.csv` (per route and config: mean
+(min–max) over the takes) and `per_take.csv`. Pipeline stats come from each bag's
+`summary/table.csv`; the metric columns from an optional `EVAL_ROOT/metrics.csv` written by the
+metric step, one row per bag and config:
+`bag,config,waypoint_err_cm,return_err_cm,return_err_deg,map_dim_err_pct` (config = odom, A, B1, C, D).
+
+## Turn-rate figure (`fig_turns.py`, F7 draft)
+
+`python3 eval/fig_turns.py EVAL_ROOT/<bag>` plots the yaw rate (from the bag odometry heading =
+IMU yaw) against C's visual-odometry inliers, shading frames with < 15 inliers or lost and the
+waypoint stops; writes `summary/turns.png` and `summary/turns.csv` (per C frame: yaw rate,
+inliers, lost) for the analysis. Meant for the fast-turn bag; works on any bag that ran config C.
+
