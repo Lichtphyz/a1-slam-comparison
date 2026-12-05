@@ -27,7 +27,7 @@ projects/slam-comparison/eval/summarize.py /data/eval/<bag>                  # r
 | File | Content |
 |---|---|
 | `traj.csv` | `t, map_x, map_y, map_yaw, odom_x, odom_y, odom_yaw`: the config's live estimate `map → base_footprint` and the bag's EKF `odom → base_footprint`, sampled at 20 Hz sim time (`src/a1_slam/scripts/pose_logger.py`). t = bag time (s) |
-| `odom_info.csv` | RTAB-Map configs: one row per odometry update: `t, lost, inliers, matches, features, time_s` |
+| `odom_info.csv` | RTAB-Map configs: one row per odometry update: `t, lost, inliers, matches, features, time_s`, and from 2026-12-04 `icp_inliers_ratio, icp_structural_complexity, icp_correspondences` (lidar ICP odometry quality, B1/D; 0 for C). Runs before that have only the first six |
 | `slam_info.csv` | RTAB-Map configs: one row per graph update: `t, ref_id, loop_closure_id, proximity_id` (>0 = closure accepted at that update) |
 | `optimized_poses.txt` | RTAB-Map configs: final optimized graph poses after the whole bag (TUM format: `stamp x y z qx qy qz qw`, ROS frame), evo-compatible. Sparse (one per graph node) |
 | `cpu.csv` | `wall_t, n_procs, cpu_pct, rss_mb` of the config's processes, once per second (`proc_monitor.py`; 100 % = one core) |
