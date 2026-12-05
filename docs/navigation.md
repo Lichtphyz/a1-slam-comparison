@@ -340,6 +340,9 @@ right behind S. Bag + photos: recovery `ClearEntireCostmap` erased barrier marks
 could not re-see, and the 2D depth layer's clearing rays to taller things behind a low barrier erased the barrier
 itself. Changed after the trials: depth layer = `VoxelLayer` (3D clearing; `sensors_both/depth.yaml`), BT clears =
 `ClearCostmapExceptRegion` 1.5 m (keeps marks near the robot). Re-run D on the same layout to verify.
+**NAV_D_4 (22:32, VoxelLayer):** phantom marks at the robot's nose from the start (3D clearing never removes
+low depth noise: the rays pass above it), "collision ahead" ×53, H1 and H2 failed; the back-up recovery reversed
+into the barrier behind S (no low-obstacle sensing to the rear). Depth layer back to 2D; the 1.5 m recovery clear stays.
 
 At each goal: tape dx/dy of the pointer from the mark on the sheet, even when Nav2 reports success
 (it stops anywhere within 15 cm). D live on the Jetson has not been run before 12-04: check
