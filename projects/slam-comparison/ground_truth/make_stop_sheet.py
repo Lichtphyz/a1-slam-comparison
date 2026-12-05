@@ -21,6 +21,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROUTES = {
     "R-A": ["S", "W1", "W2", "W3", "S"],
     "R-B": ["S", "H1", "H2", "H1", "W1", "W2", "W3", "S"],
+    "TW": ["S", "W1", "W2", "W3", "W1", "W2", "W3", "S"],   # tower loop: R-A twice, no S stop between
 }
 TAKES = 3
 SPARE = 1  # blank rows per block for unplanned stops
