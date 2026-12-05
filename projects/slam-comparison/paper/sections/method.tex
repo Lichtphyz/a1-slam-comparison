@@ -78,13 +78,23 @@ global heading offset. The \emph{return-to-start} error compares the final pose 
 start pose, against the parking offset read on the final stop. An odometry-only row, the
 filtered wheel/IMU odometry with no SLAM, shows what SLAM adds.
 
+The maps themselves are checked against six distances measured with a laser meter
+(\SI{\pm3}{mm}) at the lidar's height: the room's length, its width at three places, the
+hallway's width and the loop obstacle's width. Each reading was taken along a line of the
+tile grid. In each map, placed in the start mark's frame by that configuration's own start
+pose, a straight line is fitted to the occupied cells of each of the two surfaces, and the map
+distance is taken between the points where the laser's line crosses the two fits. A fit that
+crosses the line outside its surface's region, or more than \SI{10}{cm} beyond its occupied
+cells, counts as missing.
+
 \subsection{Additional drives}
 Three further sets of drives target specific questions. \emph{Low obstacles:} seven
 \SI{7}{cm} $\times$ \SI{7}{cm} towers, \SIrange{3.5}{24.5}{cm} tall, were placed in a row and driven around
 (a two-lap loop) and approached head-on; we count which towers appear in each configuration's
 final map. \emph{Fast turns:} four laps of route R-A at increasing speed, from a crawl to the
 fastest the course allows, test how tracking holds up as the yaw rate rises. \emph{Compute:} one
-earlier drive was replayed on the Jetson itself to measure CPU, memory and update rate.
+earlier drive was replayed on the Jetson itself to measure each configuration's CPU, memory and
+update rate, and the whole robot's load was logged once per second during the navigation trials.
 
 \subsection{Navigation trials}
 To test whether the sensing difference matters for a task, configurations B and D were run
@@ -95,9 +105,10 @@ Pursuit~\cite{macenski2023rpp} with reversing allowed. Obstacle sensing matches 
 configuration: B's costmap uses the lidar only, D's uses the lidar and the depth camera as
 separate layers. Each run starts a fresh map with the robot parked on S and drives
 S$\rightarrow$H1$\rightarrow$H2$\rightarrow$W3$\rightarrow$S with the row of towers on the
-path. Runs alternated D, B, D, B. For each goal we record success (reached with no
-intervention and no contact), contacts with obstacles, time, and the offset of the stopped
-pointer from the goal mark.
+path. Runs alternated D, B, D, B. A goal counts as reached when the estimated pose is within Nav2's \SI{15}{cm} goal tolerance.
+For each goal we record success (reached with no intervention and no contact), contacts with
+obstacles, time, and the offset of the stopped pointer from the goal mark, read with a tape on
+the floor target.
 
-\note{A short sentence on the run-time environment (ROS~2 Humble in Docker on the desktop,
-RTAB-Map 0.23.13 there vs 0.21.10 on the Jetson) could go here or in Limitations.}
+The replays ran under ROS~2 Humble in a Docker container on a desktop computer with RTAB-Map
+0.23.13; the robot runs RTAB-Map 0.21.10 and slam\_toolbox 2.6.10 from the Ubuntu packages.

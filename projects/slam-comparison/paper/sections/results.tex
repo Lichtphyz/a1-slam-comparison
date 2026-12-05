@@ -1,8 +1,9 @@
 \section{Results}
 \label{sec:results}
 
-\note{Order follows the headline findings in outline.md. Numbers below are drafts from the
-notebooks (12-05); regenerate the tables from \texttt{eval/} at the freeze.}
+\note{Numbers are from the eval outputs on 12-05 (\texttt{data/eval/aggregate/T2.md},
+\texttt{map\_features\_all.csv}, \texttt{nav/nav\_t4.md}, \texttt{compute/t3.md}, the tower and fast-turn
+notebooks); regenerate the tables from \texttt{eval/} at the freeze.}
 
 \subsection{Mapping accuracy}
 
@@ -18,20 +19,62 @@ notebooks (12-05); regenerate the tables from \texttt{eval/} at the freeze.}
     \cmidrule(lr){2-3}\cmidrule(l){4-5}
     Config & Waypoint & Return & Waypoint & Return \\
     \midrule
-    Odometry only & 18.3 (12.7--22.5) & 9.0 & 25.9 (23.3--30.8) & 34.1 \\
+    Odometry only & 18.3 (12.7--22.5) & 9.0 & 25.9 (23.3--30.9) & 34.1 \\
     A slam\_toolbox & 2.4 (1.8--3.2) & 1.6 & 7.0 (4.9--10.2) & 1.2 \\
-    B RTAB lidar & 2.5 (2.2--2.7) & 0.7 & 3.9 (3.0--4.7) & 0.5 \\
+    B RTAB lidar & 2.5 (2.2--2.7) & 0.7 & 3.9 (3.0--4.8) & 0.5 \\
     C RTAB RGB-D & 101 (48--133) & 2.1$^{*}$ & 312 (240--447) & --- \\
-    D RTAB fused & 2.4 (2.2--2.7) & 0.3 & 3.9 (2.3--5.0) & 0.2 \\
+    D RTAB fused & 2.4 (2.2--2.6) & 0.3 & 3.9 (2.3--5.0) & 0.2 \\
     \bottomrule
   \end{tabular}\\[2pt]
   \footnotesize $^{*}$One take; C had no pose at the end of the others.
 \end{table}
 
-\note{Findings 1--2: lidar sets the accuracy; B and D at the $\sim$2~cm floor on R-A; D = B because
-its motion comes from lidar ICP. Anchored vs best-fit: A on R-B has the right shape but a heading
-offset (best-fit 2.0 vs anchored 7.0~cm). Decide whether to add the best-fit column, the max, and
-map-geometry error (not computed yet).}
+Lidar sets the accuracy (Table~\ref{tab:accuracy}). On the room loop R-A, A, B and D all
+place the waypoints within \SIrange{2.4}{2.5}{cm} RMS, at the \SI{2}{cm} floor of the ground
+truth, against \SI{18.3}{cm} for the odometry they all start from. On R-B, which visits the
+room only after the hallway, B and D stay at \SI{3.9}{cm} while A rises to \SI{7.0}{cm}. A's
+trajectory still has the right shape (best-fit RMSE \SI{2.0}{cm}, against \SI{1.3}{cm} and
+\SI{1.4}{cm} for B and D) but carries a heading offset picked up in the hallway (its heading back on S is
+\SIrange{1}{4}{\degree} off), which the anchored error counts and the best-fit error removes. All three lidar
+configurations park within \SI{1.6}{cm} of where they started; odometry alone misses by
+\SIrange{9}{34}{cm}.
+
+Fusion adds the camera without costing accuracy: D matches B on every route and metric,
+because D takes its motion from the same lidar ICP and uses the camera only for the map and
+loop closures. Camera-only C is an order of magnitude worse (\SI{101}{cm} on R-A,
+\SI{312}{cm} on R-B); Section~\ref{sec:res-camera} shows why.
+
+\begin{table}[t]
+  \centering
+  \caption{Map geometry: map distance minus laser-measured distance at six room and hallway
+  features, over all six R-A and R-B takes (27 wall-to-wall features per configuration, the
+  obstacle's width separately), in cm.}
+  \label{tab:geometry}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lrrrrr@{}}
+    \toprule
+    & \multicolumn{4}{c}{Walls} & Obstacle \\
+    \cmidrule(lr){2-5}\cmidrule(l){6-6}
+    Config & $|$mean$|$ & Mean & Max & Fits & Mean \\
+    \midrule
+    A slam\_toolbox & 1.8 & $-1.3$ & 6.6 & 27 & $+0.6$ \\
+    B RTAB lidar & 1.4 & $0.0$ & 4.9 & 24 & $-0.2$ \\
+    C RTAB RGB-D & 12.0 & $+1.9$ & 28.7 & 8 & --- \\
+    D RTAB fused & 5.2 & $+5.0$ & 14.6 & 27 & $-2.7$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The maps' dimensions tell the same story (Table~\ref{tab:geometry}). A and B reproduce the
+room's lengths and widths to within \SIrange{1.4}{1.8}{cm} on average, below the \SI{5}{cm}
+map cell; B has no bias, and A's dimensions come out slightly small. C's maps are too fragmented to measure: only 8 of 27
+features have a wall on both sides, and those are off by up to \SI{29}{cm}. D is the
+exception among the lidar configurations: every room dimension comes out too large (26 of
+27, by \SI{5.0}{cm} on average) and the obstacle too narrow (6 of 6), so each surface sits
+about \SIrange{1}{3}{cm} further from the free space than it is. D's walls are two to three
+cells thick; our explanation is that camera depth noise adds cells behind each surface, where
+nothing clears them, while the free space in front is kept clear, so the fitted wall moves
+outward. Accuracy of the robot's pose is unaffected (Table~\ref{tab:accuracy}).
 
 \begin{figure}[t]
   \centering
@@ -42,31 +85,182 @@ map-geometry error (not computed yet).}
 \end{figure}
 
 \subsection{Why camera-only tracking fails}
-\note{Finding 3, F7: tracking weak/lost in $\sim$2\% of frames below 10$^\circ$/s, 20--29\% at
-10--60$^\circ$/s, $\sim$65\% above; error rises in steps during weak tracking (about 8$\times$ the
-rate of good tracking) and loop closures pull it back; does well only where it revisits places
-(tower loop: 80~cm RMS but back on S within 1~cm). Jagged live path (75~m vs D's 33~m).}
+\label{sec:res-camera}
+C's visual odometry depends on how fast the robot turns. In the fast-turn drives it reported
+weak or lost tracking on about 2\% of frames below \SI{10}{\degree/s}, 20--29\% between
+\SI{10}{\degree/s} and \SI{60}{\degree/s}, and about 65\% above. Its position error grows in steps
+while tracking is weak, about eight times faster than while it is good, and only a loop
+closure pulls it back. C therefore does well only where the route revisits a place: on the
+two-lap tower loop its waypoint error was \SI{80}{cm} RMS, yet it returned to S within
+\SI{1}{cm}. Its live path is jagged: \SI{75}{m} of travel on a drive that D measures as
+\SI{33}{m}. On the Jetson the problem is worse, because its visual odometry keeps up with only
+about 7 of the camera's 24 frames per second (Section~\ref{sec:res-compute}).
 
 \subsection{Low obstacles}
-\note{Finding 4, T5, F6: lidar configs map only the 21 and 24.5~cm towers; C maps 10.5--24.5~cm,
-D maps 7, 10.5, 21 and 24.5~cm. D's map loses low towers because lidar ray tracing over them
-erases the camera's marks; with ray tracing off all seven stay, but occupied cells go from 941 to
-1729 (thicker walls, 16 false cells on the driven path).}
+
+\begin{table}[t]
+  \centering
+  \caption{Towers in each configuration's final map (tower drive TW\_2; lidar plane at
+  \SI{17}{cm}).}
+  \label{tab:towers}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lccccccc@{}}
+    \toprule
+    Height (cm) & 3.5 & 7 & 10.5 & 14 & 17.5 & 21 & 24.5 \\
+    \midrule
+    A, B (lidar) & & & & & & \checkmark & \checkmark \\
+    C (RGB-D) & & & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark \\
+    D (fused) & & \checkmark & \checkmark & & & \checkmark & \checkmark \\
+    D, ray tracing off & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \placeholderfig{F6}{Tower row: photo; lidar-only grid vs D grid; height-coloured top-down view}
+  \caption{\todo{caption}}
+  \label{fig:towers}
+\end{figure}
+
+The camera sees what the lidar cannot (Table~\ref{tab:towers}, Fig.~\ref{fig:towers}). The
+lidar configurations map only the two towers that reach well above the \SI{17}{cm} scan plane;
+C maps every tower from \SI{10.5}{cm} up; D maps four of the seven. D loses towers that C
+keeps because its occupancy grid also traces the lidar's rays: a lidar beam passing over a low
+tower to the wall behind marks the tower's cells free and erases the camera's marks. With
+RTAB-Map's ray tracing switched off, D's map keeps all seven towers, but it also keeps every
+false cell: the occupied cells rise from 941 to 1729, the walls thicken, and 16 false cells
+appear on the robot's own path. Neither setting gives a map that is both complete and clean.
+
+\note{T5 check: the 17.5~cm tower is above the scan plane yet missing from A and B's final maps;
+B's live costmap did hold it in the navigation trials. One sentence on why (beam height and
+divergence, ray tracing) if confirmed.}
 
 \subsection{Dependence on odometry}
-\note{Finding 7: on the slowest fast-turn take the IMU's gyro zeroed itself during slow steady
-turns (41$^\circ$ heading error at the end); slam\_toolbox, which uses odometry as its motion prior,
-failed (197~cm) while B and D stayed at 2.5~cm. High gear raised B and D to 10--14~cm (cause not
-tested). Flag that this take's odometry and A numbers show the gyro fault.}
+The fast-turn drives also exposed a fault in the robot's IMU. At crawl speed a slow, steady
+turn has no vibration, and the gyro treats it as standing still: it subtracts the real turn
+rate as bias, and keeps the false offset until it next zeroes while the robot is not turning.
+On the slowest take this left the filtered odometry \SI{107}{\degree} off at worst and
+\SI{41}{\degree} off at the end. The fault is upstream of ROS (replaying the odometry filter with
+and without its IMU gate gives identical results), and faster driving does not trigger it.
+Every configuration received this odometry. B and D, whose lidar scan matching overrides the
+motion prior, kept their waypoint error at \SI{2.5}{cm}; slam\_toolbox, which leans on
+odometry as its prior, failed at \SI{197}{cm}. We keep this take in the results, with its
+odometry and A numbers flagged. At the other end of the speed range, lidar ICP never lost
+tracking (its inlier ratio fell from 0.76 to 0.67 above \SI{60}{\degree/s}), yet B and D rose to
+\SIrange{10}{14}{cm} on the high-gear takes; scan distortion during fast turns is a candidate
+cause we did not test.
+
+\note{Confirm the metric behind 197~cm and 2.5~cm (anchored waypoint RMSE?) before the freeze.}
 
 \subsection{Navigation}
-\note{Findings 5--6, T4, F8, F10: all 16 goals reached by both; B drove into towers below its
-scan plane in both runs, D touched none (closest 9~cm). D took 1.7--1.9$\times$ longer and drove
-23--33\% further (collision-ahead stops, about a third phantoms). Stops at the edge of the 15~cm
-goal tolerance in both (median 14.8~cm). Low-barrier runs: stock recoveries and 2D clearing rays
-erase obstacles the camera can't re-see; a near-robot clear fixed the side clips; a 3D voxel layer
-kept phantoms.}
+
+\begin{table}[t]
+  \centering
+  \caption{Navigation trials, S$\rightarrow$H1$\rightarrow$H2$\rightarrow$W3$\rightarrow$S with towers
+  on the path (run 1: all seven; run 2: 10.5, 21 and 24.5~cm).}
+  \label{tab:nav}
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{@{}lccccc@{}}
+    \toprule
+    Run & Goals & Towers hit & Time (s) & Path (m) & Stops$^{*}$ \\
+    \midrule
+    B run 1 & 4/4 & 4 & 95 & 12.6 & 0 \\
+    D run 1 & 4/4 & 0 & 184 & 16.8 & 37 \\
+    B run 2 & 4/4 & 1 & 89 & 12.3 & 0 \\
+    D run 2 & 4/4 & 0 & 154 & 15.2 & 68 \\
+    \bottomrule
+  \end{tabular}\\[2pt]
+  \footnotesize $^{*}$``Collision ahead'' stops by the controller.
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \placeholderfig{F8}{Global costmaps with plan and driven path at the tower row, B vs D, both
+  layouts}
+  \caption{\todo{caption}}
+  \label{fig:nav}
+\end{figure}
+
+At the task level, fusion avoids low obstacles (Table~\ref{tab:nav}). Both configurations
+reached all 16 goals, but B drove into towers below its scan plane in both runs: through the
+four lowest towers in run 1, and into the \SI{10.5}{cm} tower in run 2. D touched none; its
+closest pass was \SI{9}{cm}. A footprint check on the recorded poses reproduces the contacts
+noted by hand. The costmaps show why (Fig.~\ref{fig:nav}): in B's, the row is only the towers
+the lidar sees and the plan runs through the rest; in D's, the whole row is one inflated block
+and the plan goes beside it.
+
+Seeing more has a price. D took 1.7--1.9 times as long and drove 23--33\% further, mostly
+because its controller stopped for obstacles ahead 37 and 68 times, called 11 and 14 costmap
+clears and backed up 1 and 2 times; B did none of these. Classifying the obstacle cells ahead of the robot at each stop against the final map and the
+towers, 45 of 106 stops were for real walls, furniture or towers, 32 (about a third) for
+phantoms from depth noise, and 29 had no lethal cell in the strip ahead at all. The Nav2 controller missed its \SI{10}{Hz} cycle about
+3.5 times per second in all four runs, so this is a cost of the robot, not of D.
+
+Neither configuration stops precisely: the stopped pointer was \SIrange{7}{21}{cm} from the
+goal mark (median \SI{14.8}{cm}), at the edge of Nav2's \SI{15}{cm} goal tolerance, and mostly
+short along the direction of travel. Nav2 declares success as soon as its estimated pose enters
+the tolerance circle, which an approaching car enters from behind; localization error adds the
+rest. Stop distance therefore measures the tolerance plus localization error, not the
+controller's precision, and does not separate B from D.
+
+\begin{figure}[t]
+  \centering
+  \placeholderfig{F10}{Low barrier behind S before and after run D\_3; global costmap on the
+  return to S: marked, then erased (D\_3), kept (D\_5)}
+  \caption{\todo{caption}}
+  \label{fig:barriers}
+\end{figure}
+
+A further three runs asked whether D's success was a lucky path, with low barriers (all over
+\SI{7}{cm}, under the lidar plane) placed on its earlier routes (Fig.~\ref{fig:barriers}). With
+the trial configuration, D reached all four goals but clipped two barriers and drove through a
+third. Seeing a low obstacle is not the same as remembering it. Nav2's stock recovery clears
+the whole costmap, and the forward-facing camera, with its narrow view and minimum range, cannot
+re-see a barrier beside or just in front of the robot. A 2D costmap layer's clearing rays toward
+anything taller behind a low barrier also erase the barrier's own cells, the same mechanism
+that removes low towers from D's map. Keeping a \SI{1.5}{m} square around the robot through
+recovery clears fixed the side clips: on the next run D went around the barrier behind S. It
+still nosed into a barrier marked only as isolated cells next to a goal, because Regulated
+Pure Pursuit stops only for lethal cells and a gap between two marks looks free. A 3D voxel
+layer, which stops rays passing over low obstacles from clearing them, failed for the opposite
+reason: low depth noise just ahead of the robot was never cleared, and two phantom obstacles at
+its nose stopped it from the first second.
 
 \subsection{Onboard compute}
-\note{T3: Jetson replay of an earlier drive (V04): CPU per config A 7\%, B 43\%, C 85\%, D 63\% of
-one core; C's visual odometry at 7.4~Hz vs 10~Hz for B and D. Final-bag run optional.}
+\label{sec:res-compute}
+
+\begin{table}[t]
+  \centering
+  \caption{Onboard compute on the Jetson Orin Nano Super (6 cores). Top: the SLAM node alone,
+  replaying an earlier drive (CPU in \% of one core). Bottom: the whole robot during the
+  navigation trials (bringup, SLAM, Nav2, bag recording; CPU in \% of all six cores), while a
+  goal was active.}
+  \label{tab:compute}
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+    SLAM alone & CPU mean & Peak & RAM & Rate \\
+    \midrule
+    A & 7\% & 35\% & 56~MB & --- \\
+    B & 43\% & 206\% & 387~MB & 10.0~Hz \\
+    C & 85\% & 204\% & 591~MB & 7.4~Hz \\
+    D & 63\% & 221\% & 545~MB & 10.0~Hz \\
+    \midrule
+    Whole robot & CPU mean & Cores & RAM & Power \\
+    \midrule
+    B (2 runs) & 44--45\% & 2.6--2.7 & 2.6~GB & 6.0~W \\
+    D (2 runs) & 55--56\% & 3.3--3.4 & 2.8~GB & 6.9~W \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+All four configurations fit on the robot's computer (Table~\ref{tab:compute}). Replayed on the
+Jetson, the RTAB-Map configurations use under one core on average, with peaks near two;
+slam\_toolbox uses a fraction of that. Only C falls behind: its visual odometry needs about
+\SI{66}{ms} per frame, yet it processes only 7.4 of the camera's 24 frames per second (it
+managed 23.4 on the desktop), and it loses track on 7.3\% of frames against 3.4\% on the
+desktop. While navigating, the whole robot with D used 55--56\% of its six cores against
+44--45\% with B (about 0.7 of a core more), \SI{0.2}{GB} more memory and \SI{0.9}{W} more power,
+and left more than two cores idle. No core was saturated: the busiest averaged about 60\%. The
+missed controller cycles therefore do not come from a lack of CPU.

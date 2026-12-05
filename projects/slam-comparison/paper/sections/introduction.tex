@@ -23,13 +23,15 @@ The contributions are:
   \item A controlled comparison on real hardware: every configuration replays the same
         recorded sensor data with the same wheel/IMU odometry, so only the SLAM algorithm and
         its exteroceptive sensors differ.
-  \item Waypoint and return-to-start accuracy against a surveyed floor course, without motion
-        capture, with a measurement floor of about \SI{2}{cm}.
+  \item Waypoint, return-to-start and map-dimension accuracy against a surveyed floor course
+        and laser-measured room dimensions, without motion capture, with a measurement floor of
+        about \SI{2}{cm}.
   \item A measured height threshold for obstacle detection: which obstacle heights each
         configuration puts in its map.
   \item A task-level test: navigation success, contacts and time with lidar-only versus fused
         perception, and what it takes for a costmap to remember low obstacles a forward-facing
         camera can no longer see.
+  \item The onboard cost of each configuration on an embedded computer.
 \end{itemize}
 
 \note{Related work: one short paragraph here or folded into the paragraphs above. Candidates in
