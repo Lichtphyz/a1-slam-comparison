@@ -216,7 +216,9 @@ def main():
         z, info = data[bag][0], data[bag][1]
         k = np.array(['collision ahead' in str(m) for m in z['log_msg']])
         for t in z['log_t'][k]:
-            leg = next((g['mark'] for g in info['goals'] if g['t0'] <= t <= g['t1']), '-')
+            leg = next((g['mark'] for g in info['goals'] if g['t0'] <= t <= g['t1']), None)
+            if leg is None:     # between goal legs: T4 counts only warnings inside a leg, so skip it here too
+                continue
             coll.append(dict(bag=bag, config=cfg, run=run, t_s=round(t - info['goals'][0]['t0'], 1), leg=leg,
                              kind=collision_kind(z, info, t, tw_all, TOWERS_IN[layout])))
     coll = pd.DataFrame(coll)
