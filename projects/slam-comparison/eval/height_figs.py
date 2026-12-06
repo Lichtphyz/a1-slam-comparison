@@ -3,6 +3,7 @@
 Inputs (exported with rtabmap-export from the replay databases, --opt 2 = the saved optimized poses):
   ~/Projects/a1/data/eval/heightfig/<run>_<cfg>_cloud.ply   (decimation 2, voxel 1 cm, range <= 3 m)
   ~/Projects/a1/data/eval/heightfig/TW_S1_D_{rgb,depth}/<node>.{jpg,png}, <run>_D_camera_poses.txt
+--paper: print-size F6 (full IEEE page width) -> ~/Projects/a1/data/eval/figs/f6_towers.png
 Height = z in the RTAB-Map map frame (origin = base_footprint at the first pose, Reg/Force3DoF: floor at z ~ 0).
 """
 import os, sys
@@ -22,7 +23,7 @@ from map_measure import load_map, to_s_frame
 DATA = os.path.expanduser('~/Projects/a1/data/eval')
 HF = f'{DATA}/heightfig'
 GT = f'{EVAL}/../ground_truth'
-OUT = sys.argv[1] if len(sys.argv) > 1 else HF
+OUT = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] != '--paper' else HF
 TW2, TWS1 = 'TW_2_20261204_1731', 'TW_S1_20261204_1720'
 TILE, LIDAR_H = 0.361, 0.170
 FLOOR = 0.02          # points below this are floor (shown grey)
@@ -137,7 +138,8 @@ def fig_topdown(c_db_dir, c_label):
     plt.close(fig)
 
 
-def fig_camera(node=22):
+def camera_overlay(node=22):
+    """Colour image, depth, inferred height per pixel and the dimmed height overlay for one TW_S1 D node."""
     rgb = np.asarray(Image.open(f'{HF}/TW_S1_D_rgb/{node}.jpg').convert('RGB')).astype(float) / 255
     depth = np.asarray(Image.open(f'{HF}/TW_S1_D_depth/{node}.png')).astype(float) / 1000.0   # mm -> m
     H, W = depth.shape
@@ -160,6 +162,11 @@ def fig_camera(node=22):
     col = CMAP(np.clip(hgt / HMAX, 0, 1))[..., :3]
     m &= hgt <= CEIL
     over[m] = 0.25 * over[m] + 0.75 * col[m]
+    return rgb, depth, hgt, valid, over, v, H
+
+
+def fig_camera(node=22):
+    rgb, depth, hgt, valid, over, v, H = camera_overlay(node)
     fig, axs = plt.subplots(1, 3, figsize=(18, 4.6), layout='compressed')
     axs[0].imshow(rgb); axs[0].set_title(f'1. Colour image ({TWS1}, node {node})', fontsize=10)
     fig.colorbar(plt.cm.ScalarMappable(), ax=axs[0]).ax.set_visible(False)   # same panel size
@@ -182,6 +189,73 @@ def fig_camera(node=22):
     plt.close(fig)
     return hgt[valid & (hgt < FLOOR)].std(), np.median(hgt[valid & (depth < 1.0) & (v > H * 0.8)])
 
+
+STRIPS = [('B (lidar)', f'{DATA}/{TW2}/B1', 'B1'), ('C (RGB-D)', f'{DATA}/{TW2}/C', 'C'),
+          ('D (fused)', f'{DATA}/{TW2}/D', 'D'),
+          ('D, no free-space clearing', f'{DATA}/exp_raytrace/{TW2}/D', 'D')]
+SX, SY = (0.92, -0.55), (0.13, 0.60)     # strip crop, S frame: x left to right as the camera sees the row
+
+
+def map_strip(ax, d, cfg, starts):
+    pts, res = load_map(d)
+    st = starts[d]
+    base = (st[f'{cfg}_x'], st[f'{cfg}_y'], st[f'{cfg}_yaw'])
+    p = to_s_frame(pts, base, PTR)
+    k = (p[:, 0] < SX[0] + 0.1) & (p[:, 0] > SX[1] - 0.1) & (p[:, 1] > SY[0] - 0.1) & (p[:, 1] < SY[1] + 0.1)
+    h = res / 2
+    quads = [to_s_frame(c + np.array([[-h, -h], [h, -h], [h, h], [-h, h]]), base, PTR) for c in pts[k]]
+    ax.add_collection(PolyCollection(quads, facecolor='k', edgecolor='none'))
+    for name, t in towers.iterrows():
+        hh = t.half_m
+        ax.add_patch(Rectangle((t.x_m - hh, t.y_m - hh), 2 * hh, 2 * hh, fc='none', ec='r', lw=0.6, zorder=4))
+    ax.set_xlim(*SX); ax.set_ylim(*SY); ax.set_aspect('equal')
+    ax.tick_params(length=2, pad=1, labelsize=6)
+
+
+def fig_f6_paper(node=22, out=None):
+    """Print-size F6: robot's view of the row (colour, inferred height) left; map strips of the row right."""
+    plt.rcParams.update({'font.size': 7})
+    rgb, depth, hgt, valid, over, v, H = camera_overlay(node)
+    starts = {}
+    for _, d, _ in STRIPS:
+        mi = pd.read_csv(os.path.join(os.path.dirname(d), 'summary', 'metric_input.csv'))
+        starts[d] = mi[mi.visit == 1].iloc[0]
+    fig = plt.figure(figsize=(7.16, 2.3), layout='compressed')
+    left, right = fig.subfigures(1, 2, width_ratios=[1.3, 2.6], wspace=0.0)
+    pa = left.subplots(2, 1)
+    pa[0].imshow(rgb); pa[0].set_title("Robot's camera at the tower row", fontsize=7, pad=2)
+    pa[1].imshow(over)
+    lv = valid & (np.abs(hgt - LIDAR_H) < 0.004)
+    yy, xx = np.nonzero(lv)
+    pa[1].scatter(xx, yy, s=0.05, color='r', rasterized=True)
+    pa[1].set_title('Height from its depth image', fontsize=7, pad=2)
+    for a in pa: a.axis('off')
+    sm = plt.cm.ScalarMappable(cmap=CMAP, norm=plt.Normalize(0, HMAX))
+    cb = left.colorbar(sm, ax=pa, pad=0.02, aspect=22, shrink=0.85)
+    cb.set_label('height above floor (m)', fontsize=6.5, labelpad=1)
+    cb.ax.tick_params(labelsize=6, length=2)
+    cb.ax.axhline(LIDAR_H, color='r', lw=1.2)
+    axs = right.subplots(2, 2, sharex=True, sharey=True).ravel()
+    for ax, (label, d, cfg) in zip(axs, STRIPS):
+        map_strip(ax, d, cfg, starts)
+        ax.set_title(label, fontsize=7, pad=9 if ax in axs[:2] else 2)
+    for ax in axs[:2]:
+        for name, t in towers.iterrows():
+            ax.annotate(f'{t.height_m * 100:g}', (t.x_m, t.y_m + t.half_m), xytext=(0, 1.5),
+                        textcoords='offset points', ha='center', va='bottom', fontsize=5.5, color='r')
+    for ax in axs[2:]:
+        ax.set_xlabel('x, along S heading (m)')
+    for ax in axs[::2]:
+        ax.set_ylabel('y, left (m)')
+    out = out or f'{DATA}/figs/f6_towers.png'
+    fig.savefig(out, dpi=400)
+    plt.rcParams.update(plt.rcParamsDefault)
+    print(out)
+
+
+if __name__ == '__main__' and '--paper' in sys.argv:
+    fig_f6_paper()
+    sys.exit()
 
 if __name__ == '__main__':
     fig_topdown(sys.argv[2] if len(sys.argv) > 2 else '', sys.argv[3] if len(sys.argv) > 3 else 'first 175 s (one lap)')

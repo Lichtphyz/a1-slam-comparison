@@ -1,9 +1,13 @@
 feature,wall,x0,x1,y0,y1,notes
-F1,a,0.60,1.15,-2.10,-1.00,"PLACEHOLDER: hallway -y wall (S frame m: x fwd, y left)"
-F1,b,1.70,2.60,-2.10,-1.00,"PLACEHOLDER: hallway top side (bookshelf face)"
-F2,a,-2.70,-2.05,0.10,1.00,"PLACEHOLDER: laundry wall behind W3"
-F2,b,1.95,2.60,0.70,1.30,"PLACEHOLDER: top wall beyond W1 (clear of the open door leaf)"
-F3,a,-0.90,0.90,1.10,1.70,"PLACEHOLDER: -x side furniture fronts (drawers / box / cabinet)"
-F3,b,0.35,1.10,-0.70,-0.25,"PLACEHOLDER: wall pier beside S"
-F5,a,-0.50,0.30,0.20,0.47,"PLACEHOLDER: obstacle side facing S"
-F5,b,-0.50,0.30,0.47,0.75,"PLACEHOLDER: obstacle side facing W2"
+G1,a,-2.60,-2.05,0.34,0.74,"laundry wall behind W3 (line y = 0.54, 1.5 tiles left of S, the obstacle's left edge)"
+G1,b,1.95,2.50,0.45,0.74,far wall beyond W1; stops short of the ~17 cm jog in that wall at y = 0.35
+G2,a,0.16,0.74,1.10,1.65,"cabinet front, its whole 58.5 cm (doors 54 cm flush, frame <1 cm back for 4.5 cm more); line x = 0.722 is near its end"
+G2,b,0.40,1.00,-0.50,-0.30,face of the wall section right of the door (sticks out ~0.2 m from the wall behind it)
+G3,a,0.98,1.90,1.70,2.20,"left wall past the cabinet (line x = 1.083, 3 tiles ahead of S; room's widest point)"
+G3,b,0.90,1.30,-0.50,-0.30,"same wall section face, at the same line"
+G4,a,-1.90,-1.00,1.75,2.15,"left wall at W3 (line x = -1.444, 4 tiles behind S)"
+G4,b,-1.90,-1.00,-0.75,-0.30,right wall at the same line
+G5,a,-0.50,0.30,0.20,0.47,"obstacle side facing S, middle third"
+G5,b,-0.50,0.30,0.47,0.75,"obstacle side facing W2, middle third"
+G6,a,0.65,1.00,-1.60,-0.78,"hallway S-side wall, just inside the doorway (line y = -0.903, 1.5 tiles left of H1; S frame m: x fwd, y left)"
+G6,b,2.00,2.35,-1.00,-0.45,hallway far wall (bookshelf side) at the same line

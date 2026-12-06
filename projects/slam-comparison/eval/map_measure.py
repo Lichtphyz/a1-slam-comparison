@@ -7,9 +7,15 @@ that contains that wall's occupied cells on the maps. For every bag and config:
   1. The map (map.pgm/.yaml, occupied = black cells) is moved into S's frame using that config's
      own pose at the start stop (metric_input.csv, visit 1) and the pointer offset.
   2. In each box the occupied cells get a straight-line fit (principal axis).
-  3. The feature distance = separation of the two wall lines along their mean normal
-     (between the walls' centroids); the angle between the two lines is reported as a check.
-Output: <eval>/<bag>/summary/map_features.csv (+ map_features.png, the maps in S's frame with
+  3. The feature distance is taken along the laser line the ground truth was measured on
+     (features.csv line_axis/line_value_m: 'x', v = a line along y at x = v; 'y', v = a line along
+     x at y = v): the distance between the points where that line crosses the two fitted walls, so the
+     map is measured where the room was. Features without a line fall back to the separation of the
+     two wall lines along their mean normal (between the centroids). The angle between the two lines
+     is reported as a check on the map's local distortion. A fit whose crossing with the laser line falls
+     outside its box (+/-10 cm) is not that wall (fragmented maps, mostly C), and one more than 10 cm past
+     the wall's occupied cells would be an extrapolation; both count as no fit.
+Output: <eval>/<bag>/summary/map_features.csv (map - measured = error_m) (+ map_features.png, the maps in S's frame with
 the boxes and fitted lines, to check that each box holds the wall it should), and
 <eval>/map_features_all.csv. The measured (tape/laser) distances come from ground_truth/
 features.csv and are copied alongside; the error is the metric step's.
@@ -79,6 +85,44 @@ def fit_line(p):
     return c, d, np.array([-d[1], d[0]])
 
 
+def feature_dist(a, b, line=None):
+    """Map distance between fitted walls a and b (each (centre, direction, normal)), along the laser line
+    (axis, value) if given, else along the walls' mean normal. Returns (dist, end point on a, end point on b)."""
+    if line:
+        k = 1 if line[0] == 'y' else 0
+        pa = a[0] + a[1] * (line[1] - a[0][k]) / a[1][k]
+        pb = b[0] + b[1] * (line[1] - b[0][k]) / b[1][k]
+        return float(np.linalg.norm(pb - pa)), pa, pb
+    na, nb = a[2], b[2]
+    if na @ nb < 0:
+        nb = -nb
+    n = (na + nb) / np.linalg.norm(na + nb)
+    d = float(n @ (b[0] - a[0]))
+    return abs(d), a[0], a[0] + n * d
+
+
+def in_box(p, r, margin=0.10):
+    """Is point p (x, y) inside the region row's box, give or take margin metres?"""
+    x0, x1 = sorted((float(r['x0']), float(r['x1'])))
+    y0, y1 = sorted((float(r['y0']), float(r['y1'])))
+    return x0 - margin <= p[0] <= x1 + margin and y0 - margin <= p[1] <= y1 + margin
+
+
+def on_cells(p, fit, cells, margin=0.10):
+    """Does point p on a fitted wall lie within its occupied cells' extent along the wall, give or take margin?
+    (no extrapolating a wall the map only holds part of to the laser line)"""
+    c, d, _ = fit
+    t = (cells - c) @ d
+    return t.min() - margin <= (p - c) @ d <= t.max() + margin
+
+
+def feature_line(row):
+    """The laser line of a features.csv row, or None."""
+    if row and row.get('line_axis') and row.get('line_value_m'):
+        return row['line_axis'], float(row['line_value_m'])
+    return None
+
+
 def main():
     root = sys.argv[1] if len(sys.argv) > 1 else (
         '/data/eval' if os.path.isdir('/data/eval') else os.path.expanduser('~/Projects/a1/data/eval'))
@@ -91,7 +135,7 @@ def main():
     bags = sys.argv[2:] or sorted(d for d in os.listdir(root)
                                   if os.path.exists(os.path.join(root, d, 'summary', 'metric_input.csv')))
     hdr = ['bag', 'config', 'feature', 'description', 'map_dist_m', 'angle_deg', 'cells_a', 'cells_b',
-           'measured_m']
+           'measured_m', 'error_m']
     all_rows = []
     for bag in bags:
         mi = read_csv(os.path.join(root, bag, 'summary', 'metric_input.csv'))
@@ -117,15 +161,20 @@ def main():
                         fits[(feat, wall)] = fit_line(sel)
                 a, b = (fits.get((feat, w)) for w in ('a', 'b'))
                 dist = ang = ''
+                gt = measured.get(feat, {})
+                err = ''
                 if a and b:
-                    na, nb = a[2], b[2]
-                    if na @ nb < 0:
-                        nb = -nb
-                    n = (na + nb) / np.linalg.norm(na + nb)
-                    dist = f'{abs(n @ (b[0] - a[0])):.3f}'
+                    d, pa, pb = feature_dist(a, b, feature_line(gt))
+                    if not (in_box(pa, walls['a']) and in_box(pb, walls['b'])
+                            and on_cells(pa, a, got['a']) and on_cells(pb, b, got['b'])):
+                        a = b = None      # crossing outside the box (not that wall) or beyond the mapped cells
+                if a and b:
+                    dist = f'{d:.3f}'
                     ang = f'{math.degrees(math.acos(min(1.0, abs(a[1] @ b[1])))):.1f}'
-                rows.append([bag, cfg, feat, measured.get(feat, {}).get('description', ''), dist, ang,
-                             len(got['a']), len(got['b']), measured.get(feat, {}).get('distance_m', '')])
+                    if gt.get('distance_m'):
+                        err = f'{d - float(gt["distance_m"]):+.3f}'
+                rows.append([bag, cfg, feat, gt.get('description', ''), dist, ang,
+                             len(got['a']), len(got['b']), gt.get('distance_m', ''), err])
             panels.append((cfg, pts, fits))
         out = os.path.join(root, bag, 'summary', 'map_features.csv')
         with open(out, 'w', newline='') as f:

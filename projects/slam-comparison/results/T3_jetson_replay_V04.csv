@@ -1,0 +1,5 @@
+config,cpu_mean_pct,cpu_peak_pct,ram_peak_mb,odom_rate_hz,tracking_lost_pct,closures_global,closures_proximity,source
+A,7,35,56,,,,,"run_log.md 2026-12-01 Jetson compute replay: V04 C_TEST_20261130_2154 (166 s, real time), SLAM node alone on the robot, no bringup; CPU % of one core (6 cores); tegrastats_V04.log and per-config outputs in /data/eval/jetson/ on the robot"
+B1,43,206,387,10.0,0,0,98,same
+C,85,204,591,7.4,7.3,8,9,"same; desktop replay of the same bag: 23.4 Hz, 3.4 % lost"
+D,63,221,545,10.0,0,5,99,same
