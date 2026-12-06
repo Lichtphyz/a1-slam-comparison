@@ -6,7 +6,7 @@
 \begin{figure}[t]
   \centering
   \includegraphics[width=\columnwidth]{f2_system}
-  \caption{System. The EKF fuses wheel speed and IMU yaw into the odometry every configuration
+  \caption{System. The EKF (robot\_localization) fuses wheel speed and IMU yaw into the odometry every configuration
   receives; a dot marks each input a configuration uses. Each configuration produces a
   map and a pose. Configurations B and D also ran live on the robot to drive Nav2, whose
   costmaps take the lidar and, for D, a separate depth-camera layer.}
