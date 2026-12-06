@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Figure F7 draft: turn rate vs C's visual-odometry quality over one bag (plumbing only).
 
-Top: yaw rate (deg/s) from the bag odometry heading (IMU yaw, via the EKF), with the spans
+Top: yaw rate (deg/s) from D's live map pose (lidar-corrected; independent of the robot's gyro, which
+drifted in slow turns on FT_L, see run_log 2026-12-05; the bag odometry heading only if the bag has no D),
+with the spans
 where C's visual odometry is weak (< WEAK inliers) or lost shaded. Bottom: C's inliers per frame.
 Also writes turns.csv: per C frame, time, yaw rate, inliers, lost (for the analysis).
 Waypoint stops (>= 8 s) are marked, so the spans can be tied to route segments.
@@ -29,10 +31,11 @@ def load(path):
 
 def main():
     d = sys.argv[1]
-    tr = load(os.path.join(d, 'C', 'traj.csv'))
+    src_d = os.path.exists(os.path.join(d, 'D', 'traj.csv'))
+    tr = load(os.path.join(d, 'D' if src_d else 'C', 'traj.csv'))
     oi = load(os.path.join(d, 'C', 'odom_info.csv'))
     t = np.array([float(r['t']) for r in tr])
-    yaw = np.unwrap(np.array([float(r['odom_yaw']) for r in tr]))
+    yaw = np.unwrap(np.array([float(r['map_yaw' if src_d else 'odom_yaw']) for r in tr]))
     # yaw rate on a regular 20 Hz grid, smoothed
     g = np.arange(t[0], t[-1], 0.05)
     yg = np.interp(g, t, yaw)
