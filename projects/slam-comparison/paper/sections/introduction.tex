@@ -8,7 +8,9 @@ The choice of sensor shapes how well this works. A planar lidar measures range p
 is insensitive to lighting, but it sees only a single horizontal slice of the world. An RGB-D
 camera sees the full scene in front of it, including objects below or above the lidar's
 plane, but it has a narrow field of view, a short range, and visual tracking that degrades
-with motion blur and featureless surfaces.
+with motion blur and featureless surfaces. The same choice, a 2D lidar, a depth camera or both,
+faces most low-cost indoor robots, from service and delivery robots to home robots, where
+visual SLAM has been evaluated as a cheaper replacement for 2D lidar~\cite{merzlyakov2021vslam}.
 
 This project asks what each sensor buys a small Ackermann-steered robot, and whether better
 mapping translates into better navigation. We compare four SLAM configurations on the same
@@ -34,6 +36,16 @@ The contributions are:
   \item The onboard cost of each configuration on an embedded computer.
 \end{itemize}
 
-\note{Related work: one short paragraph here or folded into the paragraphs above. Candidates in
-references.md; course list items \#14 (vSLAM), \#19 (SLAM with the Sphero robot) and \#21 (sensor
-fusion review) still need full details. A lidar-vs-visual comparison paper would help.}
+Earlier comparisons on indoor ground robots ran several SLAM packages on one recorded
+dataset. Filipenko and Afanasyev compared 2D lidar, monocular and stereo systems in an office,
+against a lidar SLAM trajectory as reference~\cite{filipenko2018comparison}; Merzlyakov and
+Macenski compared ORB-SLAM3, OpenVSLAM and RTAB-Map as replacements for 2D lidar SLAM on
+service robots~\cite{merzlyakov2021vslam}; RTAB-Map's authors compared its lidar and visual
+configurations on public datasets~\cite{labbe2019rtabmap}. These studies compare
+trajectories, across different packages. Here the package and the odometry are held fixed while the
+sensors change, accuracy is measured against a surveyed floor rather than another SLAM
+estimate, and the comparison follows each sensor into the map and on into navigation around
+obstacles below the lidar's plane.
+
+\note{Course reading-list items \#14 (vSLAM), \#19 (SLAM with the Sphero robot) and \#21
+(sensor-fusion review) can be cited here once their details are in references.bib.}

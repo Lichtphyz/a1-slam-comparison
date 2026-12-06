@@ -1,6 +1,46 @@
 \section{Method}
 \label{sec:method}
 
+\subsection{Background: graph SLAM, scan matching and occupancy grids}
+\label{sec:background}
+All four configurations are graph-based SLAM~\cite{cadena2016past}. Each node of the graph is
+a robot pose $\mathbf{x}_i$; each edge is a measured relative pose $\mathbf{z}_{ij}$ from
+odometry, scan matching or a loop closure, with an information matrix $\boldsymbol{\Omega}_{ij}$.
+The back end finds the poses that best agree with all edges,
+\begin{equation}
+  \mathbf{x}^{*} = \arg\min_{\mathbf{x}} \sum_{(i,j)}
+  \mathbf{e}_{ij}^{\top}\boldsymbol{\Omega}_{ij}\,\mathbf{e}_{ij},
+  \qquad \mathbf{e}_{ij} = \mathbf{z}_{ij} \ominus (\mathbf{x}_i^{-1}\mathbf{x}_j),
+  \label{eq:graph}
+\end{equation}
+by sparse nonlinear least squares~\cite{konolige2010spa}. The sensors enter through the front
+end, which produces the edges. Lidar scan matching (ICP~\cite{besl1992icp}) aligns a scan's
+points $\mathbf{p}_k$ with matched map points $\mathbf{q}_k$,
+\begin{equation}
+  (\mathbf{R},\mathbf{t}) = \arg\min_{\mathbf{R},\mathbf{t}} \sum_k
+  \lVert \mathbf{R}\mathbf{p}_k + \mathbf{t} - \mathbf{q}_k \rVert^2 ,
+  \label{eq:icp}
+\end{equation}
+while RGB-D visual odometry matches image features to 3D points $\mathbf{P}_k$ from earlier
+frames and solves for the camera pose that minimizes their reprojection error
+$\sum_k \lVert \mathbf{u}_k - \pi(\mathbf{R}\mathbf{P}_k + \mathbf{t}) \rVert^2$, keeping only
+the matches consistent with it (inliers)~\cite{labbe2019rtabmap}. With too few inliers, as when
+motion blur and fast rotation leave few features shared between frames, the visual estimate is
+weak or lost.
+
+The map is an occupancy grid built along the optimized poses. Each cell holds the log-odds
+$l$ of being occupied, and every sensor ray updates the cells it passes through and the
+cell it ends in~\cite{thrun2005probabilistic}:
+\begin{equation}
+  l \leftarrow l + \begin{cases} l_{\mathrm{hit}} > 0 & \text{cell where the ray ends,}\\
+  l_{\mathrm{miss}} < 0 & \text{cells the ray passes through.}\end{cases}
+  \label{eq:logodds}
+\end{equation}
+The second case is free-space clearing. It removes stale and spurious obstacles, but a ray
+that passes over a low obstacle to a wall behind it also counts as evidence that the
+obstacle's cells are free, which matters when the lidar and the camera disagree
+(Section~\ref{sec:res-low}).
+
 \subsection{SLAM configurations}
 
 \begin{figure}[t]
