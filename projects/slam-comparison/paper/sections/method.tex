@@ -21,8 +21,11 @@ points $\mathbf{p}_k$ with matched map points $\mathbf{q}_k$,
   \lVert \mathbf{R}\mathbf{p}_k + \mathbf{t} - \mathbf{q}_k \rVert^2 ,
   \label{eq:icp}
 \end{equation}
-while RGB-D visual odometry matches image features to 3D points $\mathbf{P}_k$ from earlier
-frames and solves for the camera pose that minimizes their reprojection error
+while visual SLAM estimates the camera's motion from images alone: it tracks image features
+between frames, refines poses and 3D points by bundle adjustment and closes loops by
+recognizing places~\cite{mathworks_vslam}. A monocular camera must first triangulate its points
+from two views; an RGB-D camera measures their depth directly. RGB-D visual odometry matches
+image features to 3D points $\mathbf{P}_k$ from earlier frames and solves for the camera pose that minimizes their reprojection error
 $\sum_k \lVert \mathbf{u}_k - \pi(\mathbf{R}\mathbf{P}_k + \mathbf{t}) \rVert^2$, keeping only
 the matches consistent with it (inliers)~\cite{labbe2019rtabmap}. With too few inliers, as when
 motion blur and fast rotation leave few features shared between frames, the visual estimate is
