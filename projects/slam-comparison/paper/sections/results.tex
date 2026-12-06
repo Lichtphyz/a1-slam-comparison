@@ -111,24 +111,31 @@ about 7 of the camera's 24 frames per second (Section~\ref{sec:res-compute}).
     A, B (lidar) & & & & & & \checkmark & \checkmark \\
     C (RGB-D) & & & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark \\
     D (fused) & & \checkmark & \checkmark & & & \checkmark & \checkmark \\
-    D, ray tracing off & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark \\
+    D, no free-space clearing & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-\begin{figure}[t]
+\begin{figure*}[t]
   \centering
-  \placeholderfig{F6}{Tower row: photo; lidar-only grid vs D grid; height-coloured top-down view}
-  \caption{\todo{caption}}
+  \includegraphics[width=\textwidth]{f6_towers}
+  \caption{Low towers (3.5--\SI{24.5}{cm}). Left: the tower row seen by the robot's camera (the
+  middle five towers, 7--\SI{21}{cm}, are in frame), and the height above the floor inferred
+  from its depth image (red: the \SI{17}{cm} lidar plane). Right: each configuration's final
+  occupancy map of the row on the tower drive (red squares: towers, height in cm). The lidar
+  maps only the 21 and \SI{24.5}{cm} towers; C maps every tower from \SI{10.5}{cm} up; D keeps
+  four, because lidar rays passing over a low tower clear cells the camera marked. Without
+  free-space clearing, D keeps all seven, but also every depth-noise cell, which fills the row.}
   \label{fig:towers}
-\end{figure}
+\end{figure*}
 
 The camera sees what the lidar cannot (Table~\ref{tab:towers}, Fig.~\ref{fig:towers}). The
 lidar configurations map only the two towers that reach well above the \SI{17}{cm} scan plane;
 C maps every tower from \SI{10.5}{cm} up; D maps four of the seven. D loses towers that C
-keeps because its occupancy grid also traces the lidar's rays: a lidar beam passing over a low
-tower to the wall behind marks the tower's cells free and erases the camera's marks. With
-RTAB-Map's ray tracing switched off, D's map keeps all seven towers, but it also keeps every
+keeps because its occupancy grid also clears free space along the lidar's rays: a lidar beam
+passing over a low tower to the wall behind marks the tower's cells free and erases the camera's
+marks. With this free-space clearing switched off (RTAB-Map's \texttt{Grid/RayTracing}), D's map
+keeps all seven towers, but it also keeps every
 false cell: the occupied cells rise from 941 to 1729, the walls thicken, and 16 false cells
 appear on the robot's own path. Neither setting gives a map that is both complete and clean.
 
