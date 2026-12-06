@@ -6,7 +6,7 @@ On this robot the lidar buys accuracy and robustness. Every configuration that m
 scans places the waypoints at the \SI{2}{cm} floor of our ground truth in the room, and the
 two that use lidar for motion (B and D) also shrug off an odometry fault that defeats the
 configuration leaning on its odometry prior (A). The camera on its own buys little for
-localization: its tracking degrades as soon as the robot turns at a moderate rate, and on the
+localization: its tracking degrades as soon as the robot turns, more the faster it turns, and on the
 robot's computer it keeps up with less than a third of the frames. What the camera does buy is
 a view of everything below the scan plane, and in the fused configuration it adds that view
 without costing any accuracy, because D keeps the lidar for motion. In the navigation trials
