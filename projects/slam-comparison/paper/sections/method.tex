@@ -2,7 +2,18 @@
 \label{sec:method}
 
 \subsection{SLAM configurations}
-Table~\ref{tab:configs} lists the four configurations. All four receive the same wheel/IMU
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{f2_system}
+  \caption{System. The EKF fuses wheel speed and IMU yaw into the odometry every configuration
+  receives; a dot marks each input a configuration uses. Each configuration produces a
+  map and a pose. Configurations B and D also ran live on the robot to drive Nav2, whose
+  costmaps take the lidar and, for D, a separate depth-camera layer.}
+  \label{fig:system}
+\end{figure}
+
+Table~\ref{tab:configs} and Fig.~\ref{fig:system} show the four configurations. All four receive the same wheel/IMU
 odometry (Section~\ref{sec:platform}); they differ only in the SLAM package and in which
 exteroceptive sensors it uses. Configuration A, slam\_toolbox~\cite{macenski2021slamtoolbox},
 matches each lidar scan against its map and optimizes a pose graph~\cite{konolige2010spa}; it
