@@ -34,7 +34,9 @@ navigation variant. The low-barrier runs were exploratory: the layout differed s
 reset, and D\_5's change was made after seeing D\_3. Without motion capture, ground truth comes
 from floor marks read to about \SI{2}{cm}, so the lidar configurations' room accuracy is at the
 floor of what we can measure. The robot's low-cost IMU zeroes itself in slow turns, a fault we
-could not fix or fully characterize; the routes were driven with full-lock steering and later
+could not fix or fully characterize, and B and D's waypoint error rose to \SIrange{10}{14}{cm} on
+the high-gear fast-turn takes for reasons we did not test (scan distortion during fast turns is
+a candidate); the routes were driven with full-lock steering and later
 drives with proportional steering. The comparison has no depth-on/off contrast within one
 visual algorithm (an ORB-SLAM3~\cite{campos2021orbslam3} configuration was cut for time), and C
 is judged mostly from desktop replays, where it runs three times faster than on the robot.

@@ -86,11 +86,11 @@ outward. Accuracy of the robot's pose is unaffected (Table~\ref{tab:accuracy}).
 
 \subsection{Why camera-only tracking fails}
 \label{sec:res-camera}
-C's visual odometry depends on how fast the robot turns. In the fast-turn drives it reported
-weak or lost tracking on about 2\% of frames below \SI{10}{\degree/s}, 20--29\% between
-\SI{10}{\degree/s} and \SI{60}{\degree/s}, and about 65\% above. Its position error grows in steps
-while tracking is weak, about eight times faster than while it is good, and only a loop
-closure pulls it back. C therefore does well only where the route revisits a place: on the
+C's visual odometry depends on how fast the robot turns. In the fast-turn drives it was weak
+or lost on about 2\% of frames when driving straight, a quarter to a third of frames in
+moderate turns (\SIrange{10}{60}{\degree/s}), and over half in the fastest take; lidar ICP never
+lost track in the same turns. C's position error grows in steps while its tracking is weak,
+and loop closures pull it back. C therefore does well only where the route revisits a place: on the
 two-lap tower loop its waypoint error was \SI{80}{cm} RMS, yet it returned to S within
 \SI{1}{cm}. Its live path is jagged: \SI{75}{m} of travel on a drive that D measures as
 \SI{33}{m}. On the Jetson the problem is worse, because its visual odometry keeps up with only
@@ -140,19 +140,11 @@ scans that pass over it outvote those hits in the map; the navigation costmap, w
 latest scans, held it while the lidar was hitting it.
 
 \subsection{Dependence on odometry}
-The fast-turn drives also exposed a fault in the robot's IMU. At crawl speed a slow, steady
-turn has no vibration, and the gyro treats it as standing still: it subtracts the real turn
-rate as bias, and keeps the false offset until it next zeroes while the robot is not turning.
-On the slowest take this left the filtered odometry \SI{107}{\degree} off at worst and
-\SI{41}{\degree} off at the end. The fault is upstream of ROS (replaying the odometry filter with
-and without its IMU gate gives identical results), and faster driving does not trigger it.
-Every configuration received this odometry. B and D, whose lidar scan matching overrides the
-motion prior, kept their waypoint error (anchored RMSE) at \SI{2.5}{cm}; slam\_toolbox, which leans on
-odometry as its prior, failed at \SI{197}{cm}, worse than the odometry alone (\SI{99}{cm}). We keep this take in the results, with its
-odometry and A numbers flagged. At the other end of the speed range, lidar ICP never lost
-tracking (its inlier ratio fell from 0.76 to 0.67 above \SI{60}{\degree/s}), yet B and D rose to
-\SIrange{10}{14}{cm} on the high-gear takes; scan distortion during fast turns is a candidate
-cause we did not test.
+On the crawl-speed fast-turn take, the robot's IMU drifted during slow turns (a gyro
+zero-rate fault upstream of ROS), leaving the odometry heading \SI{41}{\degree} off by the end.
+B and D, which estimate motion by lidar scan matching, were unaffected (\SI{2.5}{cm} anchored
+waypoint RMSE); slam\_toolbox, which uses odometry as its scan-matching prior, failed
+(\SI{197}{cm}). We flag this take and leave it out of the speed comparisons.
 
 \subsection{Navigation}
 
