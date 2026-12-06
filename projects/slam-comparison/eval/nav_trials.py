@@ -226,6 +226,7 @@ def main():
     print(coll.groupby(['bag', 'kind']).size().unstack(fill_value=0))
 
     fig_f8(data, legs, tw_all)
+    fig_f8_paper(data, legs, tw_all)
     print(legs.to_string())
     print(t4.to_string())
 
@@ -286,6 +287,66 @@ def fig_f8(data, legs, tw_all):
     fig.suptitle('Nav trials, legs past the tower row: global costmap when the robot is closest to the row, '
                  'S frame\n(filled towers = in place for that run; outline = not placed)', fontsize=11)
     fig.savefig(f'{OUT}/nav_f8.png', dpi=130)
+    plt.close(fig)
+
+
+
+def fig_f8_paper(data, legs, tw_all):
+    """F8 at its printed size: one row across both IEEE columns (7.16 in), runs paired B | D, 7 pt text.
+    Same content as fig_f8 (global costmap when closest to the row, plan at that moment, driven path)."""
+    order = [r for r in RUNS if r[1] == 'B1' and r[2] == 1] + [r for r in RUNS if r[1] == 'D' and r[2] == 1] + \
+            [r for r in RUNS if r[1] == 'B1' and r[2] == 2] + [r for r in RUNS if r[1] == 'D' and r[2] == 2]
+    plt.rcParams.update({'font.size': 7})
+    fig, axs = plt.subplots(1, 4, figsize=(7.16, 2.95), layout='compressed', sharey=True)
+    cmap = plt.get_cmap('Greys').copy()
+    for ax, (bag, cfg, run, layout) in zip(axs, order):
+        z, info, ps, yaw_s = data[bag]
+        g = {x['mark']: x for x in info['goals']}
+        k = (z['pose_t'] >= g['H2']['t1']) & (z['pose_t'] <= g['S']['t1'])
+        row = tw_all.loc[TOWERS_IN[layout]]
+        i_close = np.argmin(np.hypot(ps[k][:, 0] - row.x.mean(), ps[k][:, 1] - row.y.mean()))
+        t_snap = z['pose_t'][k][i_close]
+        X, Y, C = costmap_s(z, int(np.argmin(np.abs(z['gcm_t'] - t_snap))), info)
+        ax.pcolormesh(Y, X, np.ma.masked_where(C <= 0, C), cmap=cmap, vmin=0, vmax=100, shading='flat',
+                      rasterized=True)
+        pi = int(np.argmin(np.abs(z['plan_t'] - t_snap)))
+        n0 = int(z['plan_n'][:pi].sum())
+        plan = to_s(z['plan_xy'][n0:n0 + int(z['plan_n'][pi])], info['start'], info['pointer'])
+        ax.plot(plan[:, 1], plan[:, 0], '--', color='tab:blue', lw=1.0, label='plan at that moment')
+        ax.plot(ps[k][:, 1], ps[k][:, 0], color='tab:red', lw=0.9, label='driven path, H2 → W3 → S')
+        ax.plot(ps[k][i_close, 1], ps[k][i_close, 0], 'o', color='tab:red', ms=3)
+        contacts = legs[(legs.bag == bag) & legs.contact.notna()].contact.tolist()
+        hit = set(','.join(contacts).replace(' ', '').split(',')) if contacts else set()
+        hit = {f'T{i}' for c in hit if '-' in c for i in range(int(c.split('-')[0][1:]), int(c.split('-')[1][1:]) + 1)} | \
+              {c for c in hit if '-' not in c}
+        for name, t in tw_all.iterrows():
+            here = name in TOWERS_IN[layout]
+            ax.add_patch(Rectangle((t.y - t.h, t.x - t.h), 2 * t.h, 2 * t.h, zorder=4, lw=0.8,
+                                   fc=('tab:red' if name in hit else 'tab:orange') if here else 'none',
+                                   ec=('tab:red' if name in hit else 'tab:orange') if here else '0.7',
+                                   ls='-' if here else ':'))
+            if here and cfg == 'B1':
+                ax.annotate(f'{t.height_m * 100:g}', (t.y + t.h, t.x), xytext=(-2, 0), textcoords='offset points',
+                            fontsize=5.5, va='center', ha='right', color='0.15',
+                            bbox=dict(fc='white', ec='none', pad=0.3, alpha=0.8))
+        for mark, (mx, my) in {'S': (0, 0), 'W3': (-1.444, 0.361)}.items():
+            ax.plot(my, mx, 'k+', ms=6, mew=0.8)
+            ax.annotate(mark, (my, mx), xytext=(3, 3), textcoords='offset points', fontsize=6.5)
+        name = 'D (fused)' if cfg == 'D' else 'B (lidar)'
+        ax.set_title(f'{name}, run {run}\n' + (f'hit {", ".join(contacts).replace("-", "–")}' if contacts else 'no contact'),
+                     fontsize=7, color='tab:red' if contacts else 'k')
+        ax.set_xlim(1.3, -0.9); ax.set_ylim(-2.0, 1.2); ax.set_aspect('equal'); ax.grid(alpha=0.3, lw=0.4)
+        ax.set_xlabel('y, left (m)')
+        ax.tick_params(length=2, pad=1)
+    axs[0].set_ylabel('x, along S heading (m)')
+    h, l = axs[0].get_legend_handles_labels()
+    sm = plt.cm.ScalarMappable(cmap=cmap, norm=plt.Normalize(0, 100))
+    cb = fig.colorbar(sm, ax=axs, orientation='horizontal', fraction=0.04, pad=0.03, aspect=40, shrink=0.38,
+                      anchor=(1.0, 0.5))
+    cb.set_label('global costmap cost (100 = obstacle)', fontsize=6.5); cb.ax.tick_params(labelsize=6, length=2)
+    fig.legend(h, l, loc='lower left', ncol=2, fontsize=6.5, frameon=False, bbox_to_anchor=(0.0, -0.01))
+    fig.savefig(f'{OUT}/nav_f8_paper.png', dpi=400)
+    plt.rcParams.update(plt.rcParamsDefault)
     plt.close(fig)
 
 
