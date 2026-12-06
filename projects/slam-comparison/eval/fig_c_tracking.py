@@ -26,14 +26,6 @@ FINE_MAX, FINE_MIN_N = 20, 20      # left panel: 1 deg/s bins up to 20 deg/s, bi
 ROLL = 5                           # running mean over this many 1 deg/s bins, weighted by frames
 
 
-def pearson(x, y):
-    return float(np.corrcoef(x, y)[0, 1])
-
-
-def spearman(x, y):
-    return pearson(pd.Series(x).rank().values, pd.Series(y).rank().values)
-
-
 def main():
     allf = pd.concat([pd.read_csv(os.path.join(DATA, t, 'summary', 'turns.csv')) for t in TAKES], ignore_index=True)
     allf['r'] = allf.yaw_rate_dps.abs()
@@ -56,12 +48,6 @@ def main():
         num = pd.Series((f[col] * f.n).values).rolling(ROLL, center=True, min_periods=3).sum()
         den = pd.Series(f.n.values).rolling(ROLL, center=True, min_periods=3).sum()
         a0.plot(mid, 100 * num / den, color=c, lw=1.0, label=f'{lab}, {ROLL}-bin mean')
-    # straight-line fit and correlations over the plotted bins (each bin counts once)
-    xm, yw = np.array(mid), 100 * f.weak.values
-    k, c0 = np.polyfit(xm, yw, 1)
-    a0.plot([0, FINE_MAX], [c0, c0 + k * FINE_MAX], '--', color='tab:red', lw=0.8, label='weak or lost, linear fit')
-    a0.text(0.97, 0.62, f'Pearson r = {pearson(xm, yw):.2f}\nSpearman ρ = {spearman(xm, yw):.2f}',
-            transform=a0.transAxes, ha='right', va='top', fontsize=5.5)
     a0.legend(loc='upper left', fontsize=5, frameon=False, handlelength=1.6)
     a0.set_xlim(0, FINE_MAX); a0.set_xticks([0, 5, 10, 15, 20])
     a0.set_title('1 °/s bins, to 20 °/s', fontsize=6.5, pad=2)
@@ -74,9 +60,6 @@ def main():
     a1.set_xticks(x, [f'{b.left}–{b.right}' for b in g.index], fontsize=5.5)
     a1.set_title('wider bins, all rates (frames above)', fontsize=6.5, pad=2)
     a1.legend(loc='upper left', fontsize=5.5, frameon=False)
-    xc = np.array([(b.left + b.right) / 2 for b in g.index]); yc = 100 * g.weak.values
-    a1.text(0.03, 0.71, f'Pearson r = {pearson(xc, yc):.2f}\nSpearman ρ = {spearman(xc, yc):.2f}',
-            transform=a1.transAxes, ha='left', va='top', fontsize=5.5)
     for ax in (a0, a1):
         ax.set_ylim(0, 70); ax.grid(axis='y', alpha=0.3, lw=0.4); ax.tick_params(length=2, pad=1)
     fig.supxlabel("turn rate |yaw rate| (°/s, from D's pose)", fontsize=7)
