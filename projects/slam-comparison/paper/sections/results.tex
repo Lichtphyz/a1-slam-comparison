@@ -100,10 +100,12 @@ outward. Accuracy of the robot's pose is unaffected (Table~\ref{tab:accuracy}).
   \label{fig:turns}
 \end{figure}
 
-C's visual odometry depends on how fast the robot turns (Fig.~\ref{fig:turns}). In the fast-turn drives it was weak
-or lost on about 2\% of frames when driving straight, a quarter to a third of frames in
-moderate turns (\SIrange{10}{60}{\degree/s}), and over half in the fastest take; lidar ICP never
-lost track in the same turns. C's position error grows in steps while its tracking is weak,
+C's visual odometry depends on how fast the robot turns (Fig.~\ref{fig:turns}). In the
+fast-turn drives it was weak or lost on under 1\% of frames when not turning, and the share
+climbs from the slowest turns on: about 5\% at a few degrees per second, about 30\% by
+\SI{15}{\degree/s}, a quarter to a third across \SIrange{10}{60}{\degree/s}, and over half above
+\SI{60}{\degree/s}, which only the fastest take reached. There is no turn rate below which C
+is safe; lidar ICP never lost track in the same turns. C's position error grows in steps while its tracking is weak,
 and loop closures pull it back. C therefore does well only where the route revisits a place: on the
 two-lap tower loop its waypoint error was \SI{80}{cm} RMS, yet it returned to S within
 \SI{1}{cm}. Its live path is jagged: \SI{75}{m} of travel on a drive that D measures as
