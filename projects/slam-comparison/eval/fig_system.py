@@ -33,7 +33,7 @@ def arrow(ax, p, q, color='0.25'):
 def main():
     """Left-to-right layout: sensors, EKF, three colour-coded input lines, configurations A-D, Nav2."""
     fs = 6
-    COL = {'odom': '0.2', 'lidar': 'tab:blue', 'cam': 'tab:green'}
+    COL = {'odom': '0.2', 'lidar': 'tab:red', 'cam': 'tab:green'}   # red = lidar, as in the other figures
     fig, ax = plt.subplots(figsize=(3.5, 2.25))
     ax.set_xlim(0, 12); ax.set_ylim(0.15, 6.6); ax.axis('off')
     fig.subplots_adjust(0, 0, 1, 1)

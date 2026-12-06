@@ -3,7 +3,8 @@
 
     python fig_maps.py            (eval venv)  -> ~/Projects/a1/data/eval/figs/f3_course.png, f4_maps.png
 
-Both are drawn in the S frame (x = along S's heading, up the page; y = left), from one R-B take (RB_1):
+Both are drawn in the S frame (x = along S's heading, up the page; y = left), each from one R-B take
+(F3: RB_1, F4: RB_3):
   F3: B's map of that take as the backdrop, the marks, the loop obstacle, and the route R-B as D drove it.
   F4: each configuration's final map, with its own estimate of the pointer's path and the marks. C's panel
       is zoomed out to hold its whole path (C loses track on every R-B take).
@@ -30,7 +31,9 @@ from summarize import read_pgm  # noqa: E402
 
 DATA = os.path.expanduser('~/Projects/a1/data/eval')
 OUTD = os.path.join(DATA, 'figs')
-BAG = 'RB_1_20261204_1100'
+BAG_COURSE = 'RB_1_20261204_1100'   # F3 backdrop
+BAG_MAPS = 'RB_3_20261204_1121'     # F4: C's room is recognizable and its tracking losses visible (user, 12-05)
+BAG = BAG_COURSE
 TILE = 0.361
 CFGS = [('A', 'A (slam_toolbox)'), ('B1', 'B (RTAB-Map lidar)'), ('C', 'C (RTAB-Map RGB-D)'), ('D', 'D (fused)')]
 YL, XL = (2.25, -3.85), (-2.65, 2.55)      # S frame view: y (left) on the horizontal, reversed; x up
@@ -141,5 +144,7 @@ def fig_maps():
 if __name__ == '__main__':
     plt.rcParams.update({'font.size': 7})
     os.makedirs(OUTD, exist_ok=True)
+    BAG = BAG_COURSE
     fig_course()
+    BAG = BAG_MAPS
     fig_maps()

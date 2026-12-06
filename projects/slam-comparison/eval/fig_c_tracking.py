@@ -42,6 +42,12 @@ def main():
     mid = [b.left + 0.5 for b in f.index]
     a0.fill_between(mid, 0, 100 * f.weak, color='tab:red', alpha=0.3, lw=0, step='mid')
     a0.fill_between(mid, 0, 100 * f.lost, color='tab:red', lw=0, step='mid')
+    # frame-weighted running mean over 3 bins (each point = all frames within +-1.5 deg/s)
+    for col, c, lab in (('weak', 'tab:red', 'weak or lost'), ('lost', '0.15', 'lost')):
+        num = pd.Series((f[col] * f.n).values).rolling(3, center=True, min_periods=2).sum()
+        den = pd.Series(f.n.values).rolling(3, center=True, min_periods=2).sum()
+        a0.plot(mid, 100 * num / den, color=c, lw=1.0, label=f'{lab}, 3-bin mean')
+    a0.legend(loc='upper left', fontsize=5, frameon=False, handlelength=1.4)
     a0.set_xlim(0, FINE_MAX); a0.set_xticks([0, 5, 10, 15, 20])
     a0.set_title('1 °/s bins, to 20 °/s', fontsize=6.5, pad=2)
     a0.set_ylabel('C frames (%)', labelpad=1)
