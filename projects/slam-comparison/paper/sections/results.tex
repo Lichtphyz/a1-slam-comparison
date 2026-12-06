@@ -167,13 +167,17 @@ waypoint RMSE); slam\_toolbox, which uses odometry as its scan-matching prior, f
   \footnotesize $^{*}$``Collision ahead'' stops by the controller.
 \end{table}
 
-\begin{figure}[t]
+\begin{figure*}[t]
   \centering
-  \placeholderfig{F8}{Global costmaps with plan and driven path at the tower row, B vs D, both
-  layouts}
-  \caption{\todo{caption}}
+  \includegraphics[width=\textwidth]{f8_nav_costmaps}
+  \caption{Global costmaps on the legs past the tower row, at the moment the robot was closest
+  to it, with the plan at that moment and the driven path (H2$\rightarrow$W3$\rightarrow$S).
+  Run 1 had all seven towers; run 2 only three of them (10.5, 21 and \SI{24.5}{cm}; dotted
+  squares mark the towers removed). Towers hit are filled red. B's costmap holds only the towers
+  that reach the lidar plane, and its plan runs through the rest; in D's, the camera marks the
+  whole row and the plan goes beside it.}
   \label{fig:nav}
-\end{figure}
+\end{figure*}
 
 At the task level, fusion avoids low obstacles (Table~\ref{tab:nav}). Both configurations
 reached all 16 goals (four per run) without intervention, but B drove into towers below its
