@@ -92,8 +92,10 @@ outward. Accuracy of the robot's pose is unaffected (Table~\ref{tab:accuracy}).
 \begin{figure}[t]
   \centering
   \includegraphics[width=\columnwidth]{f7_c_tracking}
-  \caption{C's visual odometry quality by turn rate, pooled over the four fast-turn drives (turn rate
-  from D's pose; number above each bar: frames; bins with fewer than 50 frames left out).
+  \caption{C's visual odometry quality by turn rate, pooled over the four fast-turn drives
+  (turn rate from D's pose). Left: \SI{1}{\degree/s} bins up to \SI{20}{\degree/s} (bins with
+  at least 20 frames), with running means over five bins, weighted by frames. Right: wider bins
+  over all rates (number above each bar: frames; bins with fewer than 50 frames left out).
   ``Weak'': fewer than 15 inlier feature matches.}
   \label{fig:turns}
 \end{figure}
