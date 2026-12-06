@@ -31,44 +31,40 @@ def arrow(ax, p, q, color='0.25'):
 
 
 def main():
-    """Top-down layout: sensors, EKF, three input lines, the four configurations, Nav2."""
-    fs = 6.5
-    fig, ax = plt.subplots(figsize=(3.5, 2.6))
-    ax.set_xlim(0, 3.5); ax.set_ylim(0, 2.6); ax.axis('off')
-    fig.subplots_adjust(0, 0, 1, 1)
+    """Left-to-right layout: sensors, EKF, three colour-coded input lines, configurations A-D, Nav2."""
+    fs = 6
     COL = {'odom': '0.2', 'lidar': 'tab:blue', 'cam': 'tab:green'}
-    BUS = {'odom': 1.62, 'lidar': 1.47, 'cam': 1.32}
-    # sensors
-    for x0, t, ec in [(0.03, 'wheel speed\n+ steering', '0.25'), (0.9, 'IMU yaw\n(Madgwick)', '0.25'),
-                      (1.77, '2D lidar\n10 Hz', COL['lidar']), (2.64, 'RGB-D camera\n24 Hz', COL['cam'])]:
-        box(ax, x0, 2.2, 0.83, 0.37, t, fc='#eef3f8', ec=ec, fs=fs)
-    box(ax, 0.03, 1.8, 1.7, 0.24, 'EKF (robot_localization)', fc='#f6f6f6', fs=fs)
-    arrow(ax, (0.445, 2.2), (0.445, 2.04)); arrow(ax, (1.315, 2.2), (1.315, 2.04))
-    ax.text(0.95, 1.665, 'odometry, 30 Hz', fontsize=5.5, ha='left', va='bottom', color=COL['odom'])
-    # input lines
-    X0, X1 = 0.445, 3.05
-    ax.plot([0.88, 0.88], [1.8, BUS['odom']], color=COL['odom'], lw=0.9)
-    ax.plot([X0, X1], [BUS['odom']] * 2, color=COL['odom'], lw=0.9)
-    for k, xs in (('lidar', 1.85), ('cam', 2.72)):          # drops between the configuration columns
-        ax.plot([xs, xs], [2.2, BUS[k]], color=COL[k], lw=0.9)
-        ax.plot([X0, X1], [BUS[k]] * 2, color=COL[k], lw=0.9)
-    # configurations
+    fig, ax = plt.subplots(figsize=(3.5, 2.25))
+    ax.set_xlim(0, 12); ax.set_ylim(0.15, 6.6); ax.axis('off')
+    fig.subplots_adjust(0, 0, 1, 1)
+    ys = [4.85, 3.6, 2.3, 1.05]                    # configuration rows A-D
+    sens = [('wheel', 5.95, 'wheel speed\n+ steering', '0.25'), ('imu', 4.75, 'IMU yaw\n(Madgwick)', '0.25'),
+            ('lidar', 2.95, '2D lidar\n10 Hz', COL['lidar']), ('cam', 1.65, 'RGB-D\ncamera\n24 Hz', COL['cam'])]
+    for k, y, t, ec in sens:
+        box(ax, 0.03, y - 0.5, 2.1, 1.0, t, fc='#eef3f8', ec=ec, fs=fs)
+    box(ax, 2.5, 4.45, 1.4, 1.85, 'EKF', fc='#f6f6f6', fs=6.5)
+    arrow(ax, (2.13, 5.95), (2.5, 5.95)); arrow(ax, (2.13, 4.75), (2.5, 4.9))
+    BUS = {'odom': 4.35, 'lidar': 4.8, 'cam': 5.25}
+    ax.plot([3.9, BUS['odom']], [5.4, 5.4], color=COL['odom'], lw=0.9)
+    ax.text(4.1, 5.52, 'odometry, 30 Hz', ha='left', va='bottom', fontsize=5.5, color=COL['odom'])
+    ax.plot([BUS['odom']] * 2, [ys[-1], 5.4], color=COL['odom'], lw=0.9)
+    for k, y in (('lidar', 2.95), ('cam', 1.65)):
+        ax.plot([2.13, BUS[k]], [y, y], color=COL[k], lw=0.9)
+        ax.plot([BUS[k]] * 2, [ys[-1], ys[0]], color=COL[k], lw=0.9)
     cfg = [('A', 'slam_toolbox', 'scan matching', ('odom', 'lidar')),
            ('B', 'RTAB-Map', 'lidar ICP', ('odom', 'lidar')),
-           ('C', 'RTAB-Map', 'visual\nodometry', ('odom', 'cam')),
-           ('D', 'RTAB-Map', 'lidar ICP,\nRGB-D map', ('odom', 'lidar', 'cam'))]
-    xs = [0.445, 1.315, 2.185, 3.055]
-    for (name, pkg, how, ins), x in zip(cfg, xs):
-        ax.plot([x, x], [1.12, BUS['odom']], color='0.7', lw=0.5, zorder=1)
+           ('C', 'RTAB-Map', 'RGB-D visual odometry', ('odom', 'cam')),
+           ('D', 'RTAB-Map', 'lidar ICP, RGB-D map', ('odom', 'lidar', 'cam'))]
+    for (name, pkg, how, ins), y in zip(cfg, ys):
+        ax.plot([BUS['odom'], 5.7], [y, y], color='0.7', lw=0.5, zorder=1)
         for k in ins:
-            ax.plot(x, BUS[k], 'o', color=COL[k], ms=3.2, zorder=3)
-        box(ax, x - 0.415, 0.66, 0.83, 0.46, f'{name}  {pkg}\n{how}',
-            fc='#fff7e6' if name in 'BD' else 'white', fs=fs)
-    # Nav2
-    box(ax, 0.9, 0.04, 2.57, 0.42, 'Nav2, live on the robot\ncostmaps: lidar layer (+ depth layer for D)\nHybrid-A* planner, RPP controller',
-        fc='#fff7e6', fs=fs)
-    for x in (xs[1], xs[3]):
-        arrow(ax, (x, 0.66), (x, 0.46))
+            ax.plot(BUS[k], y, 'o', color=COL[k], ms=3.0, zorder=3)
+        box(ax, 5.7, y - 0.5, 3.85, 1.0, f'{name}  {pkg}\n{how}', fs=fs, ha='left',
+            fc='#fff7e6' if name in 'BD' else 'white')
+    box(ax, 9.95, 0.55, 2.02, 4.8, 'Nav2,\nlive on\nthe robot\n\ncostmaps:\nlidar layer\n(+ depth\nlayer for D)\n\nHybrid-A*\nplanner,\nRPP\ncontroller',
+        fc='#fff7e6', fs=5.5)
+    for y in (ys[1], ys[3]):
+        arrow(ax, (9.55, y), (9.95, y))
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     fig.savefig(OUT, dpi=400)
     print(OUT)
