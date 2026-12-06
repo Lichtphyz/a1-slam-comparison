@@ -88,7 +88,17 @@ outward. Accuracy of the robot's pose is unaffected (Table~\ref{tab:accuracy}).
 
 \subsection{Why camera-only tracking fails}
 \label{sec:res-camera}
-C's visual odometry depends on how fast the robot turns. In the fast-turn drives it was weak
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{f7_c_tracking}
+  \caption{C's visual odometry by turn rate, pooled over the four fast-turn drives (turn rate
+  from D's pose; number above each bar: frames; bins with fewer than 50 frames left out).
+  ``Weak'': fewer than 15 inlier feature matches.}
+  \label{fig:turns}
+\end{figure}
+
+C's visual odometry depends on how fast the robot turns (Fig.~\ref{fig:turns}). In the fast-turn drives it was weak
 or lost on about 2\% of frames when driving straight, a quarter to a third of frames in
 moderate turns (\SIrange{10}{60}{\degree/s}), and over half in the fastest take; lidar ICP never
 lost track in the same turns. C's position error grows in steps while its tracking is weak,
