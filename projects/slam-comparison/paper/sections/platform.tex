@@ -1,0 +1,51 @@
+\section{Platform}
+\label{sec:platform}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{f1_robot}
+  \caption{The Yahboom ROSMASTER A1 used in this project, front and rear: the RPLIDAR C1
+  (\SI{10}{Hz}, scan plane \SI{17}{cm}) on top, the RGB-D camera (\SI{24}{Hz}, tilted
+  \SI{8.5}{\degree} down) at the front, and the Jetson under the lidar. The pointer under the
+  front bumper marks the robot's position on the floor targets. The control board with the IMU
+  and the motor driver sits inside the lower chassis, between the axles; the audio module on the
+  top deck is not used.}
+  \label{fig:robot}
+\end{figure}
+
+\subsection{Robot and sensors}
+The robot is a Yahboom ROSMASTER A1~\cite{yahboom_a1} (Fig.~\ref{fig:robot}), a small
+Ackermann-steered chassis with a wheelbase of \SI{19.35}{cm}. It carries a Slamtec RPLIDAR
+C1~\cite{slamtec_c1} (2D, \SI{360}{\degree}, \SI{10}{Hz}, about \SI{12}{m} range) whose scan
+plane is \SI{17.0}{cm} above the floor; an Angstrong Nuwa-HP60C structured-light RGB-D
+camera~\cite{angstrong_hp60c} (640$\times$480 at about \SI{24}{Hz}, \SIrange{0.2}{4}{m}),
+fixed and tilted \SI{8.5}{\degree} down; a 9-axis IMU and a drive-motor encoder on the
+control board. All processing on the robot runs on an NVIDIA Jetson Orin Nano Super
+(8~GB)~\cite{nvidia_orin_nano} under ROS~2 Humble~\cite{macenski2022ros2,ros2humble}.
+
+The chassis cannot turn in place: its minimum turning radius at the rear axle is
+\SI{0.30}{m} to the left and \SI{0.21}{m} to the right, measured from full-lock turning
+circles. Steering is clamped at \SI{+35}{\degree} and \SI{-45}{\degree}, and the robot does not
+move below about \SI{0.08}{m/s}.
+
+\subsection{Calibration}
+The vendor robot model described a different camera mount (a pan-tilt option), so the
+camera's pose was measured by hand: \SI{3.2}{cm} further forward than modelled,
+\SI{13.0}{cm} lens height and \SI{8.5}{\degree} pitch. The correction was checked by
+overlaying the depth camera's points on the lidar scan against a flat wall, before and after
+the change. The lidar was found to be rotated \SI{-1.45}{\degree} from its nominal
+\SI{180}{\degree} mounting, measured on two wall tests, and corrected in the robot's launch
+files.
+
+\subsection{Odometry}
+Wheel odometry comes from a bicycle model on the reported speed and steering angle. Turning
+circles showed that the vendor's \SI{0.25}{m} wheelbase parameter made turns about 16\%
+too slow; the effective value is \SI{0.21}{m} in both directions. An extended Kalman filter
+(robot\_localization~\cite{moore2014robotlocalization}) fuses the wheel speed with the IMU's
+yaw (from a Madgwick filter~\cite{madgwick2011imu}) into the odometry that every SLAM
+configuration receives. Three changes to the vendor filter were needed: taking yaw from the
+IMU only (fusing both absolute headings made the estimate jump by \SI{\pm40}{\degree}),
+removing a wheel-speed rejection gate that produced false position jumps (\SI{18.1}{m} of
+estimated travel for \SI{16.0}{m} of wheel travel on one test drive), and publishing at
+\SI{30}{Hz} instead of \SI{10}{Hz}, which visual odometry uses as its motion prior.
+

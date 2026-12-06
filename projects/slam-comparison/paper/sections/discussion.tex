@@ -1,0 +1,48 @@
+\section{Discussion and Limitations}
+\label{sec:discussion}
+
+\subsection{What each sensor buys}
+On this robot the lidar buys accuracy and robustness. Every configuration that matches lidar
+scans places the waypoints at the \SI{2}{cm} floor of our ground truth in the room, and the
+two that use lidar for motion (B and D) also shrug off an odometry fault that defeats the
+configuration leaning on its odometry prior (A). The camera on its own buys little for
+localization: its tracking degrades as soon as the robot turns, more the faster it turns, and on the
+robot's computer it keeps up with less than a third of the frames. What the camera does buy is
+a view of everything below the scan plane, and in the fused configuration it adds that view
+without costing any accuracy, because D keeps the lidar for motion. In the navigation trials
+that view was the difference between driving into the towers and around them.
+
+Fusion is not free. D navigates more cautiously and more slowly, about a third of its stops are
+for phantom obstacles from depth noise, its walls come out a few centimetres too far from the
+free space, and it uses about 0.7 of a core more. None of these costs threatened the task, but
+each would matter on a faster vehicle or a tighter course.
+
+\subsection{Seeing versus remembering}
+The low-barrier runs and the free-space clearing test point to the same lesson. Detecting a low
+obstacle is a property of the sensor; keeping it is a property of the map. Both RTAB-Map's
+grid and Nav2's 2D obstacle layer clear space along every ray, and a ray passing over a low
+obstacle to something taller behind it erases the obstacle. The camera, facing forward with a
+narrow view, cannot re-mark what it no longer sees, and recoveries built for lidar robots
+(clearing the whole costmap, backing up blind) undo its work. Turning the clearing off keeps
+the low obstacles but also every false mark. A camera-equipped robot needs a map that clears
+only what its sensors can currently see, and recoveries that respect it; our near-robot clear
+was a partial step.
+
+\subsection{Limitations}
+The study is home-scale: one room and a hallway, three takes per route, and one run per
+navigation variant. The low-barrier runs were exploratory: the layout differed slightly at each
+reset, and D\_5's change was made after seeing D\_3. Without motion capture, ground truth comes
+from floor marks read to about \SI{2}{cm}, so the lidar configurations' room accuracy is at the
+floor of what we can measure. The robot's low-cost IMU zeroes itself in slow turns, a fault we
+could not fix or fully characterize, and B and D's waypoint error rose to \SIrange{10}{14}{cm} on
+the high-gear fast-turn takes for reasons we did not test (scan distortion during fast turns is
+a candidate); the routes were driven with full-lock steering and later
+drives with proportional steering. The comparison has no depth-on/off contrast within one
+visual algorithm (an ORB-SLAM3~\cite{campos2021orbslam3} configuration was cut for time), and C
+is judged mostly from desktop replays, where it runs three times faster than on the robot.
+Replays ran RTAB-Map 0.23 on a desktop, the robot 0.21. Nav2's \SI{15}{cm} goal tolerance limits
+what the stop offsets can show. On a full-size car, with faster motion, longer range and a
+multi-layer lidar that sees low obstacles itself, the balance between the sensors would shift.
+
+\note{Possible addition: the D wall-thickness hypothesis (depth noise behind surfaces) is untested;
+a D run with the depth grid limited to the camera's near range would check it.}

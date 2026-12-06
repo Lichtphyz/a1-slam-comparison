@@ -1,0 +1,172 @@
+\section{Method}
+\label{sec:method}
+
+\subsection{Background: graph SLAM, scan matching and occupancy grids}
+\label{sec:background}
+All four configurations are graph-based SLAM~\cite{cadena2016past}. Each node of the graph is
+a robot pose $\mathbf{x}_i$; each edge is a measured relative pose $\mathbf{z}_{ij}$ from
+odometry, scan matching or a loop closure, with an information matrix $\boldsymbol{\Omega}_{ij}$.
+The back end finds the poses that best agree with all edges,
+\begin{equation}
+  \mathbf{x}^{*} = \arg\min_{\mathbf{x}} \sum_{(i,j)}
+  \mathbf{e}_{ij}^{\top}\boldsymbol{\Omega}_{ij}\,\mathbf{e}_{ij},
+  \qquad \mathbf{e}_{ij} = \mathbf{z}_{ij} \ominus (\mathbf{x}_i^{-1}\mathbf{x}_j),
+  \label{eq:graph}
+\end{equation}
+by sparse nonlinear least squares~\cite{konolige2010spa}. The sensors enter through the front
+end, which produces the edges. Lidar scan matching (ICP~\cite{besl1992icp}) aligns a scan's
+points $\mathbf{p}_k$ with matched map points $\mathbf{q}_k$,
+\begin{equation}
+  (\mathbf{R},\mathbf{t}) = \arg\min_{\mathbf{R},\mathbf{t}} \sum_k
+  \lVert \mathbf{R}\mathbf{p}_k + \mathbf{t} - \mathbf{q}_k \rVert^2 ,
+  \label{eq:icp}
+\end{equation}
+while visual SLAM estimates the camera's motion from images alone: it tracks image features
+between frames, refines poses and 3D points by bundle adjustment and closes loops by
+recognizing places~\cite{mathworks_vslam}. A monocular camera must first triangulate its points
+from two views; an RGB-D camera measures their depth directly. RGB-D visual odometry matches
+image features to 3D points $\mathbf{P}_k$ from earlier frames and solves for the camera pose that minimizes their reprojection error
+$\sum_k \lVert \mathbf{u}_k - \pi(\mathbf{R}\mathbf{P}_k + \mathbf{t}) \rVert^2$, keeping only
+the matches consistent with it (inliers)~\cite{labbe2019rtabmap}. With too few inliers, as when
+motion blur and fast rotation leave few features shared between frames, the visual estimate is
+weak or lost.
+
+The map is an occupancy grid built along the optimized poses. Each cell holds the log-odds
+$l$ of being occupied, and every sensor ray updates the cells it passes through and the
+cell it ends in~\cite{thrun2005probabilistic}:
+\begin{equation}
+  l \leftarrow l + \begin{cases} l_{\mathrm{hit}} > 0 & \text{cell where the ray ends,}\\
+  l_{\mathrm{miss}} < 0 & \text{cells the ray passes through.}\end{cases}
+  \label{eq:logodds}
+\end{equation}
+The second case is free-space clearing. It removes stale and spurious obstacles, but a ray
+that passes over a low obstacle to a wall behind it also counts as evidence that the
+obstacle's cells are free, which matters when the lidar and the camera disagree
+(Section~\ref{sec:res-low}).
+
+\subsection{SLAM configurations}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{f2_system}
+  \caption{System. The EKF (robot\_localization) fuses wheel speed and IMU yaw into the odometry every configuration
+  receives; a dot marks each input a configuration uses. Each configuration produces a
+  map and a pose. Configurations B and D also ran live on the robot to drive Nav2, whose
+  costmaps take the lidar and, for D, a separate depth-camera layer.}
+  \label{fig:system}
+\end{figure}
+
+Table~\ref{tab:configs} and Fig.~\ref{fig:system} show the four configurations. All four receive the same wheel/IMU
+odometry (Section~\ref{sec:platform}); they differ only in the SLAM package and in which
+exteroceptive sensors it uses. Configuration A, slam\_toolbox~\cite{macenski2021slamtoolbox},
+matches each lidar scan against its map and optimizes a pose graph~\cite{konolige2010spa}; it
+runs in synchronous mode so that every scan is processed and replays are repeatable.
+Configurations B--D use RTAB-Map~\cite{labbe2019rtabmap}. B estimates motion by ICP scan
+matching~\cite{besl1992icp} on the lidar, with the wheel/IMU odometry as the initial guess; C
+uses RGB-D visual odometry on image features, with the same guess; D uses lidar ICP for
+odometry and both sensors for registration, loop closure and the occupancy grid. The lidar
+configurations build their grid out to \SI{16}{m}; the camera configurations to \SI{3}{m}.
+
+\begin{table}[t]
+  \centering
+  \caption{SLAM configurations. All take the same wheel/IMU odometry as input.}
+  \label{tab:configs}
+  \begin{tabular}{@{}llll@{}}
+    \toprule
+    & Package & Motion estimate & Map and loop closure \\
+    \midrule
+    A & slam\_toolbox & lidar scan matching & lidar \\
+    B & RTAB-Map & lidar ICP & lidar \\
+    C & RTAB-Map & RGB-D visual odometry & RGB-D \\
+    D & RTAB-Map & lidar ICP & lidar + RGB-D \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Recording once, replaying every configuration}
+Each test drive was recorded once on the robot as a ROS~2 bag~\cite{sw_rosbag2}: raw lidar
+scans (\SI{10}{Hz}), RGB and depth images (about \SI{24}{Hz}, lossless), IMU, wheel
+odometry and the filtered odometry (\SI{30}{Hz}). Every configuration then processed the same
+bag in real time on a desktop computer, each in a fresh process with a fresh map, with its
+parameter file fixed at a recorded git commit. Because the sensor data and the odometry are
+identical across configurations, differences in the results come from the algorithms and
+their sensors alone. The robot was driven by joystick at low speed, cornering slowly, and
+recording was the only consumer of the camera stream.
+
+\subsection{Test course and ground truth}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{f3_course}
+  \caption{Test course, drawn on B's map of one R-B take, with the \SI{0.361}{m} floor-tile grid.
+  S is the start mark (arrow: its heading); W1--W3 are the room's waypoints and H1--H2 the
+  hallway's. The blue line is route R-B as D drove it: out to H2, a three-point turn, and back
+  through the room lap. The obstacle's corners are placed by eye.}
+  \label{fig:course}
+\end{figure}
+
+There is no motion capture, so ground truth comes from the floor. The course
+(Fig.~\ref{fig:course}) is a laundry room of about \SI{2}{m} $\times$ \SI{4}{m} with a \SI{1.5}{m}-long
+obstacle in its middle, taller than the lidar plane, and an adjoining hallway of about
+\SI{1}{m} $\times$ \SI{3}{m}. A start mark S and waypoints W1--W3 (room) and H1--H2 (hallway) sit on
+intersections of the \SI{0.361}{m} floor-tile grid; laser-meter checks between marks agree
+with the grid within \SI{2}{mm}. Each mark is a printed target with concentric rings. The
+driver stopped on each waypoint for about two seconds with a pointer under the front bumper
+over the target, and read off how far the pointer was from its centre: within \SI{2}{cm} on
+almost every stop, which sets the measurement floor of the accuracy results.
+
+Two routes were driven three times each. Route R-A is one counter-clockwise lap of the room,
+S$\rightarrow$W1$\rightarrow$W2$\rightarrow$W3$\rightarrow$S. Route R-B first drives into the
+hallway (H1, H2, a three-point turn, H1 again) and then does the room lap, so the room marks
+are visited after the hallway's drift has accumulated and a loop closure has to correct it.
+Every take starts and ends parked on S.
+
+\subsection{Accuracy metrics}
+For each stop, we take the pose each configuration believed live at the end of the stop, and
+move it forward to the pointer (\SI{0.133}{m} ahead of the robot's reference point), so
+heading errors count. Two waypoint errors are reported over the W and H visits of a take, as
+RMSE and maximum. The \emph{anchored} error, our headline, places each configuration's pose at
+the start on S and compares later visits with their marks in that frame: drift as the robot
+experiences it. The \emph{best-fit} error first fits a 2D rotation and translation over all
+visits~\cite{umeyama1991}, as in the absolute trajectory error of the TUM
+benchmark~\cite{sturm2012tum}, so it measures the shape of the trajectory and ignores a
+global heading offset. The \emph{return-to-start} error compares the final pose on S with the
+start pose, against the parking offset read on the final stop. An odometry-only row, the
+filtered wheel/IMU odometry with no SLAM, shows what SLAM adds.
+
+The maps themselves are checked against six distances measured with a laser meter
+(\SI{\pm3}{mm}) at the lidar's height: the room's length, its width at three places, the
+hallway's width and the loop obstacle's width. Each reading was taken along a line of the
+tile grid. In each map, placed in the start mark's frame by that configuration's own start
+pose, a straight line is fitted to the occupied cells of each of the two surfaces, and the map
+distance is taken between the points where the laser's line crosses the two fits. A fit that
+crosses the line outside its surface's region, or more than \SI{10}{cm} beyond its occupied
+cells, counts as missing.
+
+\subsection{Additional drives}
+Three further sets of drives target specific questions. \emph{Low obstacles:} seven
+\SI{7}{cm} $\times$ \SI{7}{cm} towers, \SIrange{3.5}{24.5}{cm} tall, were placed in a row and driven around
+(a two-lap loop) and approached head-on; we count which towers appear in each configuration's
+final map. \emph{Fast turns:} four laps of route R-A at increasing speed, from a crawl to the
+fastest the course allows, test how tracking holds up as the yaw rate rises. \emph{Compute:} one
+earlier drive was replayed on the Jetson itself to measure each configuration's CPU, memory and
+update rate, and the whole robot's load was logged once per second during the navigation trials.
+
+\subsection{Navigation trials}
+To test whether the sensing difference matters for a task, configurations B and D were run
+live on the robot as the localization and obstacle sensing for autonomous navigation with
+Nav2~\cite{macenski2020nav2}. The planner is Smac Hybrid-A*~\cite{macenski2024smac,dolgov2010hybridastar}
+with Reeds--Shepp motions and a \SI{0.35}{m} turning radius; the controller is Regulated Pure
+Pursuit~\cite{macenski2023rpp} with reversing allowed. Obstacle sensing matches the
+configuration: B's costmap uses the lidar only, D's uses the lidar and the depth camera as
+separate layers. Each run starts a fresh map with the robot parked on S and drives
+S$\rightarrow$H1$\rightarrow$H2$\rightarrow$W3$\rightarrow$S with the row of towers on the
+path; H1 is a pass-through goal, so the stop offset is read only at H2, W3 and S. Runs
+alternated D, B, D, B. A goal counts as reached when Nav2 reports success, that is, when its
+estimated pose comes within the \SI{15}{cm} goal tolerance, with no intervention by the
+operator. Contacts with obstacles are counted separately, from the operator's notes and from
+the robot's footprint along its recorded path. For each goal we also record the time and the
+offset of the stopped pointer from the goal mark, read with a tape on the floor target.
+
+The replays ran under ROS~2 Humble in a Docker container on a desktop computer with RTAB-Map
+0.23.13; the robot runs RTAB-Map 0.21.10 and slam\_toolbox 2.6.10 from the Ubuntu packages.
