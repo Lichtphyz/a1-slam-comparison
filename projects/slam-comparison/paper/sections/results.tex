@@ -29,7 +29,7 @@ notebooks); regenerate the tables from \texttt{eval/} at the freeze.}
   \footnotesize $^{*}$One take; C had no pose at the end of the others.
 \end{table}
 
-Lidar sets the accuracy (Table~\ref{tab:accuracy}). On the room loop R-A, A, B and D all
+Lidar sets the accuracy (Table~\ref{tab:accuracy}, Fig.~\ref{fig:maps}). On the room loop R-A, A, B and D all
 place the waypoints within \SIrange{2.4}{2.5}{cm} RMS, at the \SI{2}{cm} floor of the ground
 truth, against \SI{18.3}{cm} for the odometry they all start from. On R-B, which visits the
 room only after the hallway, B and D stay at \SI{3.9}{cm} while A rises to \SI{7.0}{cm}. A's
@@ -76,13 +76,15 @@ cells thick; our explanation is that camera depth noise adds cells behind each s
 nothing clears them, while the free space in front is kept clear, so the fitted wall moves
 outward. Accuracy of the robot's pose is unaffected (Table~\ref{tab:accuracy}).
 
-\begin{figure}[t]
+\begin{figure*}[t]
   \centering
-  \placeholderfig{F4 / F5}{Maps A--D from one R-B take with callouts; trajectories with the
-  waypoint marks}
-  \caption{\todo{caption}}
+  \includegraphics[width=\textwidth]{f4_maps}
+  \caption{Final maps of one R-B take, each with that configuration's own estimate of the
+  driven path (blue) and the surveyed marks (red), anchored at S. A, B and D agree with the
+  course and with each other; D's walls are thicker. C loses track during the drive, and its
+  path and map come apart; its panel is zoomed out to hold them.}
   \label{fig:maps}
-\end{figure}
+\end{figure*}
 
 \subsection{Why camera-only tracking fails}
 \label{sec:res-camera}
