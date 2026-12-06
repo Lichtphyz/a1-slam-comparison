@@ -35,7 +35,7 @@ def main():
     ax.set_xlim(0, 12); ax.set_ylim(0.1, 6.5); ax.axis('off')
     fig.subplots_adjust(0, 0, 1, 1)
     ys = [4.75, 3.55, 2.3, 1.05]                   # configuration rows A-D
-    sens = {'wheel': (5.75, 'wheel speed\n+ steering'), 'imu': (4.6, 'IMU (gyro)'),
+    sens = {'wheel': (5.75, 'wheel speed\n+ steering'), 'imu': (4.6, 'IMU yaw\n(Madgwick)'),
             'lidar': (2.95, '2D lidar\n10 Hz'), 'cam': (1.65, 'RGB-D camera\n24 Hz')}
     for k, (y, t) in sens.items():
         box(ax, 0.03, y - 0.45, 2.07, 0.9, t, fc='#eef3f8', fs=5.5)
