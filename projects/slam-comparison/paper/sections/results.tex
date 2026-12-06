@@ -202,13 +202,18 @@ the tolerance circle, which an approaching car enters from behind; localization 
 rest. Stop distance therefore measures the tolerance plus localization error, not the
 controller's precision, and does not separate B from D.
 
-\begin{figure}[t]
+\begin{figure*}[t]
   \centering
-  \placeholderfig{F10}{Low barrier behind S before and after run D\_3; global costmap on the
-  return to S: marked, then erased (D\_3), kept (D\_5)}
-  \caption{\todo{caption}}
+  \includegraphics[width=\textwidth]{f10_barriers}
+  \caption{Low barriers on D's earlier routes. Left: the barrier behind S before run D\_3 (robot
+  parked on S) and after it, knocked over. Right: D's global costmap on the return from W3 to S,
+  with the plan at that moment and the whole driven leg. In D\_3 (trial configuration) the
+  barrier is marked at +11\,s and the plan goes around it; by +15\,s the cells in the gap have
+  been erased and the plan, and the robot, go straight through. In D\_5, with recovery clears
+  that keep a \SI{1.5}{m} square around the robot, the marks stay and the plan goes around.
+  ``Touch'': a robot centred on that cell would touch an obstacle.}
   \label{fig:barriers}
-\end{figure}
+\end{figure*}
 
 A further three runs asked whether D's success was a lucky path, with low barriers (all over
 \SI{7}{cm}, under the lidar plane) placed on its earlier routes (Fig.~\ref{fig:barriers}). With
