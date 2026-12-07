@@ -28,8 +28,8 @@ import nav_trials as N   # noqa: E402  (shared parsing, frames and costmap helpe
 PAPER = '--paper' in ARGS
 ARGS = [a for a in ARGS if a != '--paper']
 OUT = ARGS[0] if ARGS else os.path.join(N.NAV, 'nav_f10_paper.png' if PAPER else 'nav_f10_barriers.png')
-PAPER_TITLES = ['D_3, +11 s: marked,\nplan goes around', 'D_3, +15 s: gap erased,\nplan goes through',
-                'D_5, +16 s: marks kept,\nplan goes around']
+PAPER_TITLES = ['First run, +11 s: marked,\nplan goes around', 'First run, +15 s: gap erased,\nplan goes through',
+                'Third run, +16 s: marks kept,\nplan goes around']
 PHOTOS = os.path.expanduser('~/Projects/a1/data/photos/barriers_20261204')
 PANELS = [('NAV_D_3_20261204', 11.2, 'D_3 (stock full clears), +11 s:\nbarrier marked, plan loops around'),
           ('NAV_D_3_20261204', 15.2, 'D_3, +15 s: cells in the gap erased,\nplan goes straight through'),
@@ -84,8 +84,8 @@ def paper(sg):
     fig = plt.figure(figsize=(7.16, 2.75), layout='compressed')
     left, right = fig.subfigures(1, 2, width_ratios=[1, 2.25], wspace=0.0)
     pa = left.subplots(2, 1)
-    for ax, (f, title) in zip(pa, [('20261204_220908.jpg', 'Before D_3: barrier behind S'),
-                                   ('20261204_221935.jpg', 'After D_3: knocked over')]):
+    for ax, (f, title) in zip(pa, [('20261204_220908.jpg', 'Before the first run: barrier behind S'),
+                                   ('20261204_221935.jpg', 'After the first run: knocked over')]):
         im = photo(f, 1400)
         ax.imshow(im); ax.set_title(title, fontsize=7, pad=2); ax.axis('off')
     axs = right.subplots(1, 3, sharey=True)
