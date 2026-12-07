@@ -171,6 +171,7 @@ waypoint RMSE); slam\_toolbox, which uses odometry as its scan-matching prior, f
 (\SI{197}{cm}). We flag this take and leave it out of the speed comparisons.
 
 \subsection{Navigation}
+\label{sec:res-nav}
 
 \begin{table}[t]
   \centering
@@ -284,8 +285,8 @@ All four configurations fit on the robot's computer (Table~\ref{tab:compute}). R
 Jetson, the RTAB-Map configurations use under one core on average, with peaks near two;
 slam\_toolbox uses a fraction of that. Only config C falls behind: its visual odometry needs about
 \SI{66}{ms} per frame, yet it processes only 7.4 of the camera's 24 frames per second (it
-managed 23.4 on the desktop), and it loses track on 7.3\% of frames against 3.4\% on the
-desktop. While navigating, the whole robot with config D used 55--56\% of its six cores against
+managed 23.4 on the Linux PC), and it loses track on 7.3\% of frames against 3.4\% on the
+PC. While navigating, the whole robot with config D used 55--56\% of its six cores against
 44--45\% with config B (about 0.7 of a core more), \SI{0.2}{GB} more memory and \SI{0.9}{W} more power,
 and left more than two cores idle. No core was saturated: the busiest averaged about 60\%. The
 missed controller cycles therefore do not come from a lack of CPU.

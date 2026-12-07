@@ -5,7 +5,8 @@
 
 Both are drawn in the S frame (x = along S's heading, up the page; y = left), each from one R-B take
 (F3: RB_1, F4: RB_3):
-  F3: B's map of that take as the backdrop, the marks, the loop obstacle, and the route R-B as D drove it.
+  F3: B's map of that take as the backdrop, the marks, the loop obstacle, and the route R-B as D drove it;
+      inset: photo of the robot parked on S (12-03).
   F4: each configuration's final map, with its own estimate of the pointer's path and the marks. C's panel
       is zoomed out to hold its whole path (C loses track on every R-B take).
 Maps and paths go into the S frame with each configuration's own pose at the first stop on S
@@ -23,6 +24,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.colors import ListedColormap
 from matplotlib.patches import Rectangle
+from PIL import Image, ImageOps
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -35,6 +37,10 @@ BAG_COURSE = 'RB_1_20261204_1100'   # F3 backdrop
 BAG_MAPS = 'RB_3_20261204_1121'     # F4: C's room is recognizable and its tracking losses visible (user, 12-05)
 BAG = BAG_COURSE
 TILE = 0.361
+PHOTO = os.path.expanduser('~/Projects/a1/data/photos/phone_doc_1/20261203_213422.jpg')
+PHOTO_CROP = (0.08, 0.04, 0.86, 0.66)      # kept part of the photo (left, top, right, bottom; fractions)
+PHOTO_BOX = (-0.92, -1.98, -3.75, 0.26)    # where it goes (y left, x bottom, y right, x top; S frame, the unmapped corner)
+PHOTO_MARKS = {'S': (0.71, 0.60)}   # label positions, fractions of the full photo
 CFGS = [('A', 'A (slam_toolbox)'), ('B1', 'B (RTAB-Map lidar)'), ('C', 'C (RTAB-Map RGB-D)'), ('D', 'D (fused)')]
 YL, XL = (2.25, -3.85), (-2.65, 2.55)      # S frame view: y (left) on the horizontal, reversed; x up
 MAPC = ListedColormap(['white', '0.86', 'black'])
@@ -91,6 +97,21 @@ def frame(ax, yl=YL, xl=XL):
     ax.tick_params(length=2, pad=1, labelsize=6)
 
 
+def photo_inset(ax):
+    im = ImageOps.exif_transpose(Image.open(PHOTO)).convert('RGB')
+    l, t, r, b = PHOTO_CROP
+    im = im.crop((round(l * im.width), round(t * im.height), round(r * im.width), round(b * im.height)))
+    im.thumbnail((1000, 1000))
+    y0, x0, y1, x1 = PHOTO_BOX
+    w, h = YL[1] - YL[0], XL[1] - XL[0]                        # axes fractions (the horizontal axis is reversed)
+    ia = ax.inset_axes([(y0 - YL[0]) / w, (x0 - XL[0]) / h, (y1 - y0) / w, (x1 - x0) / h], zorder=7)
+    ia.imshow(im, aspect='auto'); ia.set_xticks([]); ia.set_yticks([])
+    for m, (u, v) in PHOTO_MARKS.items():
+        ia.text((u - l) / (r - l), 1 - (v - t) / (b - t), m, transform=ia.transAxes, color=MARKC, fontsize=6.5,
+                weight='bold', ha='center', va='bottom',
+                bbox=dict(fc='white', ec='none', alpha=0.7, pad=0.6))
+
+
 def fig_course():
     base, ptr = start_pose('B1')
     fig, ax = plt.subplots(figsize=(3.5, 3.05), layout='compressed')
@@ -107,10 +128,11 @@ def fig_course():
     ax.plot(p[:, 1], p[:, 0], color=PATHC, lw=0.6, zorder=4, label='route R-B, as driven (D)')
     marks(ax)
     ax.annotate('', (0, 0.42), (0, 0.04), arrowprops=dict(arrowstyle='->', color=MARKC, lw=1.0), zorder=6)
-    ax.text(1.05, -2.2, 'laundry\nroom', fontsize=6.5, ha='center', style='italic')
+    ax.text(1.05, -2.2, 'room', fontsize=6.5, ha='center', style='italic')
     ax.text(-2.15, 2.05, 'hallway', fontsize=6.5, ha='center', style='italic')
     frame(ax)
     ax.set_xlabel('y, left of S heading (m)', fontsize=7); ax.set_ylabel('x, along S heading (m)', fontsize=7)
+    photo_inset(ax)
     ax.legend(loc='lower right', fontsize=5.5, framealpha=0.9, borderpad=0.3, handlelength=1.5)
     out = os.path.join(OUTD, 'f3_course.png')
     fig.savefig(out, dpi=400); plt.close(fig)
