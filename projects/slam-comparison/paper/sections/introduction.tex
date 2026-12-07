@@ -14,7 +14,7 @@ The same choice, a 2D lidar, a depth camera or both,
 faces most low-cost indoor robots, from service and delivery robots to home robots, where
 visual SLAM has been evaluated as a cheaper replacement for 2D lidar~\cite{merzlyakov2021vslam}.
 
-This project asks what each sensor buys a small Ackermann-steered robot, and whether better
+This project asks what each sensor buys a small rear-wheel-drive Ackermann-steered robot, and whether better
 mapping translates into better navigation. We compare four SLAM configurations on the same
 recorded drives: a lidar baseline (slam\_toolbox~\cite{macenski2021slamtoolbox}), and
 RTAB-Map~\cite{labbe2019rtabmap} run with lidar only, RGB-D only, and lidar and RGB-D fused.
@@ -30,26 +30,21 @@ The contributions are:
   \item Waypoint, return-to-start and map-dimension accuracy against a surveyed floor course
         and laser-measured room dimensions, without motion capture, with a measurement floor of
         about \SI{2}{cm}.
-  \item A measured height threshold for obstacle detection: which obstacle heights each
-        configuration puts in its map.
+  \item Which obstacle heights each configuration puts in its map:  a measured height threshold for obstacle detection.
   \item A task-level test: navigation success, contacts and time with lidar-only versus fused
         perception, and what it takes for a costmap to remember low obstacles a forward-facing
         camera can no longer see.
   \item The onboard cost of each configuration on an embedded computer.
 \end{itemize}
 
-Earlier comparisons on indoor ground robots ran several SLAM packages on one recorded
-dataset. Filipenko and Afanasyev compared 2D lidar, monocular and stereo systems in an office,
-against a lidar SLAM trajectory as reference~\cite{filipenko2018comparison}; Merzlyakov and
-Macenski compared ORB-SLAM3, OpenVSLAM and RTAB-Map as replacements for 2D lidar SLAM on
-service robots~\cite{merzlyakov2021vslam}; RTAB-Map's authors compared its lidar and visual
-configurations on public datasets~\cite{labbe2019rtabmap}. These studies compare
-trajectories, across different packages; in automated driving, much recent fusion work is learned,
-inside networks for object detection~\cite{singh2023transformer}, whereas the fusion here is
-geometric: both sensors feed one pose graph and one occupancy grid. Here the package and the odometry are held fixed while the
-sensors change, accuracy is measured against a surveyed floor rather than another SLAM
-estimate, and the comparison follows each sensor into the map and on into navigation around
+Earlier studies compared SLAM systems by running them on the same recorded data and comparing the
+trajectories. They covered 2D lidar against monocular and stereo cameras in an
+office~\cite{filipenko2018comparison}, visual SLAM packages as replacements for 2D lidar on service
+robots~\cite{merzlyakov2021vslam}, and RTAB-Map's own lidar and visual configurations on public
+datasets~\cite{labbe2019rtabmap}. In automated driving, much recent fusion work is learned, inside
+networks for object detection~\cite{singh2023transformer}, whereas the fusion here is geometric:
+both sensors feed one pose graph and one occupancy grid. Here the odometry is held fixed, and across
+the three RTAB-Map configurations so is the package, while the sensors change; accuracy is measured
+against a surveyed floor rather than another SLAM estimate, and the comparison follows each sensor
+into the map and on into navigation around
 obstacles below the lidar's plane.
-
-\note{Course reading-list items \#14 (vSLAM), \#19 (SLAM with the Sphero robot) and \#21
-(sensor-fusion review) can be cited here once their details are in references.bib.}
