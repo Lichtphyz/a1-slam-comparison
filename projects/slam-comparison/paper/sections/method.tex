@@ -94,7 +94,7 @@ configurations build their grid out to \SI{16}{m}; the camera configurations to 
 Each test drive was recorded once on the robot as a ROS~2 bag~\cite{sw_rosbag2}: raw lidar
 scans (\SI{10}{Hz}), RGB and depth images (about \SI{24}{Hz}, lossless), IMU, wheel
 odometry and the filtered odometry (\SI{30}{Hz}). Every configuration then processed the same
-bag in real time on a desktop computer, each in a fresh process with a fresh map, with its
+bag in real time on a Linux PC (RTAB-Map 0.23; the robot runs 0.21), each in a fresh process with a fresh map, with its
 parameter file fixed at a recorded git commit. Because the sensor data and the odometry are
 identical across configurations, differences in the results come from the algorithms and
 their sensors alone. During recording, the robot was driven by joystick at low speed, cornering slowly, and
