@@ -37,6 +37,18 @@ The contributions are:
   \item The onboard cost of each configuration on an embedded computer.
 \end{itemize}
 
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{f1_robot}
+  \caption{The Yahboom ROSMASTER A1 used in this project, front and rear: the RPLIDAR C1
+  (\SI{10}{Hz}, scan plane \SI{17}{cm}) on top, the RGB-D camera (\SI{24}{Hz}, tilted
+  \SI{8.5}{\degree} down) at the front, and the Jetson under the lidar. The pointer under the
+  front bumper marks the robot's position on the floor targets. The control board with the IMU
+  and the motor driver sits inside the lower chassis, between the axles; the audio module on the
+  top deck is not used.}
+  \label{fig:robot}
+\end{figure}
+
 Earlier studies compared SLAM systems by running them on the same recorded data and comparing the
 trajectories. They covered 2D lidar against monocular and stereo cameras in an
 office~\cite{filipenko2018comparison}, visual SLAM packages as replacements for 2D lidar on service
@@ -48,3 +60,5 @@ the three RTAB-Map configurations so is the package, while the sensors change; a
 against a surveyed floor rather than another SLAM estimate, and the comparison follows each sensor
 into the map and on into navigation around
 obstacles below the lidar's plane.
+
+\newpage % Section II does not fit here; without this, LaTeX stretches the space under Fig. 1 to fill the column

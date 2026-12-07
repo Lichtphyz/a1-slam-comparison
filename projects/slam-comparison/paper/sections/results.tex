@@ -5,6 +5,16 @@
 \texttt{map\_features\_all.csv}, \texttt{nav/nav\_t4.md}, \texttt{compute/t3.md}, the tower and fast-turn
 notebooks); regenerate the tables from \texttt{eval/} at the freeze.}
 
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{f4_maps}
+  \caption{Final maps of one R-B take, each with that configuration's own estimate of the
+  driven path (blue) and the surveyed marks (red), anchored at S. Configs A, B and D agree with the
+  course and with each other; D's walls are thicker. Config C loses track during the drive, and its
+  path and map come apart; its panel is zoomed out to hold them.}
+  \label{fig:maps}
+\end{figure*}
+
 \subsection{Mapping accuracy}
 
 \begin{table}[t]
@@ -65,6 +75,17 @@ loop closures. Camera-only config C is an order of magnitude worse (\SI{101}{cm}
   \end{tabular}
 \end{table}
 
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{f7_c_tracking}
+  \caption{Config C's visual odometry quality by turn rate, pooled over the four fast-turn drives
+  (turn rate from config D's pose). Left: \SI{1}{\degree/s} bins up to \SI{20}{\degree/s} (bins with
+  at least 20 frames), with running means over five bins, weighted by frames. Right: wider bins
+  over all rates (number above each bar: frames; bins with fewer than 50 frames left out).
+  ``Weak'': fewer than 15 inlier feature matches.}
+  \label{fig:turns}
+\end{figure}
+
 The maps' dimensions tell the same story (Table~\ref{tab:geometry}). Configs A and B reproduce the
 room's lengths and widths to within \SIrange{1.4}{1.8}{cm} on average, below the \SI{5}{cm}
 map cell; B has no bias, and A's dimensions come out slightly small. Config C's maps are too fragmented to measure: only 8 of 27
@@ -78,27 +99,19 @@ outward. Accuracy of the robot's pose is unaffected (Table~\ref{tab:accuracy}).
 
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=\textwidth]{f4_maps}
-  \caption{Final maps of one R-B take, each with that configuration's own estimate of the
-  driven path (blue) and the surveyed marks (red), anchored at S. Configs A, B and D agree with the
-  course and with each other; D's walls are thicker. Config C loses track during the drive, and its
-  path and map come apart; its panel is zoomed out to hold them.}
-  \label{fig:maps}
+  \includegraphics[width=\textwidth]{f6_towers}
+  \caption{Low towers (3.5--\SI{24.5}{cm}). Left: the tower row seen by the robot's camera (the
+  middle five towers, 7--\SI{21}{cm}, are in frame), and the height above the floor inferred
+  from its depth image (red: the \SI{17}{cm} lidar plane). Right: each configuration's final
+  occupancy map of the row on the tower drive (red squares: towers, height in cm). The lidar
+  maps only the 21 and \SI{24.5}{cm} towers; config C maps every tower from \SI{10.5}{cm} up; config D keeps
+  four, because lidar rays passing over a low tower clear cells the camera marked. Without
+  free-space clearing, D keeps all seven, but also every depth-noise cell, which fills the row.}
+  \label{fig:towers}
 \end{figure*}
 
 \subsection{Why camera-only tracking fails}
 \label{sec:res-camera}
-
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=\columnwidth]{f7_c_tracking}
-  \caption{Config C's visual odometry quality by turn rate, pooled over the four fast-turn drives
-  (turn rate from config D's pose). Left: \SI{1}{\degree/s} bins up to \SI{20}{\degree/s} (bins with
-  at least 20 frames), with running means over five bins, weighted by frames. Right: wider bins
-  over all rates (number above each bar: frames; bins with fewer than 50 frames left out).
-  ``Weak'': fewer than 15 inlier feature matches.}
-  \label{fig:turns}
-\end{figure}
 
 Config C's visual odometry strongly depends on how fast the robot turns (Fig.~\ref{fig:turns}). In the
 fast-turn drives it was weak or lost on under 1\% of frames when not turning, and the share
@@ -113,6 +126,18 @@ two-lap tower loop its waypoint error was \SI{80}{cm} RMS, yet it returned to S 
 \SI{33}{m}. If performed real-time on the Jetson the problem is worse, because its visual odometry keeps up with only
 about 7 of the camera's 24 frames per second (Section~\ref{sec:res-compute}).  We suspect there are further
 optimizations which could be done to improve this rate (perhaps at some cost), but it is beyond the scope of this work.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{f8_nav_costmaps}
+  \caption{Global costmaps on the legs past the tower row, at the moment the robot was closest
+  to it, with the plan at that moment and the driven path (H2$\rightarrow$W3$\rightarrow$S).
+  Run 1 had all seven towers; run 2 only three of them (10.5, 21 and \SI{24.5}{cm}; dotted
+  squares mark the towers removed). Towers hit are filled red. Config B's costmap holds only the towers
+  that reach the lidar plane, and its plan runs through the rest; in config D's, the camera marks the
+  whole row and the plan goes beside it.}
+  \label{fig:nav}
+\end{figure*}
 
 \subsection{Low obstacles}
 \label{sec:res-low}
@@ -134,19 +159,6 @@ optimizations which could be done to improve this rate (perhaps at some cost), b
     \bottomrule
   \end{tabular}
 \end{table}
-
-\begin{figure*}[t]
-  \centering
-  \includegraphics[width=\textwidth]{f6_towers}
-  \caption{Low towers (3.5--\SI{24.5}{cm}). Left: the tower row seen by the robot's camera (the
-  middle five towers, 7--\SI{21}{cm}, are in frame), and the height above the floor inferred
-  from its depth image (red: the \SI{17}{cm} lidar plane). Right: each configuration's final
-  occupancy map of the row on the tower drive (red squares: towers, height in cm). The lidar
-  maps only the 21 and \SI{24.5}{cm} towers; config C maps every tower from \SI{10.5}{cm} up; config D keeps
-  four, because lidar rays passing over a low tower clear cells the camera marked. Without
-  free-space clearing, D keeps all seven, but also every depth-noise cell, which fills the row.}
-  \label{fig:towers}
-\end{figure*}
 
 While unreliable for localization, the camera sees what the lidar cannot (Table~\ref{tab:towers}, Fig.~\ref{fig:towers}). The
 lidar configurations map only the two towers that reach well above the \SI{17}{cm} scan plane;
@@ -187,21 +199,22 @@ latest scans, held it while the lidar was hitting it.
   \footnotesize $^{*}$``Collision ahead'' stops by the controller.
 \end{table}
 
-\begin{figure*}[t]
-  \centering
-  \includegraphics[width=\textwidth]{f8_nav_costmaps}
-  \caption{Global costmaps on the legs past the tower row, at the moment the robot was closest
-  to it, with the plan at that moment and the driven path (H2$\rightarrow$W3$\rightarrow$S).
-  Run 1 had all seven towers; run 2 only three of them (10.5, 21 and \SI{24.5}{cm}; dotted
-  squares mark the towers removed). Towers hit are filled red. Config B's costmap holds only the towers
-  that reach the lidar plane, and its plan runs through the rest; in config D's, the camera marks the
-  whole row and the plan goes beside it.}
-  \label{fig:nav}
-\end{figure*}
-
 In the navigation trials (Section~\ref{sec:nav-trials}) the robot drove itself from S through the hallway
 goals H1 and H2 to W3 and back to S, with a row of towers on its path. Configs B and D each did this
 twice, providing both the localization and the obstacle sensing: run 1 with all seven towers, run 2 with three.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{f10_barriers}
+  \caption{Low barriers on config D's earlier routes. Left: the barrier behind S before the first barrier
+  run (robot parked on S) and after it, knocked over. Right: D's global costmap on the return from W3 to S,
+  with the plan at that moment and the whole driven leg. In the first run (same settings as the navigation trials) the
+  barrier is marked at +11\,s and the plan goes around it; by +15\,s the cells in the gap have
+  been erased and the plan, and the robot, go straight through. In the third run, with recovery clears
+  that keep a \SI{1.5}{m} square around the robot, the marks stay and the plan goes around.
+  ``Touch'': a robot centred on that cell would touch an obstacle.}
+  \label{fig:barriers}
+\end{figure*}
 
 At the task level, fusion avoids low obstacles (Table~\ref{tab:nav}). Both configurations
 reached all 16 goals (four per run) without intervention, but config B drove into towers below its
@@ -224,19 +237,6 @@ Neither configuration stops precisely: at the 12 taped goals the stopped pointer
 goal mark (median \SI{14.8}{cm}), mostly short of it. Nav2 declares success as soon as its estimated
 pose is within the \SI{15}{cm} goal tolerance, so stop distance reflects that tolerance plus
 localization error and does not separate config B from config D.
-
-\begin{figure*}[t]
-  \centering
-  \includegraphics[width=\textwidth]{f10_barriers}
-  \caption{Low barriers on config D's earlier routes. Left: the barrier behind S before the first barrier
-  run (robot parked on S) and after it, knocked over. Right: D's global costmap on the return from W3 to S,
-  with the plan at that moment and the whole driven leg. In the first run (same settings as the navigation trials) the
-  barrier is marked at +11\,s and the plan goes around it; by +15\,s the cells in the gap have
-  been erased and the plan, and the robot, go straight through. In the third run, with recovery clears
-  that keep a \SI{1.5}{m} square around the robot, the marks stay and the plan goes around.
-  ``Touch'': a robot centred on that cell would touch an obstacle.}
-  \label{fig:barriers}
-\end{figure*}
 
 A further three runs asked whether config D's success was a lucky path, by adding low barriers (all over
 \SI{7}{cm}, under the lidar plane) on its earlier routes (Fig.~\ref{fig:barriers}). In

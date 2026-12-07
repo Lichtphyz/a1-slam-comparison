@@ -22,7 +22,8 @@ ARGS = [a for a in sys.argv[1:] if a != '--slides']
 OUT = ARGS[0] if ARGS else os.path.expanduser(f'~/Projects/a1/data/eval/figs/f1_robot{"_slides" if SLIDES else ""}.png')
 # short labels for the paper version (same order as PANELS)
 SHORT = [['RPLIDAR C1 lidar', 'RGB-D camera', 'stop pointer'], ['Jetson Orin\nNano Super']]
-SHORT_POS = [[(0.58, 0.95), (0.73, 0.66), (0.73, 0.10)], [(0.03, 0.62)]]
+SHORT_POS = [[(0.58, 0.95), (0.73, 0.83), (0.73, 0.10)], [(0.03, 0.62)]]
+SHORT_TARGET = {'RGB-D camera': (0.755, 0.305)}   # paper version only: the arrow ends at the camera's edge, not across its face
 # (photo, [(label, target (x, y) as photo fractions, text position as axes fractions)])
 PANELS = [
     ('20261205_142211.jpg', [
@@ -31,7 +32,7 @@ PANELS = [
         ('pointer for the stop\nreadings (front bumper)', (0.755, 0.80), (0.80, 0.12)),
     ]),
     ('20261205_142115.jpg', [
-        ('Jetson Orin Nano Super\n(under the lidar)', (0.505, 0.44), (0.60, 0.90)),
+        ('Jetson Orin Nano Super\n(under the lidar)', (0.52, 0.385), (0.60, 0.90)),
     ]),
 ]
 
@@ -43,7 +44,7 @@ def main():
         fig.get_layout_engine().set(w_pad=0.01, h_pad=0.01, wspace=0.02)
     for p, (ax, (f, labels)) in enumerate(zip(axs, PANELS)):
         if not SLIDES:
-            labels = [(t, tgt, pos) for t, (_, tgt, _), pos in zip(SHORT[p], labels, SHORT_POS[p])]
+            labels = [(t, SHORT_TARGET.get(t, tgt), pos) for t, (_, tgt, _), pos in zip(SHORT[p], labels, SHORT_POS[p])]
         im = ImageOps.exif_transpose(Image.open(os.path.join(PHOTOS, f)))
         im.thumbnail((1400, 1400))
         ax.imshow(im)

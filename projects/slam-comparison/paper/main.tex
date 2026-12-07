@@ -13,7 +13,7 @@
 \graphicspath{{figures/}}
 
 % ---- Draft helpers: set \drafttrue to show notes and placeholders, \draftfalse for submission.
-\newif\ifdraft \drafttrue
+\newif\ifdraft \draftfalse
 \newcommand{\note}[1]{\ifdraft{\color{blue}\footnotesize[\textbf{Note:} #1]}\fi}
 \newcommand{\todo}[1]{\ifdraft{\color{red}[\textbf{TODO:} #1]}\fi}
 % \placeholderfig{ID}{what it will show}: a framed box until the real figure exists.
@@ -28,6 +28,9 @@
 Santa Clara University, Santa Clara, CA 95053, USA}}
 
 \maketitle
+% IEEEtran's conference mode hides page numbers; show them for the course report.
+\thispagestyle{plain}
+\pagestyle{plain}
 
 \input{sections/abstract}
 \input{sections/introduction}
