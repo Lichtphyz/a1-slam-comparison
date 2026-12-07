@@ -3,9 +3,7 @@
 
 \subsection{What each sensor buys}
 On this robot the lidar buys accuracy and robustness. Every configuration that matches lidar
-scans places the waypoints at the \SI{2}{cm} floor of our ground truth in the room, and the
-two that use lidar for motion (configs B and D) also shrug off an odometry fault that defeats the
-configuration leaning on its odometry prior (config A). The camera on its own buys little for
+scans places the waypoints at the \SI{2}{cm} floor of our ground truth in the room. The camera on its own buys little for
 localization: its tracking degrades as soon as the robot turns, more the faster it turns, and on the
 robot's computer it keeps up with less than a third of the frames. What the camera does buy is
 a view of everything below the scan plane, and in the fused configuration it adds that view
@@ -34,7 +32,9 @@ navigation variant. The low-barrier runs were exploratory: the layout differed s
 reset, and the third run's change was made after seeing the first. Without motion capture, ground truth comes
 from floor marks read to about \SI{2}{cm}, so the lidar configurations' room accuracy is at the
 floor of what we can measure. The robot's low-cost IMU zeroes itself in slow turns, a fault we
-could not fix or fully characterize, and the waypoint error of configs B and D rose to \SIrange{10}{15}{cm} on
+could not fix or fully characterize. On the slowest fast-turn drive it left the odometry heading
+\SI{41}{\degree} off by the end, though configs B and D still placed the waypoints within
+\SI{2.5}{cm} RMS. Their waypoint error rose to \SIrange{10}{15}{cm} on
 the high-gear fast-turn takes for reasons we did not test (scan distortion during fast turns is
 a candidate); the routes were driven with full-lock steering and later
 drives with proportional steering. The comparison has no depth-on/off contrast within one
