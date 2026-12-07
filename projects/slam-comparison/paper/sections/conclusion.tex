@@ -1,11 +1,20 @@
 \section{Conclusion}
 \label{sec:conclusion}
 
-On a small Ackermann robot, lidar is what makes SLAM accurate and robust: the lidar
-configurations place waypoints within about \SI{2.5}{cm} in the room, while
-camera-only SLAM drifts by metres once the robot turns. Fusing an RGB-D camera with the lidar
-keeps that accuracy and lets the robot see obstacles below the scan plane, so in our
-navigation trials it hit no towers where the lidar-only robot hit five, at the cost of slower,
-more hesitant driving. The harder problem is not seeing low obstacles but
-remembering them: maps and recoveries designed for a planar lidar erase what a forward-facing
-camera can no longer see.
+We set out to find what each sensor buys a small Ackermann-steered robot, and whether it makes a
+difference when the robot has to drive itself. For localization, the lidar does nearly all of the
+work. Every configuration that used it placed the waypoints to about \SI{2.5}{cm} in the room, close to
+the limit of what we could measure, while our camera-only SLAM was off by about a metre because its
+tracking often fails in turns. Even so, the camera earns its place by seeing the low obstacles that the lidar misses.
+
+Fusing the two gave us both. In the navigation trials, the lidar-only robot drove into five towers
+over two runs and the fused robot touched none. The two had localized equally well on the recorded drives, so the
+difference came from what each could see. The price was time: the fused robot took nearly twice as long, partly
+because it stopped for obstacles that were not there. Fine-tuning could reduce that, but the fused robot will
+likely remain more cautious than the lidar-only one because it sees more.
+
+The low-barrier runs showed that seeing an obstacle is only part of the problem, since the robot also
+has to remember it once it leaves the camera's view. Not clearing the map close to the robot
+helped, but did not fully solve this. For a robot like ours we would use both sensors, and the next thing to
+improve would be how the map decides what to keep and what to clear, perhaps along with additional
+cameras to provide a wider field of view.

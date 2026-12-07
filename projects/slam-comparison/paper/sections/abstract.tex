@@ -1,15 +1,11 @@
 \begin{abstract}
-% CLAUDE: TODO, redo the abstract from scratch after the paper is done, this is just a placeholder
-We compare lidar, RGB-D and fused SLAM on a small Ackermann-steered robot (Yahboom ROSMASTER A1,
-Jetson Orin Nano Super, ROS~2) and test whether the difference matters for navigation. Four
-configurations (slam\_toolbox with lidar; RTAB-Map with lidar, RGB-D, or both) replay the same
-recorded drives with the same wheel/IMU odometry, and are scored against waypoints surveyed on
-the floor-tile grid and laser-measured room dimensions. The lidar configurations place
-waypoints within \SIrange{2.4}{2.5}{cm} RMS in a room, at the floor of the ground truth, and
-\SIrange{3.9}{7.0}{cm} after a hallway excursion; camera-only SLAM drifts by metres as its tracking
-fails in turns. Fusion keeps the lidar's accuracy and maps obstacles below the lidar's
-\SI{17}{cm} scan plane. In live navigation trials with Nav2, the lidar-only robot drove into
-low towers in both runs and the fused robot touched none, taking 1.7--1.9 times as long. Runs
-with low barriers show that a costmap's clearing and recoveries can erase low obstacles the
-camera can no longer see.
+We ask what a 2D lidar and an RGB-D camera each buy a small Ackermann-steered robot. Four SLAM
+configurations, using lidar, RGB-D or both, process the same recorded drives and are scored against
+surveyed floor marks. In controlled drives of the physical robot around a room, the lidar
+configurations place the waypoints to about \SI{2.5}{cm},
+while camera-only SLAM is off by about a metre because its tracking fails in turns. Fusing the two
+keeps the lidar's accuracy and adds a view of obstacles below its scan plane. In live navigation
+trials, the lidar-only robot drove into five low towers over two runs; the fused robot touched none.
+Further runs explored the challenge of remembering low obstacles
+the camera can no longer see.
 \end{abstract}
