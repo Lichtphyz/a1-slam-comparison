@@ -49,8 +49,8 @@ Follow-up runs with low barriers were harder for D. It could see a barrier but n
 *remember* it: the costmap's clearing and recovery steps erased obstacles that the forward-facing
 camera could no longer see. That is the part I would work on next.
 
-The full write-up, with methods and limitations, is in
-[`projects/slam-comparison/paper`](projects/slam-comparison/paper) (LaTeX; `./build.sh` makes the PDF).
+**The full write-up, with methods and limitations: [report (PDF, 9 pages)](projects/slam-comparison/report.pdf).**
+Its LaTeX source is in [`projects/slam-comparison/paper`](projects/slam-comparison/paper).
 
 ## How it works
 

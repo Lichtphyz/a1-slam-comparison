@@ -16,6 +16,9 @@ too awkward, switch (see "Switching" below).
 dev container or on the host). Or zip this folder plus `../references.bib` (fix the
 `\bibliography{../references}` path to `references`) and upload to Overleaf (New Project → Upload).
 
+`main.pdf` is not tracked. The published copy is `../report.pdf`; after a change to the paper, rebuild
+and run `cp main.pdf ../report.pdf`.
+
 ## Editing without touching LaTeX
 Comment on the PDF or describe the change in chat; Claude edits the `.tex`. Prose is plain text:
 `\cite{key}` for citations, `\SI{3}{cm}` for units, `--` for ranges, `\%` for percent.
