@@ -24,11 +24,12 @@ Rules are set **per project**. Check which project a task belongs to before help
 
 ## Current focus (until 2026-12-08)
 Course deadline: report, talk (with live nav demo) and code due **2026-12-08**.
-Master plan: `projects/slam-comparison/outline.md` (paper/talk/blog outlines, artifact
-inventory, data to record, schedule); keep its artifact statuses and open questions current
-as work lands. Rubric and recording checklist: `projects/slam-comparison/deliverables.md`.
-Hard freeze 12-06 midday.
-Flag anything that threatens the checkpoint or freeze.
+Planning notes and the talk live outside this repo, in `~/Projects/a1/private-notes/`.
+
+## This repo is public
+- Never commit Wi-Fi names or passwords, MAC addresses, personal email addresses, course
+  handouts or templates, or private planning notes.
+- Commit with the GitHub noreply address.
 
 ## Engineering practices to enforce
 - Config, launch, and parameter files are versioned; no untracked tweaks to a run.

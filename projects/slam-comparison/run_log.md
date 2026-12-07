@@ -1,5 +1,7 @@
 # Run log
 
+Commit IDs in this log are from before the repo moved here; [docs/commit-ids.txt](../../docs/commit-ids.txt) has the new ones.
+
 One row per recorded run. Bags live in `~/Projects/a1/data/` (sibling of this repo), not git.
 
 | Run ID | Date | Scenario | Route | Bag file | Git commit | Notes |
@@ -21,7 +23,7 @@ One row per recorded run. Bags live in `~/Projects/a1/data/` (sibling of this re
 
 ## 2026-12-04: final course bags R-A and R-B (laundry room + hallway)
 
-Course, marks and protocol: `deliverables.md` (Course and protocol), `ground_truth/`
+Course, marks and protocol: `ground_truth/protocol.md`, `ground_truth/`
 (marks on the 0.361 m tile grid, survey checks within 2 mm, pointer 0.133 m ahead of
 `base_footprint`, stop sheets in `stops.csv`; scans of the sheets: `data/eval/stop_sheets_AB.pdf`).
 Recorded by the user, teleop, low gear; robot repo at `9f17980` (main), fixed EKF (wheel-speed
@@ -204,6 +206,15 @@ V01 was recorded at 10 Hz `/odom` (before `predict_to_current_time`), so its rep
 30 Hz config differs from the recorded `/odom` by up to 0.3 m; the gate effect is the same.
 Result: the wheel gate removed on the robot (decisions.md 2026-12-01). **Bags recorded before
 2026-12-01 ~13:00 carry the gated `/odom`**; replays of them inherit its glitches.
+
+## 2026-12-07: two checks while editing the report
+- **Config A's 197 cm on FT_L is not a valid result without a re-run.** That replay was starved (270 "message queue
+  starved" warnings in `A/play.log`, pose gaps up to 2 s at about 47–70 s, marked LAGGED in `summary/table.md`), so the
+  error can't be blamed on the gyro fault. It is not in the report. RA_1's A replay has the same warnings (289) but
+  isn't flagged; its 3.2 cm is in the report's R-A average.
+- **Nav2 controller rate in the trials:** set to 10 Hz, ran at 5.2–5.3 Hz in all four (B1_1 5.19, B1_2 5.29, D_1 5.34,
+  D_2 5.32). Method: 1 / mean gap between `/cmd_vel_nav` messages (`cmd_t` in `data/eval/nav/NAV_*.npz`), leaving out
+  gaps of 1 s or more. One-off calculation, not in an eval script.
 
 ## 2026-12-05: FT_L IMU-gate replay check (desktop, dev container; run by Claude, user's OK)
 

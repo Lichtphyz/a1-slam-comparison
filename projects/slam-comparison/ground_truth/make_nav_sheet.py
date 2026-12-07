@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Printable nav trial sheet (US Letter landscape), one block per trial run.
 
-Protocol (decided 2026-12-04, outline.md "Data to record"): configs B1 and D, 2 runs each,
+Protocol (decided 2026-12-04, protocol.md): configs B1 and D, 2 runs each,
 3 goals per run, plus a tower-path run per config and run. Each run is one bag, started
 with the robot parked on S (so the map frame matches the course frame).
 

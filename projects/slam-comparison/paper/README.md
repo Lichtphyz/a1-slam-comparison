@@ -1,7 +1,7 @@
 # Report (ECEN 331): LaTeX source
 
 IEEE conference format (`IEEEtran`). Started 2026-12-05 as a trial: if editing here turns out
-too awkward, switch (see "Switching" below). Plan and section notes: [../outline.md](../outline.md).
+too awkward, switch (see "Switching" below).
 
 ## Layout
 - `main.tex`: preamble, title, the section order. `\drafttrue` shows blue notes and red TODOs;

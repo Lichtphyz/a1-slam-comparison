@@ -7,9 +7,7 @@ How do 2D lidar SLAM, RGB-D visual SLAM, and fused lidar + RGB-D SLAM compare on
 a small Ackermann robot in a home environment, and where does fusion help?
 
 ## Goals
-- Course (ECEN 331): written report (Word or LaTeX), ≤ 10-minute talk in the class
-  template, and code on GitHub, all due **2026-12-08**. Outlines, artifacts and
-  schedule: [outline.md](outline.md); rubrics: [deliverables.md](deliverables.md).
+- Course (ECEN 331): written report, talk with a live demo, and code, due 2026-12-08.
 - **Public repo:** a public repo with a README, figures (trajectory
   overlays, map gallery, results table) and a demo video. A blog post or a cleaned-up
   public repo may come later.
@@ -45,7 +43,7 @@ Record the odometry source for every configuration.
 - Optional: overhead webcam + AprilTag
 
 ## Metrics
-*Draft 2026-11-28. Must-have / should-have split and headline table: [deliverables.md](deliverables.md#results-to-report).*
+*Draft 2026-11-28. Final metrics and results: the [report](paper/).*
 1. Pose error at surveyed waypoints on the final track (sparse ATE after alignment).
 2. Map geometry vs tape measurements (per-distance error, scale factor).
 3. Robustness on hard bags: tracking survived? correct loop closures? low obstacle mapped?
@@ -76,9 +74,6 @@ Record the odometry source for every configuration.
 - Low obstacle seen by the depth camera but missed by the lidar
 
 ## Schedule
-**Final week: see [outline.md](outline.md#schedule-and-open-questions)** (freeze 12-06, due 12-08).
-Travel week (laptop only, done): see [trip-plan.md](trip-plan.md).
-
 | Week | Focus |
 |---|---|
 | 1 | Dev container, robot bring-up, learn Yahboom stack, foxglove_bridge, teleop. **Gate:** reliable topics by end of week |

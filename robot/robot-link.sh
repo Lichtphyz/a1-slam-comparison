@@ -16,7 +16,8 @@ unset ROS_LOCALHOST_ONLY
 #   4. none: CycloneDDS chooses (one network, e.g. home Wi-Fi)
 # (/proc and /sys, not `ip`: the dev container has no iproute2.)
 A1_ROUTER_NET_HEX=0008A8C0   # 192.168.8.0, as written in /proc/net/route (little-endian)
-A1_DONGLE_IFACE=wlx000000000000
+# USB Wi-Fi dongles are named wlx<MAC>: take the first one, unless A1_DONGLE_IFACE is already set
+A1_DONGLE_IFACE=${A1_DONGLE_IFACE:-$(ls /sys/class/net 2>/dev/null | grep -m1 '^wlx')}
 if [ -z "${A1_DDS_IFACE:-}" ]; then
     A1_DDS_IFACE=$(awk -v n=$A1_ROUTER_NET_HEX '$2 == n {print $1}' /proc/net/route | sort | head -1)
 fi

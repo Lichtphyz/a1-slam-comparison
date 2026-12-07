@@ -1,7 +1,7 @@
 # Ground truth (final course)
 
 Measured by hand for the final bags; layout and protocol in
-[deliverables.md](../deliverables.md#course-and-protocol-laundry-room--hallway-r-a-r-b).
+[protocol.md](protocol.md).
 Read by the metric step.
 
 - `marks.csv`: start mark, waypoints (later tower and nav-goal marks). `tile_right`/`tile_fwd`

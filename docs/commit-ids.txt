@@ -1,0 +1,265 @@
+# Commit IDs before and after the move to this repo.
+# The run log, and the meta.txt files saved with each replay, use the old IDs. Format: old new date subject
+0938bee8 be5db385 2026-11-11 Initial workspace skeleton: docs, project plan, AI-use policy
+095bab40 472cfd9c 2026-11-13 Merge pull request #3 from Lichtphyz/container-nano
+0a2f392b 8a40b865 2026-11-13 Add Humble dev container and host setup script
+103d9389 648da302 2026-11-13 Merge pull request #1 from Lichtphyz/devcontainer
+4966fdce e244d9bb 2026-11-13 Add docs/references.md with Yahboom, ROS 2, and REP links
+92d5e18a 058b3431 2026-11-13 Record phase 1 bring-up findings: camera, USB, robot startup
+be88e22a 2c99b74e 2026-11-13 Merge pull request #2 from Lichtphyz/robot-bringup-docs
+cef66d70 0f5ec4ae 2026-11-13 Document robot first bring-up, networking, and factory teleop
+e4e24289 30162b9e 2026-11-13 Name host GIDs inside the dev container
+eb18de20 f131982f 2026-11-13 Add nano to the dev container; note robot apt state
+35c8a387 738b8800 2026-11-14 Record IMU axis fix: driver patch, verification, decision
+4da8d9ed abc83491 2026-11-14 Record lidar bring-up results in hardware.md
+5e7df0cc 10c1e309 2026-11-14 Fix patch re-apply instructions (-p1) and update IMU impact note
+699fcce3 d0543473 2026-11-14 Merge pull request #4 from Lichtphyz/docs-references
+9d684584 f92da0e1 2026-11-14 Record IMU axis and scale test results
+d6a32a4e f7950437 2026-11-14 Record wheel odometry findings: vel_raw meaning, model, wheelbase
+2447c522 b7aa8ed8 2026-11-20 Add RViz drive-test layout (scan trail in odom) for the fit-together check
+365ce824 c7c2bd40 2026-11-20 Add travel-week plan for laptop-only SLAM work
+3f9594e9 524041d9 2026-11-20 Merge pull request #6 from Lichtphyz/pretrip-setup
+46ca9a52 ec4e2837 2026-11-20 Pre-trip setup: SLAM tooling in container, robot sync script
+4edb0952 282518d4 2026-11-20 dev-env: Wi-Fi throughput on 5 GHz vs 2.4 GHz
+570c2b05 be8a75fe 2026-11-20 robot-sync.sh: handle a missing bag folder gracefully
+5ab05abc 1db23ef7 2026-11-20 Record TF check and sensor extrinsics in calibration.md
+925b51da 65206bee 2026-11-20 calibration.md: drive test and camera-lidar overlay results
+c8adde4c 00e35968 2026-11-20 Robot Bringup/Stop desktop buttons; disable Yahboom joystick autostart
+da9f30b1 4343319d 2026-11-20 Robot: 150 GB /data partition for bags; sync script shows it
+e292498b 5e86b9e0 2026-11-20 Log first bag (S01 static wall calibration) in run_log; trip plan progress
+e47bb853 5d11e79b 2026-11-20 Merge pull request #5 from Lichtphyz/docs/trip-plan
+ee813fa5 12aac67e 2026-11-20 dev-env: VS Code Remote-SSH for editing on the robot
+fe0bf1a5 b1666329 2026-11-20 Decisions: onboard RTAB-Map demo plan; robot prefers 5 GHz Wi-Fi
+61a286c6 3e63f5c4 2026-11-21 Log 2026-11-21 mock-up driving bags in run_log; trip plan progress
+c021ba4a bcf7ec38 2026-11-21 KeyCommands.txt: container shell one-liner and bag record command
+caa8f001 2e431967 2026-11-21 Merge pull request #7 from Lichtphyz/calibration-tf-check
+052a0c03 be6207f2 2026-11-26 Bag replay viewing: container check, Lichtblick layout, bridge QoS fix
+08670d91 6578be4c 2026-11-26 Lichtblick layout v1 (TOWERS replay)
+0a221eb2 f3d533d6 2026-11-26 Merge pull request #8 from Lichtphyz/trip/container-check
+189f5c92 8834c810 2026-11-26 Replay: tf_filter_relay to replace recorded transforms; B1 decision
+2c22469e 80d1357f 2026-11-26 Config B1: first run on L03, map
+39a55bcc 2fa59943 2026-11-26 Config B1: run_log entries, decisions, trip-plan progress
+52ec08e4 dda5740d 2026-11-26 Config A: runs on L01 and F01, maps + log entries
+58309a64 eb625caf 2026-11-26 Config B1: RTAB-Map ICP-on-wheel-odom params
+60108464 11d218c7 2026-11-26 dev-env: docker exec one-liner for a container shell
+77c3130e f2432d94 2026-11-26 Config B1: run on F01, map
+780d679d 02a4f2c6 2026-11-26 Config B1: run on L01, map
+a2f31654 9c773689 2026-11-26 a1_slam: new package with Config A (slam_toolbox) params
+a818319b 84329294 2026-11-26 Config A: first slam_toolbox run on L03, map + log entries
+e81510e7 1deb1656 2026-11-26 Merge pull request #9 from Lichtphyz/slam/config-a
+0dcded60 33c157c0 2026-11-28 Merge pull request #16 from Lichtphyz/chore/mit-license
+1acf3f7d bf9add3b 2026-11-28 Merge pull request #10 from Lichtphyz/replay/tf-relay
+1c71f53f 3a9a95e1 2026-11-28 Post-trip cleanup: drop CLAUDE.md travel focus, ignore .vscode/
+2648fca7 ebcf554c 2026-11-28 MIT license; add the a1_nav package
+5102fa4e da4144f2 2026-11-28 decisions.md: repair the 2026-11-13 digest-pin row
+537ebd2a cd78749d 2026-11-28 calibration.md: measure wall distance at the front tyres, not the bumper
+5d801116 a4010f6f 2026-11-28 a1_nav: Nav2 config and launch for M1-M3, fake A1 for testing
+67b4f703 0b79a0cd 2026-11-28 CLAUDE.md: Claude may work more independently on Nav2 planning
+6f4ab4cf 8a5e42f8 2026-11-28 Dev container: add Nav2 (Smac, RPP, MPPI, AMCL, collision monitor)
+705c6932 4591bd83 2026-11-28 Merge pull request #11 from Lichtphyz/slam/config-b
+7df0c66b 3bee56f5 2026-11-28 plan: add goals and draft evaluation metrics
+9561a28f 5f41d5c8 2026-11-28 calibration.md: wall lean 0.29 deg; pitch correction for the wall-plane fit
+96470d01 5cc55fe7 2026-11-28 Navigation: vehicle constraints and wheels-up cmd_vel->steering map
+9a02acf3 d7f19210 2026-11-28 run_log: extrinsics calibration bags C1-C3 (2026-11-28)
+a2fdd88d 7e63a1d1 2026-11-28 Navigation eval design: per-config live localization, config-matched obstacle sensing
+b2179f88 948a20db 2026-11-28 Merge branch 'main' into replay/tf-relay
+b6a09c05 45ac679e 2026-11-28 plan: drop duplicate CPU/memory line (now metric 4)
+bbac55d6 dea440e5 2026-11-28 calibration.md: no floor depth in C1-C3; use the wall plane for pitch/yaw
+c275045e 63be27b2 2026-11-28 KeyCommands.txt: bag-record stop command, FREE_1 record, joystick limits
+c4bfa752 d96877d5 2026-11-28 Merge pull request #12 from Lichtphyz/chore/post-trip-cleanup
+c7d37fbd e3ba71b8 2026-11-28 Merge pull request #14 from Lichtphyz/nav/vehicle-constraints
+ccca7b22 98b73f73 2026-11-28 Nav2 to P1 (baseline, then car-aware); planner stretch goals
+cccd3f0b 435dcbb8 2026-11-28 Merge pull request #13 from Lichtphyz/docs/evaluation-plan
+d5db2e62 06eb26a2 2026-11-28 navigation.md: footprint, 0.35 m planner radius, speed limits
+d678a5b4 440c8788 2026-11-28 Merge pull request #17 from Lichtphyz/calib/extrinsics-test
+e44698f9 47baaf03 2026-11-28 Merge branch 'main' into slam/config-b
+ebc76620 65f8e801 2026-11-28 Merge pull request #15 from Lichtphyz/infra/nav2-container
+f04100b3 50a65f1e 2026-11-28 calibration.md: extrinsics test protocol (camera pitch/roll/height, camera + lidar yaw)
+06205109 2d4ae07b 2026-11-29 KeyCommands.txt: run docker exec from the repo folder
+091f7321 7a842d9d 2026-11-29 Merge pull request #19 from Lichtphyz/nav/a1-nav-stack
+0afe8ea2 a08d997e 2026-11-29 twist_mux: joystick (R2 toggle) overrides Nav2; Robot Bringup starts the mux
+236d3c29 a1ceb795 2026-11-29 Dev container: CycloneDDS + robot/robot-link.sh to join the robot's ROS graph
+47c6f256 9b8be4c5 2026-11-29 a1_nav: AMCL alpha back to 0.2 (EKF fixed); approach speed min 0.08
+48368fbf 13ad782b 2026-11-29 Merge pull request #21 from Lichtphyz/calib/overlay-check
+4acfaa48 ac392c85 2026-11-29 Merge pull request #23 from Lichtphyz/nav/robot-run-1
+767bbf39 025d744e 2026-11-29 KeyCommands.txt: container env line
+778c607f 0c36e16d 2026-11-29 twist_mux.yaml: drop use_stamped (not in 4.3.0 on Humble)
+7d2cd593 18b05731 2026-11-29 Merge pull request #25 from Lichtphyz/infra/twist-mux
+853dcb25 edd43598 2026-11-29 Merge pull request #22 from Lichtphyz/robot/extrinsics-patch
+86cf1dcf 2c4b922f 2026-11-29 Calibration: camera pose confirmed by overlay, lidar yaw -1.45 deg
+8ff546b4 db438524 2026-11-29 twist_mux from source on the robot; robot setup steps documented
+982856dc 4521ecfd 2026-11-29 a1_nav: AMCL trusts odometry yaw less (alpha1 0.8, alpha2 0.3)
+aa4dcee1 02630307 2026-11-29 a1_nav: hybrid approach speed min 0.08 too
+b3bc4b65 a18ec96e 2026-11-29 Merge remote-tracking branch 'origin/docs/key-commands' into calib/overlay-check
+c274d695 d9f30157 2026-11-29 Docs: first Nav2 robot runs (M1 fails, M2 + live SLAM works), bring-up sequence
+e1ecc6ef 4cc9e204 2026-11-29 Patch: A1 camera and lidar extrinsics for the Yahboom URDF and laser launch
+f72681b3 3ea9e89a 2026-11-29 Merge pull request #20 from Lichtphyz/fix/decisions-glitch
+f9531d63 c0a94e93 2026-11-29 Patch: EKF takes yaw from the IMU only (wheel odom gives speed)
+fd700b7b 1824e8a5 2026-11-29 dev-env: rsync to robot is one-way, no delete; log the synced commit
+ff43d925 3cd1f5d4 2026-11-29 Merge pull request #18 from Lichtphyz/calib/wall-lean
+04ba847a a7992191 2026-11-30 Merge pull request #27 from Lichtphyz/nav/m3-robot-test
+0b5db34e fd5680db 2026-11-30 run_log: D-V02-1 loop closures were double-counted (Link table stores both directions)
+1d012c4f 7000786b 2026-11-30 Merge pull request #26 from Lichtphyz/docs/rsync-notes
+21cce6ae 12ac7216 2026-11-30 Robot EKF: publish /odom at 30 Hz (predict_to_current_time)
+279e59cc 95f33c56 2026-11-30 Merge pull request #30 from Lichtphyz/logs/c-test-bag
+3deff1c1 f1440528 2026-11-30 run_log: add camera test bag V01 (C_TEST_20261130_1731)
+4ab3c07b 8f406488 2026-11-30 Add RTAB-Map configs C (RGB-D) and D (lidar + RGB-D); B1 odometry reset
+5a4a3407 6a75d2bb 2026-11-30 Merge pull request #29 from Lichtphyz/docs/deliverables
+61548232 dceaee25 2026-11-30 Merge pull request #31 from Lichtphyz/slam/configs-c-d
+800ab038 82b46d5f 2026-11-30 navigation.md: shorten the M3 robot test to a few minutes of waypoints per stack
+8241474f 2a5142a8 2026-11-30 run_log: V03/V04 bags with 30 Hz /odom, C and D runs on them
+8a6cd60f 1c811cda 2026-11-30 Merge pull request #28 from Lichtphyz/docs/plan-odometry
+8c5b20b6 aba9ce4f 2026-11-30 C config: process every camera frame (always_process_most_recent_frame false)
+9dd0ad7c 9e3498a4 2026-11-30 deliverables: recording checklist, fast-turn and tower-height results (re-land)
+cc06c6c0 24ff3e4d 2026-11-30 nav: prepare the M2 vs M3 robot A/B; drop M1
+d0af40e5 8f58984e 2026-11-30 plan.md: same wheel/IMU odometry input for every SLAM config
+d11f39a3 7c2a1617 2026-11-30 D config: fix doubled comment marker in header
+dd4bc45c 65f28033 2026-11-30 nav: choose M2 for the trials, park M3; record the robot test and steering lag
+de03d1d9 78adfc04 2026-11-30 run_log: V02 camera bag, first C and D replay runs and their maps
+e07f46a1 9197f03c 2026-11-30 Add course deliverables plan: rubric, final-week schedule, results to report
+076245d6 e762d9cd 2026-12-01 Merge pull request #33 from Lichtphyz/robot/ekf-no-odom-gate
+1271df55 84896f7b 2026-12-01 Joystick: xspeed_limit 0.6 (low gear 0.12 m/s, high 0.6 m/s)
+393be1c6 4ac67bcc 2026-12-01 run_log: 12-01 live sensor/SLAM diagnostics at the university
+40a04103 f931be5e 2026-12-01 Robot EKF: drop the wheel-speed rejection gate (odom0_twist_rejection_threshold)
+4693cf7e fb4afadf 2026-12-01 robot-link.sh: bind CycloneDDS to the Wi-Fi dongle when it is up
+8633d49b d5911f0d 2026-12-01 Eval: replay_one.sh REPO override; run_log Jetson compute replay on V04
+a9cc2552 e95759af 2026-12-01 Docs: university networking (SCU-Guest isolation, dongle, 5 GHz hotspot)
+c190246d dd2bdec7 2026-12-01 navigation.md: live B1 (RTAB-Map ICP) as the SLAM for Nav2 runs
+df74fdc5 e1c437b2 2026-12-01 run_log: DX04 classroom bag (camera 2.6 Hz, 1969 timestamps) and why
+ef673abd d1d097d4 2026-12-01 Eval pipeline (WIP): one-step-per-bag replay, pose/stat logging, per-bag summary
+f69845c9 f8c19d99 2026-12-01 Merge pull request #32 from Lichtphyz/slam/configs-c-d
+f9a16f2b 3765e548 2026-12-01 run_log: eval pipeline dry run on V02/V03/V04 and what it found
+20a4c528 ee14353d 2026-12-02 networking.md: stale VNC session can be held by Remmina on the PC (quit and reopen)
+55fb4a76 5beeef68 2026-12-02 Docs: CycloneDDS multicast on the hotspot, Jetson power modes, hotspot priority back to -10
+8a520318 2288fdf7 2026-12-02 Networking: travel router setup; networking docs move to docs/networking.md
+bbf16fef 38b011a1 2026-12-02 DDS: AllowMulticast spdp on robot and PC; live C re-run with the light on
+00f22537 d37d4e09 2026-12-03 ground_truth: printable stop sheet (stops/marks pre-filled for R-A and R-B x3)
+10fa463a 4bd6dc0a 2026-12-03 ground_truth: make_targets.py, printable 8x8 cm waypoint targets
+2085df5d 0a139f08 2026-12-03 Merge pull request #34 from Lichtphyz/docs/university-networking
+52b5c850 cefcc3ab 2026-12-03 Protocol: ring reading at waypoints, precise dx/dy only at S; no heading, no re-park scatter
+59ee8a89 91483aed 2026-12-03 Merge pull request #36 from Lichtphyz/docs/outline
+6b45d464 744ee0d0 2026-12-03 Merge pull request #35 from Lichtphyz/eval/pipeline
+8c88658c 054f60d0 2026-12-03 ground_truth: obstacle footprint (approx. tile corners) in objects.csv; plot draws it
+9eb53767 dcacbcee 2026-12-03 ground_truth: add waypoint_targets.pdf (the printed set, scale checked)
+9f17980f f5073be9 2026-12-03 Merge pull request #37 from Lichtphyz/docs/recording-checklist
+a6aadefb 86ac937d 2026-12-03 Protocol: return heading from front/rear tyre gaps to the tyre-line tape at the final S park
+baed7019 25ba5107 2026-12-03 Add outline.md: paper/talk/blog outline, artifact inventory, final-week plan
+bf6907a0 9a206570 2026-12-03 ground_truth: one stops.csv with a bag column replaces per-bag stop files
+d3b1c2a1 66e606a9 2026-12-03 ground_truth: surveyed marks on the 0.361 m tile grid, check distances, course plot
+e1c92f9c 9345582a 2026-12-03 ground_truth: pointer offset 0.133 m ahead of base_footprint
+e503f537 438f16c8 2026-12-03 ground_truth: approximate room layout plot (walls, furniture, doors) for course diagrams
+ed6fdad4 d2ea86af 2026-12-03 deliverables: R-A/R-B course and protocol; ground_truth/ CSV templates
+056f1fd0 9da5975f 2026-12-04 run_log: final course bags RA_1-3, RB_1-3 (2026-12-04)
+0721a66c 7778a246 2026-12-04 ground_truth: stop sheet generator takes custom blocks; fast-turn sheet (FT_P, FT_H1, FT_H2, spare)
+09571afe f6aab5f9 2026-12-04 send_goals: exit without rclpy teardown (TF listener thread tracebacks at shutdown)
+10b0f436 5f77578b 2026-12-04 run_log: nav trials D_1..B1_2 + extra D_3 (low barriers), send_goals outputs; outline statuses
+16aa8479 ff1d5e3a 2026-12-04 outline, decisions: drop R-C, nav trials 3x2 + tower path, no LaTeX template; proposed nav trial metrics
+198ab096 4ea00e0c 2026-12-04 eval notebook: anchored paths for every take, one row per take
+19ab8266 871a8b34 2026-12-04 send_goals --marks: TF listener on its own thread, wait up to 30 s for map -> base_footprint
+1fcde79f 2e93aefb 2026-12-04 eval: fig_turns.py, turn rate vs C's visual-odometry inliers (F7 draft)
+20bf3a05 c1c3e54b 2026-12-04 eval notebooks: FT heading error is constant-rate ramps (EKF IMU gate hypothesis), not a low-rate cutoff; TW full maps + ray-tracing hypothesis for missed low towers
+22137a70 c593c84f 2026-12-04 nav2: transform_tolerance 0.5 s (RPP + both costmaps); nav bags record both costmaps; shakedowns 0b/0c documented
+24a4847e e94ac6fd 2026-12-04 nav2: rolling 10x10 m global costmap, controller 10 Hz (D shakedown: H2 out of costmap, 126 missed 20 Hz loops)
+265877d2 4cc722ff 2026-12-04 eval: metric_input matches stops to marks with D's pose (fallback B1, odometry)
+2d9518e6 fb16ee53 2026-12-04 pose_logger: log ICP odometry quality (inlier ratio, structural complexity, correspondences) in odom_info.csv
+3205922d 928432f2 2026-12-04 send_goals: --marks trial mode (goals as course marks for a robot parked on S); navigation.md: B1 vs D trial procedure
+35bc27e1 e9c035f8 2026-12-04 nav2: depth layer back to 2D ObstacleLayer (VoxelLayer pinned the robot on phantom marks); log NAV_D_4
+35f24c7c 3fc449c0 2026-12-04 ground_truth: TW_1 route reverses for lap 2 (CCW to S, 3-point turn past W1, CW, park on S facing forward)
+37032912 3e44b441 2026-12-04 ground_truth: printable nav trial sheet (B1/D x 2 runs x 3 goals + tower path), metrics agreed
+3d46aed0 34adc0f1 2026-12-04 eval: replay_check skips the first 5 odometry frames (start-up delay is not starvation)
+3da25022 6b10263b 2026-12-04 decisions, outline: nav trial setup (fresh live SLAM per run, S-H1-H2-W3-S, D/B1 alternating), ray-tracing test scope, ICP quality logging
+41370939 ec139747 2026-12-04 Robot: proportional low-gear steering (yspeed_limit 0.225) in the bringup launch
+4bfac1c1 f3bfc01d 2026-12-04 run_log: NAV_D_5 contact was driving forward into W3's barrier; D_4/D_5 send_goals outputs
+4cf57cac 3a8a54fc 2026-12-04 ground_truth: fast-turn stop sheets (FT_L, FT_P, FT_H1, FT_H2) in stops.csv
+53da194b 38a4bcd1 2026-12-04 send_goals: --wait (hold at each goal for the tape reading) and --pass-through; nav route S-H1-H2-W3-S, D first
+55cced30 0d34dac1 2026-12-04 eval notebook: routes R-A/R-B only (fast-turn bags get their own section)
+5613033d bdb2f82f 2026-12-04 ground_truth: tower-loop stop sheet (TW_1: R-A twice, no S stop between)
+5e1519fa 8046aea1 2026-12-04 run_log: NAV_D_5 (near-robot recovery clears, 2D depth layer): 4/4, one contact near W3, went around the barrier behind S
+6ee3b669 6e518560 2026-12-04 stops.csv: TW_2 stop sheet (skipped W1/W3 on lap 1 left out so the mark order matches)
+71fe6791 8a3dcec2 2026-12-04 ground_truth: obstacle raised to ~0.45 m (stacked item), ends stay 0.23 m
+7215713b f95c2dcf 2026-12-04 eval: fast_turn_analysis notebook (FT_L/P/H1/H2): C tracking vs yaw rate, accuracy by driving style, paths per config, odometry heading loss in slow turns
+802100ce d5101158 2026-12-04 ground_truth: shorter TW block title
+993d26cf 2ec10ee1 2026-12-04 ground_truth: ring values above 3 were ruler-measured (±1 cm)
+9af31ae5 fc1130ab 2026-12-04 run_log: FT and TW bags (2026-12-04 afternoon), incl. the two discarded takes and why
+9b9a0601 2b0304c8 2026-12-04 eval: aggregate.py combines the takes of each route into the T2 draft table
+a9b25142 a2179b0b 2026-12-04 eval notebook: re-run with all six route bags (RB_3 included)
+b019b094 5cddc32a 2026-12-04 ground_truth: FT_H1 W3 note corrected (fast departure, not arrival)
+b04a4197 969da611 2026-12-04 ground_truth: stop sheets for RA_1-3 and RB_1-3 transcribed into stops.csv
+b0b5cc9c 805e1378 2026-12-04 eval: metrics_walkthrough.ipynb, the metric computation step by step (matches metrics.py)
+b1207d77 d6474af1 2026-12-04 eval: metrics.py (waypoint error anchored + best-fit, return-to-start); T2 reads its columns
+b37cd174 f181880c 2026-12-04 navigation.md: pre-run checks for nav trials (clock after reboot, camera rate; camera stalled/dropped off USB on 12-04)
+b893746b 90707d4e 2026-12-04 eval: replay_check column flags starved replays (odometry delay > 1 s, pose gaps while moving)
+b94bd9ff 26e6e183 2026-12-04 eval: metric_input.py joins pipeline stops with the surveyed marks and stop sheets
+bf4b2cc3 ded11019 2026-12-04 eval: tower_analysis notebook (TW_2/TW_S1): tower detection by height per config, C vs D drift steps vs weak tracking
+d3fe1b3c 7579d3c9 2026-12-04 References: references.bib (papers, packages with versions, hardware) + references.md usage map
+f522cd3e e6627675 2026-12-04 eval: map_measure.py measures wall-to-wall features on every config's map in S's frame
+f6266c02 9a2e9ce1 2026-12-04 nav2: depth layer as 3D VoxelLayer; recovery clears keep 1.5 m around the robot
+fcc36808 8d99eb6c 2026-12-04 ground_truth: towers T0-T6 (3.5-24.5 cm, 7 x 7 cm) for the TW_1 loop layout in objects.csv
+005afbd3 de186479 2026-12-05 paper: revision round 1 (Results, Discussion, Abstract, Conclusion drafted)
+005d743d f077fb59 2026-12-05 height_figs: print-size F6 (--paper, figs/f6_towers.png)
+060ff71b 8a638ab8 2026-12-05 Merge pull request #40 from Lichtphyz/eval/final-results
+1b03c6cc 7daf9c1d 2026-12-05 eval: F10 low-barrier figure; outline notes for nav results, D_5's W3 hit and the ray-tracing follow-up
+1d0a107d 78978367 2026-12-05 paper: fix review points (success wording, stop counts, scale, H1, open notes)
+1d7e56f2 cffc3765 2026-12-05 paper: F8 navigation costmaps (full width) with caption
+1e5a0961 38698178 2026-12-05 fast-turn notebook: FT_L heading loss is gyro auto-zeroing during slow turns, not the EKF IMU gate; lidar ICP quality
+203c0b64 9b16fb57 2026-12-05 fig_system: top-down F2 at 6.5 pt for readability
+29c27975 3a814e61 2026-12-05 Paper: two-panel F7 (1 deg/s bins with 5-bin mean | wider bins); caption
+32e4cf43 6df45d71 2026-12-05 fig_c_tracking: drop the fit line and correlations, keep the 5-bin mean
+3ab9609a f7768cd4 2026-12-05 paper: LaTeX scaffold (IEEEtran) with Intro, Platform and Method drafted
+3d120dbb cebe928e 2026-12-05 Paper: F2 with red lidar lines; F4 from take RB_3
+3d74bf1f 82c261ba 2026-12-05 nav_trials: print-size F8 (nav_f8_paper.png, full width, runs paired B | D)
+4149740a ad986f3d 2026-12-05 tower notebook: ray-tracing test result (D with Grid/RayTracing off keeps all 7 towers, but also every false cell)
+41979d68 c6a9dd57 2026-12-05 EXPERIMENT (not for main): D with Grid/RayTracing false, tower bags only (tests the ray-tracing hypothesis for missed low towers)
+48f97286 71ab3393 2026-12-05 Paper: related work, an applications sentence, and a short SLAM background
+4aa42d71 f7ce4af0 2026-12-05 Paper: three claims tightened after checking every number against the eval outputs
+4f9129f7 8ba7d3a6 2026-12-05 Merge pull request #43 from Lichtphyz/eval/nav-analysis
+568804fd cfcfc0fc 2026-12-05 Merge branch 'main' into eval/final-results
+5f373939 be27feae 2026-12-05 decisions: FT_L gyro fault out of scope, results frozen with FT_L flagged
+5fba1a6b c4db7526 2026-12-05 fig_c_tracking: paper figure F7 (C weak/lost frames by turn rate)
+63192714 cb6af703 2026-12-05 Merge pull request #38 from Lichtphyz/docs/route-protocol
+639fe623 06ec548c 2026-12-05 Merge pull request #42 from Lichtphyz/docs/references
+6a99131c 70bee8fe 2026-12-05 Paper: horizontal colour-coded F2 (fig_system 23b14f3); caption names robot_localization
+70cc7598 4bed9e1a 2026-12-05 eval: tower height figures (top-down B1/D/C, camera colour/depth/height); replay_one.sh PLAY_SECONDS
+736d5a58 638fc72b 2026-12-05 Paper: F7 caption says visual odometry quality
+739fcfdd f5551feb 2026-12-05 fig_system: back to the left-to-right F2, with colour-coded inputs
+8491108d 89ff1cc0 2026-12-05 fig_c_tracking: 5-bin running mean, linear fit, Pearson/Spearman on the plotted bins
+85abf1d5 a9e6669e 2026-12-05 nav_trials: classify only "collision ahead" warnings inside a goal leg
+8da2c6ea 3b0e1f87 2026-12-05 Merge pull request #41 from Lichtphyz/robot/proportional-steering
+94000ff8 dde8f86b 2026-12-05 fig_maps: paper figures F3 (course) and F4/F5 (maps A-D with paths)
+9751f615 d5eb034d 2026-12-05 Discussion: C degrades as soon as the robot turns (not only at moderate rates), as IV-B now says
+99c7d56a 2d60a2c8 2026-12-05 Map geometry: laser readings G1-G6, measure maps along the laser line
+9bef8b78 1c435e36 2026-12-05 Figures: F2 lidar lines red; F4 from RB_3; F7 running mean
+9d4e69c5 71e508f5 2026-12-05 ground_truth: nav_trials.csv from the scanned nav sheet; outline note on "close enough" goal stops
+9ebbd3bc db69910f 2026-12-05 Paper: F2 system diagram in Method; drop the F2 note
+9fc209c2 d2e1032b 2026-12-05 fig_system: paper figure F2 (system diagram); outline figure statuses
+a05824cb c024fcef 2026-12-05 Paper: F6 low towers; "ray tracing" renamed free-space clearing
+a22f3c33 1c661b6c 2026-12-05 Paper: new top-down F2 (fig_system f8e03c9)
+a4478ee4 be0b8fd0 2026-12-05 Paper: F3 course and F4 maps A-D with paths
+a9b009dc 3e479a24 2026-12-05 paper: trim odometry-fault detail; round C tracking numbers
+ad77ba79 ec4a58c9 2026-12-05 Paper: F7 C's tracking by turn rate in IV-B
+b725f96b 5aba0cf1 2026-12-05 run_log, outline: FT_L IMU-gate replay check (gate not the cause; gyro auto-zeroing in slow turns), drafting notes
+bac48916 3b87c5ee 2026-12-05 tower notebook: section 3, height views (top-down B1/D/C height grid, camera colour/depth/height)
+bc9ae006 7536806f 2026-12-05 T3 onboard compute: V04 Jetson replay + live nav-trial load
+ca2ba671 b4671dc3 2026-12-05 fig_system: IMU box says yaw (Madgwick), as the EKF fuses it
+d25e6a45 692f1e02 2026-12-05 paper: F1 robot figure (print-size, labelled); floor pitch wording
+d729793b 00c6d7e7 2026-12-05 fig_turns: yaw rate from D's pose (not the bag's EKF heading)
+d7da2c7c 29ab8aba 2026-12-05 Paper: F10 low barriers (full width, photos + three costmaps)
+d9f87841 e84f85fd 2026-12-05 eval: nav trial analysis (T4 table, F8 costmap figure, "collision ahead" classification)
+e0d98265 f6ef14b3 2026-12-05 Map geometry: G2 fits the whole cabinet front; no extrapolated walls
+e9191342 92180af5 2026-12-05 nav_barrier_fig: print-size F10 (--paper, nav_f10_paper.png)
+edae5f18 fd1e8b44 2026-12-05 Paper IV-B: C's tracking worsens from the slowest turns (F7 fine bins)
+ef291078 48523668 2026-12-05 Paper: cite the fusion review, the transformer-fusion survey and MathWorks vSLAM
+f447bba1 27f1cfb8 2026-12-05 fig_c_tracking: two-panel F7 draft (1 deg/s bins to 20 deg/s | wider bins)
+ff38fb31 3c996225 2026-12-05 Merge pull request #45 from Lichtphyz/paper/scaffold
+247038c2 8eabe35b 2026-12-06 Paper: condense the stop-offset paragraph
+365446b2 5b391990 2026-12-06 Paper: first edit round on the intro and platform sections
+3f321656 9bdfc3c2 2026-12-06 Paper: edit round on the method section, photo inset in Fig. 3
+81617dfb 0d131454 2026-12-06 Paper: say "config B" instead of bare letters, drop the D_3/D_5 run names
+17c02f73 cd400a06 2026-12-07 README: landing page for the SLAM comparison
+1de60866 aa7004c2 2026-12-07 Paper: abstract mentions that the fused robot drove more slowly
+274949d7 347b35d1 2026-12-07 Paper: edit round on the discussion
+61e1e9fb 321d89e2 2026-12-07 Paper: edit round on the results section, odometry subsection cut
+986e9284 3e31b28b 2026-12-07 Paper: new abstract and conclusion, disclosure TODO cleared
+98f058d6 a381f72f 2026-12-07 KeyCommands: bag name TW_2 in the final recording command
+c3c7929c 483efd97 2026-12-07 Paper: figures next to their text, Fig. 1 labels, page numbers, draft mode off
+fe059508 82e525f4 2026-12-07 Paper: say "a few centimetres" for the voxel-layer run

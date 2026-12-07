@@ -23,5 +23,4 @@ published online first (RTAB-Map JFR: online 2018, issue 2019; IAS-13: online 20
 | Software (acknowledgement / appendix) | `harris2020numpy`, `hunter2007matplotlib`, `mckinney2010pandas` | Analysis code and figures |
 
 ## Still to add
-- Course reading-list items mentioned in `deliverables.md` (#14 vSLAM, #19 SLAM with the Sphero robot, #21 sensor-fusion review): need their full details.
 - Any lidar-vs-visual SLAM comparison papers cited in the related-work paragraph (none chosen yet).

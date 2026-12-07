@@ -103,7 +103,7 @@ Moved out of `dev-env.md` on 2026-12-02. Passwords are not stored here.
 - **Needs `AllowMulticast spdp`** (now always on; see *ROS link*), or the camera drops to ~3 Hz.
 - **University (2026-12-01): SCU-Guest can't carry the robot link.** With PC and robot both
   signed on to its portal, ping and SSH fail both ways (client isolation). Workaround used:
-  **USB Wi-Fi dongle on the PC** (Netgear WNDA4100, `rt2800usb`, `wlx000000000000`), PC profile
+  **USB Wi-Fi dongle on the PC** (Netgear WNDA4100, `rt2800usb`, `wlx<MAC>`), PC profile
   `a1-hotspot` tied to it (`never-default`), built-in Wi-Fi stays on SCU-Guest for internet.
   5 GHz: 0% ping loss, ~20 ms, 3.4 MB/s; 2.4 GHz ch 1: 50–80% loss. The travel router replaces this.
 

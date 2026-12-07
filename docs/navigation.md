@@ -1,7 +1,7 @@
 # Navigation (Nav2)
 
-Status: **Nav2 config and launch ready in `src/a1_nav`, tested in simulation and on bag
-replay; not yet run on the robot.** Order: baseline, then car-aware stack; advanced planners
+Status: **Nav2 config and launch ready in `src/a1_nav`, tested in simulation, on bag
+replay and on the robot (navigation trials 2026-12-04).** Order: baseline, then car-aware stack; advanced planners
 are a stretch goal (see `projects/slam-comparison/decisions.md`, 2026-11-28).
 
 - [Milestones](#milestones) · [Running it](#running-it) · [The stacks](#the-stacks-algorithms-io-limits)
@@ -289,7 +289,7 @@ For AMCL on a saved map instead of 2: `localization:=amcl map:=$HOME/maps/nav_te
 set the 2D Pose Estimate. Shutdown: bag, Nav2, SLAM, then Robot Stop.
 
 ## SLAM-comparison nav trials: B1 vs D (from 2026-12-04)
-Protocol: outline.md ("Data to record"), sheet `projects/slam-comparison/ground_truth/nav_sheet.pdf`.
+Protocol: `projects/slam-comparison/ground_truth/protocol.md`, sheet `projects/slam-comparison/ground_truth/nav_sheet.pdf`.
 M2 stack (`stack:=hybrid`), live SLAM started fresh with the robot **parked on S**, goals sent as
 course marks. Route S → H1 (pass-through) → H2 → W3 → S: `send_goals.py --marks H1:-90 H2:-90 W3:-90 S:0 --wait --pass-through H1`. H1 is there because D maps only 3 m and H2 (3.2 m from S) may be off its map at the start (Nav2 rejects goals outside the map). `--wait` holds the robot at each goal until Enter (tape reading) (headings as driven
 on R-A/R-B: −90° = facing a quarter turn right of S's heading; the planner makes the 3-point turn
