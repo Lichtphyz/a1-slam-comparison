@@ -220,11 +220,9 @@ phantoms from depth noise, and 28 had no lethal cell in the strip ahead at all. 
 3.5 times per second in all four runs, so this is a cost of the robot, not of D.
 
 Neither configuration stops precisely: at the 12 taped goals the stopped pointer was \SIrange{7}{21}{cm} from the
-goal mark (median \SI{14.8}{cm}), at the edge of Nav2's \SI{15}{cm} goal tolerance, and mostly
-short along the direction of travel. Nav2 declares success as soon as its estimated pose enters
-the tolerance circle, which an approaching car enters from behind; localization error adds the
-rest. Stop distance therefore measures the tolerance plus localization error, not the
-controller's precision, and does not separate config B from config D.
+goal mark (median \SI{14.8}{cm}), mostly short of it. Nav2 declares success as soon as its estimated
+pose is within the \SI{15}{cm} goal tolerance, so stop distance reflects that tolerance plus
+localization error and does not separate config B from config D.
 
 \begin{figure*}[t]
   \centering
