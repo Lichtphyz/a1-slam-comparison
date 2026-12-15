@@ -1,0 +1,262 @@
+{
+  "configById": {
+    "3D!robotview": {
+      "cameraState": {
+        "perspective": true,
+        "distance": 7.554643326170373,
+        "phi": 21.35247975708329,
+        "thetaOffset": -2.3826543522267967,
+        "targetOffset": [
+          1.2135280391738084,
+          0.36518641117205247,
+          8.3262104128922125e-19
+        ],
+        "target": [
+          0,
+          0,
+          0
+        ],
+        "targetOrientation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "fovy": 45,
+        "near": 0.05,
+        "far": 5000
+      },
+      "followTf": "base_footprint",
+      "followMode": "follow-position",
+      "scene": {
+        "enableStats": false,
+        "backgroundColor": "#e6e6e6",
+        "transforms": {
+          "showLabel": false,
+          "axisScale": 0.6
+        }
+      },
+      "layers": {
+        "g1": {
+          "visible": true,
+          "frameLocked": true,
+          "label": "Grid (1 m)",
+          "instanceId": "g1",
+          "layerId": "foxglove.Grid",
+          "size": 20,
+          "divisions": 20,
+          "lineWidth": 0.5,
+          "color": "#9a9a9aff",
+          "position": [
+            0,
+            0,
+            -0.01
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "order": 1
+        }
+      },
+      "transforms": {},
+      "topics": {
+        "/map": {
+          "visible": true,
+          "colorMode": "map",
+          "frameLocked": true
+        },
+        "/local_costmap/costmap": {
+          "visible": true,
+          "colorMode": "costmap",
+          "frameLocked": true
+        },
+        "/global_costmap/costmap": {
+          "visible": false,
+          "colorMode": "costmap",
+          "frameLocked": true
+        },
+        "/scan": {
+          "visible": true,
+          "colorMode": "colormap",
+          "flatColor": "#ff2020ff",
+          "pointSize": 4,
+          "decayTime": 0,
+          "colorField": "intensity",
+          "colorMap": "turbo"
+        },
+        "/plan": {
+          "visible": true,
+          "lineWidth": 0.04,
+          "gradient": [
+            "#00a000ff",
+            "#00a000ff"
+          ]
+        },
+        "/local_costmap/published_footprint": {
+          "visible": true
+        },
+        "/demo/camera_view": {
+          "visible": true
+        },
+        "/ascamera_hp60c/camera_publisher/depth0/camera_info": {
+          "visible": true,
+          "distance": 0.5,
+          "color": "#2060ffff"
+        },
+        "/a1_nav/depth_cloud": {
+          "visible": false,
+          "pointSize": 3,
+          "decayTime": 0
+        },
+        "/demo/rgbd_cloud": {
+          "visible": true,
+          "colorMode": "colormap",
+          "colorField": "near",
+          "rgbByteOrder": "bgra",
+          "pointSize": 4,
+          "pointShape": "circle",
+          "decayTime": 10,
+          "colorMap": "turbo",
+          "minValue": 0,
+          "maxValue": 4
+        }
+      },
+      "publish": {
+        "type": "pose",
+        "poseTopic": "/demo/goal",
+        "pointTopic": "/clicked_point",
+        "poseEstimateTopic": "/initialpose",
+        "poseEstimateXDeviation": 0.5,
+        "poseEstimateYDeviation": 0.5,
+        "poseEstimateThetaDeviation": 0.26179939
+      },
+      "imageMode": {}
+    },
+    "Image!camera": {
+      "cameraState": {
+        "distance": 7.176911159861914,
+        "perspective": true,
+        "phi": 21.352479757083447,
+        "target": [
+          0,
+          0,
+          0
+        ],
+        "targetOffset": [
+          0.31779784150323376,
+          0.3940397062380064,
+          0
+        ],
+        "targetOrientation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "thetaOffset": -2.3826543522267976,
+        "fovy": 45,
+        "near": 0.05,
+        "far": 5000
+      },
+      "followMode": "follow-pose",
+      "scene": {},
+      "transforms": {},
+      "layers": {},
+      "topics": {
+        "/scan": {
+          "visible": true,
+          "colorMode": "colormap",
+          "flatColor": "#ff2020ff",
+          "pointSize": 8,
+          "decayTime": 0,
+          "colorField": "intensity",
+          "colorMap": "turbo"
+        },
+        "/plan": {
+          "visible": true,
+          "lineWidth": 0.05,
+          "gradient": [
+            "#00e05aff",
+            "#00e05aff"
+          ]
+        }
+      },
+      "publish": {
+        "type": "pose",
+        "poseTopic": "/lichtblick/unused_goal",
+        "pointTopic": "/clicked_point",
+        "poseEstimateTopic": "/initialpose",
+        "poseEstimateXDeviation": 0.5,
+        "poseEstimateYDeviation": 0.5,
+        "poseEstimateThetaDeviation": 0.26179939
+      },
+      "imageMode": {
+        "imageTopic": "/demo/rgb/compressed",
+        "calibrationTopic": "/ascamera_hp60c/camera_publisher/rgb0/camera_info"
+      }
+    },
+    "Image!depth": {
+      "cameraState": {
+        "distance": 7.176911159861914,
+        "perspective": true,
+        "phi": 21.352479757083447,
+        "target": [
+          0,
+          0,
+          0
+        ],
+        "targetOffset": [
+          0.31779784150323376,
+          0.3940397062380064,
+          0
+        ],
+        "targetOrientation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "thetaOffset": -2.3826543522267976,
+        "fovy": 45,
+        "near": 0.05,
+        "far": 5000
+      },
+      "followMode": "follow-pose",
+      "scene": {},
+      "transforms": {},
+      "layers": {},
+      "topics": {},
+      "publish": {
+        "type": "pose",
+        "poseTopic": "/lichtblick/unused_goal",
+        "pointTopic": "/clicked_point",
+        "poseEstimateTopic": "/initialpose",
+        "poseEstimateXDeviation": 0.5,
+        "poseEstimateYDeviation": 0.5,
+        "poseEstimateThetaDeviation": 0.26179939
+      },
+      "imageMode": {
+        "imageTopic": "/demo/depth/compressed",
+        "calibrationTopic": "/ascamera_hp60c/camera_publisher/rgb0/camera_info"
+      }
+    }
+  },
+  "globalVariables": {},
+  "userNodes": {},
+  "playbackConfig": {
+    "speed": 1
+  },
+  "layout": {
+    "direction": "row",
+    "splitPercentage": 66,
+    "first": "3D!robotview",
+    "second": {
+      "direction": "column",
+      "splitPercentage": 50,
+      "first": "Image!camera",
+      "second": "Image!depth"
+    }
+  }
+}

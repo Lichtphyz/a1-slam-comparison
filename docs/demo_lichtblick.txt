@@ -1,0 +1,72 @@
+A1 LIVE VIEW IN LICHTBLICK (instead of RViz, step 6 of docs/demo.txt)
+====================================================================
+Used 12-10 at home on the real robot. Driving, STOP and RESET THE MAP are as in docs/demo.txt.
+At home log in with "ssh a1" (docs/demo.txt uses a1-router, for the travel router).
+Use Lichtblick OR RViz, not both at once (twice the Wi-Fi traffic).
+The robot's receive-buffer fix is permanent since 12-14 (docs/networking.md, "SLAM freezes").
+
+
+R1. [ROBOT] After step 5: camera program (depth picture and depth points)
+-------------------------------------------------------------------------
+setsid nohup python3 ~/a1-tools/demo_rgbd.py > ~/demo_rgbd.log 2>&1 < /dev/null &
+
+  Stop it later with:   pkill -f demo_rgbd.py
+  It sends data only while Lichtblick shows it. Copy of viz/demo_rgbd.py; after editing that:
+  scp viz/demo_rgbd.py a1:a1-tools/
+
+
+L1. [LAPTOP] Start the bridge (new laptop terminal; keep it open)
+------------------------------------------------------------------
+{
+C=$(docker ps -aqf "label=devcontainer.local_folder=$HOME/Projects/a1/a1-robotics-ws" | head -1)
+docker start $C >/dev/null
+docker exec -it -u ros -w /ws $C bash -ic 'bash /ws/viz/lichtblick_bridge.sh'
+}
+
+  Good: "Server listening on port 8765". Stop it later with Ctrl+C.
+
+
+L2. [LAPTOP] Open Lichtblick and connect
+-----------------------------------------
+Open Lichtblick AFTER L1 is running. If it was already open, close it and start it again: when it
+reconnects by itself to a new bridge, its goal topic can get lost (12-14: goals did nothing until
+Lichtblick was restarted).
+Open connection -> Foxglove WebSocket -> ws://localhost:8765 -> Open.
+
+First time only: layout menu -> Import from file -> ~/Projects/a1/a1-robotics-ws/viz/lichtblick/
+  demo_post.json    3D view, speed graph, depth picture. No camera picture: use this for posts.
+  demo_depth.json   3D view, RGB picture, depth picture.
+  demo_nav.json     3D view and a map from above (12-08).
+
+
+L3. What you see (demo_post)
+----------------------------
+Left:          3D view that follows the robot: map, costmap, lidar, planned path (green), and depth
+               points coloured like the depth picture.
+Top right:     speed over 30 s: commanded (/cmd_vel, orange) and measured (/odom, blue).
+Bottom right:  depth picture: red = near, blue = 4 m, black = no reading. Works in the dark.
+Text size: Ctrl + Shift + = (zoom in), Ctrl + - (out), Ctrl + 0 (normal).
+Show or hide a topic: the panel's gear icon -> Topics -> eye icon. Worth trying: /mapPath (path driven).
+
+
+L4. Send a goal
+---------------
+Let the robot stop. In the LEFT panel: publish button (arrow icon) -> "Pose" -> click and drag;
+the arrow is the final heading. viz/goal_relay.py pins the click to the map and sends /goal_pose.
+(In demo_nav, goals go from the RIGHT panel instead.)
+No Cancel button here: to stop, press R2 on the controller (sticks centred).
+A new goal replaces the old one.
+
+
+IF SOMETHING GOES WRONG
+-----------------------
+Panels empty            Reconnect (L2). Still empty: L1 may be using the wrong network link. Force it:
+                        add  -e A1_DDS_IFACE=<laptop interface>  after "docker exec -it".
+"Missing transform"     Close Lichtblick and start it again (L2). Avoid reloading the layout mid-run.
+Map stops updating      On the robot: tail ~/demo_slam.log. "Did not receive data" = SLAM froze.
+                        Check  sysctl net.core.rmem_max  on the robot (should be 16777216; see
+                        docs/networking.md, "SLAM freezes"), then RESET THE MAP (docs/demo.txt).
+Clicks send no goal     Close Lichtblick and start it again (L2).
+Goal sent, robot stays  In ~/demo_nav.log, "Starting point in lethal space" means an obstacle mark is
+                        on top of the robot: block B of docs/demo.txt, then resend.
+Anything else           Close Lichtblick, Ctrl+C the bridge, run step 6 (RViz) of docs/demo.txt.

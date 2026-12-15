@@ -1,0 +1,255 @@
+{
+  "configById": {
+    "3D!robotview": {
+      "cameraState": {
+        "perspective": true,
+        "distance": 3.5,
+        "phi": 55,
+        "thetaOffset": 0,
+        "targetOffset": [
+          0,
+          0,
+          0
+        ],
+        "target": [
+          0,
+          0,
+          0
+        ],
+        "targetOrientation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "fovy": 45,
+        "near": 0.05,
+        "far": 5000
+      },
+      "followTf": "base_footprint",
+      "followMode": "follow-position",
+      "scene": {
+        "enableStats": false,
+        "backgroundColor": "#e6e6e6",
+        "transforms": {
+          "showLabel": false,
+          "axisScale": 0.6
+        }
+      },
+      "layers": {
+        "g1": {
+          "visible": true,
+          "frameLocked": true,
+          "label": "Grid (1 m)",
+          "instanceId": "g1",
+          "layerId": "foxglove.Grid",
+          "size": 20,
+          "divisions": 20,
+          "lineWidth": 0.5,
+          "color": "#9a9a9aff",
+          "position": [
+            0,
+            0,
+            -0.01
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "order": 1
+        }
+      },
+      "transforms": {},
+      "topics": {
+        "/map": {
+          "visible": true,
+          "colorMode": "map",
+          "frameLocked": true
+        },
+        "/local_costmap/costmap": {
+          "visible": true,
+          "colorMode": "costmap",
+          "frameLocked": true
+        },
+        "/global_costmap/costmap": {
+          "visible": false,
+          "colorMode": "costmap",
+          "frameLocked": true
+        },
+        "/scan": {
+          "visible": true,
+          "colorMode": "flat",
+          "flatColor": "#ff2020ff",
+          "pointSize": 4,
+          "decayTime": 0
+        },
+        "/plan": {
+          "visible": true,
+          "lineWidth": 0.04,
+          "gradient": [
+            "#00a000ff",
+            "#00a000ff"
+          ]
+        },
+        "/local_costmap/published_footprint": {
+          "visible": true
+        },
+        "/demo/camera_view": {
+          "visible": true
+        },
+        "/ascamera_hp60c/camera_publisher/depth0/camera_info": {
+          "visible": true,
+          "distance": 0.5,
+          "color": "#2060ffff"
+        },
+        "/a1_nav/depth_cloud": {
+          "visible": false,
+          "pointSize": 3,
+          "decayTime": 0
+        }
+      },
+      "publish": {
+        "type": "pose",
+        "poseTopic": "/lichtblick/unused_goal",
+        "pointTopic": "/clicked_point",
+        "poseEstimateTopic": "/initialpose",
+        "poseEstimateXDeviation": 0.5,
+        "poseEstimateYDeviation": 0.5,
+        "poseEstimateThetaDeviation": 0.26179939
+      },
+      "imageMode": {}
+    },
+    "3D!topdown": {
+      "cameraState": {
+        "perspective": false,
+        "distance": 12,
+        "phi": 0,
+        "thetaOffset": 0,
+        "targetOffset": [
+          1.5,
+          0,
+          0
+        ],
+        "target": [
+          0,
+          0,
+          0
+        ],
+        "targetOrientation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "fovy": 45,
+        "near": 0.05,
+        "far": 5000
+      },
+      "followTf": "map",
+      "followMode": "follow-none",
+      "scene": {
+        "enableStats": false,
+        "backgroundColor": "#e6e6e6",
+        "transforms": {
+          "showLabel": false,
+          "axisScale": 0.6
+        }
+      },
+      "layers": {
+        "g1": {
+          "visible": true,
+          "frameLocked": true,
+          "label": "Grid (1 m)",
+          "instanceId": "g1",
+          "layerId": "foxglove.Grid",
+          "size": 20,
+          "divisions": 20,
+          "lineWidth": 0.5,
+          "color": "#9a9a9aff",
+          "position": [
+            0,
+            0,
+            -0.01
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "order": 1
+        }
+      },
+      "transforms": {},
+      "topics": {
+        "/map": {
+          "visible": true,
+          "colorMode": "map",
+          "frameLocked": true
+        },
+        "/local_costmap/costmap": {
+          "visible": true,
+          "colorMode": "costmap",
+          "frameLocked": true
+        },
+        "/global_costmap/costmap": {
+          "visible": false,
+          "colorMode": "costmap",
+          "frameLocked": true
+        },
+        "/scan": {
+          "visible": true,
+          "colorMode": "flat",
+          "flatColor": "#ff2020ff",
+          "pointSize": 4,
+          "decayTime": 0
+        },
+        "/plan": {
+          "visible": true,
+          "lineWidth": 0.04,
+          "gradient": [
+            "#00a000ff",
+            "#00a000ff"
+          ]
+        },
+        "/local_costmap/published_footprint": {
+          "visible": true
+        },
+        "/demo/camera_view": {
+          "visible": true
+        },
+        "/ascamera_hp60c/camera_publisher/depth0/camera_info": {
+          "visible": true,
+          "distance": 0.5,
+          "color": "#2060ffff"
+        },
+        "/a1_nav/depth_cloud": {
+          "visible": false,
+          "pointSize": 3,
+          "decayTime": 0
+        }
+      },
+      "publish": {
+        "type": "pose",
+        "poseTopic": "/goal_pose",
+        "pointTopic": "/clicked_point",
+        "poseEstimateTopic": "/initialpose",
+        "poseEstimateXDeviation": 0.5,
+        "poseEstimateYDeviation": 0.5,
+        "poseEstimateThetaDeviation": 0.26179939
+      },
+      "imageMode": {}
+    }
+  },
+  "globalVariables": {},
+  "userNodes": {},
+  "playbackConfig": {
+    "speed": 1
+  },
+  "layout": {
+    "first": "3D!robotview",
+    "second": "3D!topdown",
+    "direction": "row",
+    "splitPercentage": 55
+  }
+}
