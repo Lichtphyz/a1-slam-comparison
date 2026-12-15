@@ -4,7 +4,10 @@ A ROS 2 workspace for a Yahboom ROSMASTER A1, a small car-like robot with a 2D l
 camera and a Jetson Orin Nano. Its main project compares four SLAM setups on the same recorded
 drives, then lets the robot drive itself to see whether the difference matters.
 
-![The robot, front and rear: lidar on top, RGB-D camera at the front, Jetson under the lidar](projects/slam-comparison/paper/figures/f1_robot.png)
+https://github.com/user-attachments/assets/b304b001-7fe9-4a6b-80c4-7c85273dbf34
+
+*The robot builds its map from scratch while Nav2 drives it through seven waypoints (4× speed).
+Inset: phone video. Main view: the live map, costmaps, lidar scan and plan in Lichtblick.*
 
 **Short answer:** the lidar gives the accuracy, and the camera sees the obstacles the lidar misses.
 Using both avoided every low tower in the navigation trials, where lidar alone hit five, but the
@@ -40,6 +43,11 @@ B and D then ran live on the robot with Nav2, on a course with low towers in the
 | **B** lidar only | 8 of 8 | 5 | 89–95 s |
 | **D** lidar + camera | 8 of 8 | 0 | 154–184 s |
 
+https://github.com/user-attachments/assets/8ad9da86-dd11-4fb2-9bfc-05897c45f87a
+
+*First run of each (2× speed). B cannot see towers below its lidar's scan plane and drives into
+them; D's depth camera marks them, and the planner goes around.*
+
 ![Costmaps from the navigation trials, with the plan and the driven path](projects/slam-comparison/paper/figures/f8_nav_costmaps.png)
 
 *The lidar-only costmap shows only the towers that reach its scan plane, and the plan runs through
@@ -51,6 +59,17 @@ camera could no longer see. That is the part I would work on next.
 
 **The full write-up, with methods and limitations: [report (PDF, 9 pages)](projects/slam-comparison/report.pdf).**
 Its LaTeX source is in [`projects/slam-comparison/paper`](projects/slam-comparison/paper).
+
+## Watch it drive
+
+One full run in real time (2 min 13 s): the robot starts with no map, builds it with RTAB-Map
+(lidar + depth camera, configuration D) and drives a seven-waypoint route with Nav2 around block
+obstacles. On the right: commanded and measured speed, the camera picture, and the depth picture.
+
+https://github.com/user-attachments/assets/687d0b0b-4007-436a-acfc-778e8ed488ef
+
+*Recorded in December 2026, after the trials above, with a slightly wider planner turning radius
+(0.42 m instead of 0.35 m) to match how the robot actually turns at speed.*
 
 ## How it works
 
@@ -84,6 +103,8 @@ The configurations, evaluation scripts, ground-truth measurements and run log ar
 
 ## Hardware
 
+![The robot, front and rear: lidar on top, RGB-D camera at the front, Jetson under the lidar](projects/slam-comparison/paper/figures/f1_robot.png)
+
 | Part | Details |
 |---|---|
 | Robot | Yahboom ROSMASTER A1, Ackermann steering, 19.35 cm wheelbase |
@@ -104,12 +125,12 @@ The configurations, evaluation scripts, ground-truth measurements and run log ar
 
 ## About
 
-Built by Daniel Licht as the final project for ECEN 331, Autonomous Vehicle Systems, at Santa Clara
-University (Fall 2026).
+Built by Daniel Licht, fall 2026.
 
 **Use of AI:** Claude (Anthropic) set up the Docker and network infrastructure, configured parts of
 Nav2 under my direction, wrote evaluation and figure scripts to my specification, and helped draft the
 report and this page. The robot bring-up, calibration, odometry, SLAM configuration and tuning, data
-collection and evaluation design are my own work.
+collection and evaluation design are my own work. Later, in December 2026, Claude also set the planner's
+turning radius from logged runs and edited the project videos from my recordings.
 
 Code is under the [MIT License](LICENSE).
