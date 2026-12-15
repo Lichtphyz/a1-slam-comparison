@@ -1,0 +1,177 @@
+A1 LIVE DEMO: SLAM config D + Nav2 + RViz
+==========================================
+Paste ONE block at a time, whole. Wait for it to finish before the next one
+(except steps 5 and 6: start 6 right after 5).
+  [LAPTOP] = normal laptop terminal      [ROBOT] = terminal logged in with "ssh a1-router"
+Emergency stop: press R2 on the controller, sticks centred. Then Cancel in RViz.
+
+
+BEFORE STARTING
+----------------
+- Laptop: charger in, Thunderbolt dock unplugged, projector on the HDMI port.
+- Travel router on. Laptop cable in a LAN port of the router (not WAN).
+- Robot on, on the floor where the map should begin, open space in front. Controller on.
+- Wait about 1 minute for the robot to boot.
+
+
+1. [LAPTOP] Check the link and set the robot clock (before Robot Bringup)
+-------------------------------------------------------------------------
+ping -c 3 192.168.8.121 && ssh a1-router "sudo date -s @$(date +%s)"
+
+  Good: 3 replies, then today's date and time.
+
+   Then turn off the robot's Wi-Fi power saving (again after EVERY robot boot: it resets itself):
+ssh a1-router "sudo iw dev wlP1p1s0 set power_save off; iw dev wlP1p1s0 get power_save"
+
+  Good: "Power save: off".
+
+
+2. Start Robot Bringup
+----------------------
+Double-click "Robot Bringup" on the robot's desktop. Wait 15 s.
+Then close the remote desktop (it slows the robot). Leave the robot's windows open.
+
+
+3. [LAPTOP] Log in to the robot. This terminal is now [ROBOT]: keep it open.
+----------------------------------------------------------------------------
+ssh a1-router
+
+
+4. [ROBOT] Check the sensors
+----------------------------
+{
+CAM=/ascamera_hp60c/camera_publisher
+timeout 15 ros2 topic echo --once /scan --field header.frame_id >/dev/null 2>&1 && echo "lidar OK" || echo "lidar MISSING"
+timeout 15 ros2 topic echo --once $CAM/depth0/camera_info --field header.frame_id >/dev/null 2>&1 && echo "camera OK" || echo "camera MISSING"
+timeout 15 ros2 topic echo --once /odom --field header.frame_id >/dev/null 2>&1 && echo "odometry OK" || echo "odometry MISSING"
+pgrep -x twist_mux >/dev/null && echo "mux OK" || echo "mux MISSING"
+}
+
+  Good: four OKs.
+  Any MISSING: do block C (stop the robot stack), then go back to step 2.
+
+
+-- pause here before DEMO --
+
+  Pick up and show the robot now (SLAM is not running yet, so the map is safe).
+  Hands off the controller, fingers clear of the lidar.
+  Have step 5 pasted in the [ROBOT] terminal and step 6 in a [LAPTOP] terminal, Enter not pressed.
+  Put the robot down at its start position, step back, then Enter on 5 and at once Enter on 6.
+  Do not carry the robot after this point.
+
+
+5. [ROBOT] START: SLAM, then Nav2 (takes about 40 s)
+----------------------------------------------------
+Only if this terminal is not logged in to the robot yet: run this line ALONE first, wait for the
+robot's prompt, then paste the block. (Pasted together, the block would not run on the robot.)
+ssh a1-router
+
+The block:
+{
+if pgrep -x rtabmap >/dev/null || pgrep -x icp_odometry >/dev/null || pgrep -f nav.launch.py >/dev/null; then
+  echo "ALREADY RUNNING: nothing started. Run block A (STOP) first."
+else
+  source ~/a1-robotics-ws/install/setup.bash
+  CAM=/ascamera_hp60c/camera_publisher
+  P=~/a1-robotics-ws/src/a1_slam/config/D_rtabmap_icp_rgbd.yaml
+  setsid nohup ros2 run rtabmap_odom icp_odometry --ros-args --params-file $P -p use_sim_time:=false -r odom:=icp_odom > ~/demo_icp.log 2>&1 &
+  setsid nohup ros2 run rtabmap_slam rtabmap -d --ros-args --params-file $P -p use_sim_time:=false \
+    -p database_path:=/data/rtabmap/DEMO_D_$(date +%Y%m%d_%H%M%S).db -r odom:=icp_odom \
+    -r rgb/image:=$CAM/rgb0/image -r rgb/camera_info:=$CAM/rgb0/camera_info \
+    -r depth/image:=$CAM/depth0/image_raw > ~/demo_slam.log 2>&1 &
+  echo "SLAM starting..."; sleep 10
+  setsid nohup ros2 launch a1_nav nav.launch.py stack:=hybrid sensors:=both localization:=external \
+    extra_params:=$HOME/a1-robotics-ws/src/a1_nav/config/demo_relaxed_depth.yaml > ~/demo_nav.log 2>&1 &
+  echo "Nav2 starting..."; sleep 25
+  for p in icp_odometry rtabmap controller_serv planner_server bt_navigator; do echo "$p: $(pgrep -xc $p)"; done
+  timeout 15 ros2 param get /local_costmap/local_costmap depth_layer.depth.min_obstacle_height
+fi
+}
+
+  Do not wait: start step 6 now. Send the first goal only after this block shows:
+  Good: five 1s, then 0.05 (the 5 cm depth limit).
+  Anything else: run block A (STOP), then this block again.
+
+
+6. [LAPTOP] Start RViz right after step 5 (second laptop terminal; keep it open)
+--------------------------------------------------------------------------------
+{
+xhost +SI:localuser:$(id -un) >/dev/null
+C=$(docker ps -aqf "label=devcontainer.local_folder=$HOME/Projects/a1/a1-robotics-ws" | head -1)
+docker start $C >/dev/null
+docker exec -it -e DISPLAY=$DISPLAY -u ros -w /ws $C bash -ic 'source /ws/robot/robot-link.sh; python3 /ws/viz/camera_wedge.py & W=$!; rviz2 -d /ws/viz/nav2_demo_2.rviz; kill $W'
+}
+
+  Good: the map, red laser points and the robot outline appear. The black arrow points FORWARD
+  (the narrow end of the outline is the robot's rear).
+  The blue wedge is what the depth camera sees (up to 2 m). If it is missing, carry on:
+  it is only a drawing, Nav2 does not use it.
+  Fallback view: replace nav2_demo_2.rviz with nav2_demo_suggested.rviz.
+  Do NOT use the Nav2 default view or nav2_demo.rviz: the default view crashed RViz on closing
+  in 6 of 6 tests (12-07; likely its "Amcl Particle Swarm" display, which nav2_demo.rviz also has).
+  Do not add camera images.
+
+
+7. Drive
+--------
+- Controller in hand.
+- Click "Nav2 Goal", click on the map and drag: the arrow is the final heading.
+- First goal: 1 m ahead, in the open. Then a goal behind the 7 cm towers.
+- Do not use tower T0 (3.5 cm): with the 5 cm limit Nav2's depth layer does not see it.
+
+
+IF SOMETHING GOES WRONG
+-----------------------
+Robot does not move   Press R2 once (the joystick may have control), then send the goal again.
+Robot must stop       R2 with sticks centred, then Cancel in RViz. Press R2 again only after Cancel.
+RViz blank (no map)   [LAPTOP]  ping -c 20 192.168.8.121   Losses or times over 100 ms: the Wi-Fi stalled.
+                      Wait for clean pings, then click Reset in RViz, or close it and run step 6.
+RViz closed/crashed   Run step 6 again. SLAM and Nav2 keep running on the robot.
+RViz will not close   [LAPTOP]  docker exec $(docker ps -qf "label=devcontainer.local_folder=$HOME/Projects/a1/a1-robotics-ws") pkill -9 -x rviz2
+Phantom obstacles     Block B.
+Bad map, or the robot was picked up and moved      RESET THE MAP, below.
+
+
+RESET THE MAP (about 1 minute)
+------------------------------
+1. Cancel any goal in RViz. Put the robot where the new map should begin.
+2. [ROBOT] Run block A (STOP) until all are 0.
+3. [ROBOT] Run step 5 (START) again. The new map starts empty.
+4. If RViz still shows the old map: click Reset (bottom left of RViz), or close it and run step 6.
+
+
+BLOCK A. [ROBOT] STOP SLAM and Nav2 (cancel the goal first)
+-----------------------------------------------------------
+{
+pkill -INT -f nav.launch.py; sleep 5
+pkill -INT -x rtabmap; pkill -INT -x icp_odometry
+for i in $(seq 1 20); do pgrep -x rtabmap >/dev/null || pgrep -x icp_odometry >/dev/null || pgrep -f nav.launch.py >/dev/null || break; sleep 1; done
+for p in icp_odometry rtabmap controller_serv planner_server bt_navigator; do echo "$p: $(pgrep -xc $p)"; done
+}
+
+  Good: five 0s. If not, run it once more.
+
+
+BLOCK B. [ROBOT] Clear phantom obstacles (keeps the SLAM map)
+-------------------------------------------------------------
+{
+timeout 15 ros2 service call /local_costmap/clear_entirely_local_costmap nav2_msgs/srv/ClearEntireCostmap "{}"
+timeout 15 ros2 service call /global_costmap/clear_entirely_global_costmap nav2_msgs/srv/ClearEntireCostmap "{}"
+}
+
+
+CLEAN UP AFTER THE DEMO
+-----------------------
+1. Cancel any goal. [ROBOT] Run block A until all are 0.
+2. Close RViz. If it crashes while closing, ignore it.
+3. [ROBOT] Run block C.
+4. [ROBOT] Shut the robot down, wait for it to finish, then switch the power off:
+sudo poweroff
+
+BLOCK C. [ROBOT] Stop the robot stack (same as the "Robot Stop" button)
+-----------------------------------------------------------------------
+~/a1-tools/robot-stop.sh
+
+  Good: "All robot nodes stopped."
+
+The maps stay on the robot in /data/rtabmap/DEMO_D_*.db. Nothing here deletes them.

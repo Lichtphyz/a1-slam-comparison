@@ -1,0 +1,21 @@
+# Demo overlay (2026-12-07): ignore depth points below 5 cm instead of 3 cm.
+#   ros2 launch a1_nav nav.launch.py stack:=hybrid sensors:=both localization:=external \
+#     extra_params:=<full path>/demo_relaxed_depth.yaml
+# Why: at the 12-07 rehearsal a door strip of at most 1 cm read as ~2 cm (single points to
+# 4.8 cm) and was marked as an obstacle. Cost: obstacles under ~5 cm (tower T0, 3.5 cm) are no
+# longer seen by Nav2, and there is less margin on the 7 cm towers.
+# NOT the evaluated config D: the paper's nav trials used sensors_both.yaml alone (3 cm).
+# RTAB-Map's own limit (Grid/MaxGroundHeight, 2.5 cm) also feeds the global costmap via /map.
+local_costmap:
+  local_costmap:
+    ros__parameters:
+      depth_layer:
+        depth:
+          min_obstacle_height: 0.05
+
+global_costmap:
+  global_costmap:
+    ros__parameters:
+      depth_layer:
+        depth:
+          min_obstacle_height: 0.05

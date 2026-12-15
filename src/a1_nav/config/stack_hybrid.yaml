@@ -10,7 +10,10 @@ planner_server:
     GridBased:
       plugin: nav2_smac_planner/SmacPlannerHybrid
       motion_model_for_search: REEDS_SHEPP   # DUBINS = forward only
-      minimum_turning_radius: 0.35           # mid-wheelbase origin, left lock + margin
+      # 2026-12-14: was 0.35 (floor full lock 0.315 + margin). At 0.2 m/s the robot drives wider:
+      # NAV_VID_1 lidar odometry, tightest 2% of turns left 0.39 m, right 0.34 m; the controller
+      # often asked for tighter and the robot drifted off the path. The smoother can tighten bends a bit more.
+      minimum_turning_radius: 0.42           # mid-wheelbase origin; left (the wider side) + margin
       angle_quantization_bins: 72            # 5 deg heading bins
       reverse_penalty: 2.0                   # >1: prefer forward; 1.0 = indifferent
       change_penalty: 0.0

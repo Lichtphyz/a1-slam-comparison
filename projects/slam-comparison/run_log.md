@@ -21,6 +21,21 @@ One row per recorded run. Bags live in `~/Projects/a1/data/` (sibling of this re
 - Conditions: warm artificial light, many sources. Charger not connected.
 - Copied to laptop: `~/Projects/a1/data/bags/static_wall_20261120_1953/`.
 
+## 2026-12-14: video course runs (Nav2 on the robot, live SLAM, Lichtblick on the laptop)
+
+Filmed for a project video; not part of the evaluated results. Config D live (`D_rtabmap_icp_rgbd.yaml`), M2 stack
+(`stack:=hybrid sensors:=both localization:=external`, `extra_params` `demo_relaxed_depth.yaml`), started as
+in `docs/demo.txt` step 5 (run by Claude over ssh). Robot clone at `35bc27e` plus `demo_relaxed_depth.yaml`
+(same as the repo's, md5 checked); `send_goals.py` from `~/a1-tools/` (this repo's version with `--start`).
+Home network, laptop on dock Ethernet; Lichtblick view `viz/lichtblick/demo_post.json`, screen and phone
+video recorded by the user. New block obstacles around the course. Battery 11.3 V before, 11.0 V after.
+
+| Run ID | Date | Scenario | Route | Bag file | Git commit | Notes |
+|---|---|---|---|---|---|---|
+| VID_0 (no bag) | 2026-12-14 17:31 | Video test | S → H1, H2, toward W3 | none | `35bc27e` (robot) | Stopped by the user after H2. An obstacle too close to H1 was hit. Many pauses near the doorway: Nav2's costmaps dropped ~5 sensor messages/s ("earlier than all the data in the transform cache"), caused by the laptop republishing `/tf_static` (`viz/static_tf_repeat.py`; 163 drops per 30 s with it, 0 without). Logs on the robot: `~/demo_logs_20261214_1733/` |
+| NAV_VID_1 | 2026-12-14 17:45 | Video run, fresh map started on H2 | `--start H2:90 --marks H1:90 W1:90 W2:180 W3:180 S:0 H1:-90 H2:-90` | `NAV_VID_1_20261214_1745` (118 MB, 145.2 s; copied to the PC, md5 checked) | `35bc27e` (robot) | All 7 goals reached in 2 min 10 s (26.0, 11.1, 9.9, 10.7, 35.4, 22.3, 14.9 s). 0 costmap drops, 0 "collision ahead", 0 recoveries, SLAM never froze. **Leaving W3 in reverse** (blocks between W3 and S), a wheel lost traction and spun in the air for several seconds, then the robot carried on by itself: atypical, **cut it from the video**. Topics: the nav-trial list plus `/demo/rgb/compressed`, `/demo/depth/compressed` (~7 Hz), `/voltage`. Map `/data/rtabmap/DEMO_D_20261214_174332.db` (66 MB); logs `~/demo_logs_20261214_1745/` |
+| NAV_VID_2 | 2026-12-14 18:04 | Video run, fresh map started on H2; **planner turning radius 0.42 m** (`src/a1_nav/config/stack_hybrid.yaml` as in this repo since 2026-12-14, copied into the robot clone) | same as NAV_VID_1 | `NAV_VID_2_20261214_1804` (117 MB, 142.3 s; copied to the PC, md5 checked) | `35bc27e` + the 0.42 m `stack_hybrid.yaml` (robot) | All 7 goals reached in 2 min 8 s (27.2, 11.9, 11.7, 14.2, 23.3, 29.2, 11.0 s). One stop on W2 → W3 (~18:05:17): "collision ahead" ×2, controller patience exceeded ×1, one plan failed ("Starting point in lethal space"); recovered by itself in ~8 s. 0 costmap drops, no backup/spin recoveries, SLAM never froze, no wheel spin. Battery 10.9 → 10.8 V. Map `DEMO_D_20261214_180304.db`; logs `data/bags/nav_logs_20261214/demo_logs_20261214_1804/`. User: much smoother than NAV_VID_1, no major issues, fewer re-adjustments. |
+
 ## 2026-12-04: final course bags R-A and R-B (laundry room + hallway)
 
 Course, marks and protocol: `ground_truth/protocol.md`, `ground_truth/`

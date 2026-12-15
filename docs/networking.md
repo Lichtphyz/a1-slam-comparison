@@ -137,7 +137,10 @@ Moved out of `dev-env.md` on 2026-12-02. Passwords are not stored here.
   1. `A1_DDS_IFACE`, if set;
   2. the interface with a route to the travel router's `192.168.8.0/24` (cable wins over Wi-Fi);
   3. the USB dongle, if up (robot-hotspot setup);
-  4. none: CycloneDDS chooses (fine with one network, e.g. home Wi-Fi).
+  4. the interface with the laptop's default route (home network, by dock cable or Wi-Fi), unless
+     the robot-direct cable (`10.42.0.0/24`) is up. Added 2026-12-10: with only the dock cable
+     connected, CycloneDDS left to itself saw 2 nodes; pinned to the dock, 38;
+  5. none: CycloneDDS chooses.
 - **`AllowMulticast spdp` (applied 2026-12-02, robot and PC).** Multicast carries discovery
   only; all data goes unicast.
   - Why: Cyclone 0.10.5's default multicasts data to topics with ≥ 2 readers, **except on
@@ -151,13 +154,42 @@ Moved out of `dev-env.md` on 2026-12-02. Passwords are not stored here.
     behaviour. Always on, so the hotspot can't throttle the camera again.
   - **Robot:** `~/.bashrc` (not in git), block under `export ROS_DOMAIN_ID=62`:
     `export CYCLONEDDS_URI='<CycloneDDS><Domain><General><AllowMulticast>spdp</AllowMulticast></General></Domain></CycloneDDS>'`.
+    Since 2026-12-14 the line also holds `<Internal><SocketReceiveBufferSize max="8MB"/></Internal>`
+    (see *SLAM freezes*).
     Backup `~/.bashrc.bak-2026-12-02`; undo = delete the block. Every interactive shell gets it,
     including Robot Bringup (`bash -ic`). **Re-add after a Yahboom image restore.**
   - **PC:** `robot/robot-link.sh` always sets it, plus the interface pin when one is chosen.
   - Checked: camera bringup OK; localhost-only replays (domain 77) still discover; PC ↔ robot
     on home Wi-Fi and on the travel router (table above).
 
+- **SLAM freezes: the robot's receive buffer is too small (found 2026-12-10).**
+  - Symptom: `rtabmap` stops updating the map and logs `Did not receive data since 5 seconds`,
+    while every input topic still publishes.
+  - Likely cause: a raw camera image is ~900 KB, but `net.core.rmem_max` was 208 KB (Ubuntu's
+    default). rtabmap's socket was dropping ~1,100 packets/s.
+  - Test fix (12-10): `sudo sysctl -w net.core.rmem_max=16777216`, plus
+    `<Internal><SocketReceiveBufferSize min="8MB"/></Internal>` in `CYCLONEDDS_URI` for rtabmap.
+    Drops went to 0, `rgb0/image` from ~15 to 25 Hz, and SLAM was still updating 30 min later.
+  - **Permanent since 2026-12-14, both parts on the robot:**
+    1. `/etc/sysctl.d/60-a1-dds-buffers.conf` (copy in `robot/config/`) raises `net.core.rmem_max`
+       to 16 MB at every boot. Install: `sudo cp robot/config/60-a1-dds-buffers.conf /etc/sysctl.d/
+       && sudo sysctl --system`.
+    2. `~/.bashrc`: `<Internal><SocketReceiveBufferSize max="8MB"/></Internal>` added to the
+       `CYCLONEDDS_URI` line (backup `~/.bashrc.bak-2026-12-14`), so every ROS program asks for it,
+       Robot Bringup included.
+  - Use `max`, **not `min`**: with `min="8MB"` and the limit not raised (e.g. after an image
+    restore), every ROS program fails to start ("rcl node's rmw handle is invalid"). `max` takes
+    what it can get. Measured receive buffer per program: 208 KB before; 2 MB with step 1 only;
+    16 MB with both.
+  - **Re-add both after a Yahboom image restore.** Checked 2026-12-14: after a reboot a ROS program
+    gets 16 MB, and a 55-min SLAM run (3,109 map updates) had no "Did not receive data" warnings.
+  - The 12-08 demo probably had the same fault: SLAM's last update was 19:23:35 and the robot got
+    stuck at 19:23:36. Strong timing match, not proven.
+  - Check: `nstat -az UdpRcvbufErrors` on the robot should not grow while SLAM runs.
+
 ## Change log
 | Date | Change |
 |---|---|
 | 2026-12-02 | File created from `dev-env.md` *Networking*. Travel router (profiles, priorities, reserved IP, repeater, measurements), `a1-router` SSH alias, Remmina profile, `robot-link.sh` auto-picks the router interface |
+| 2026-12-10 | SLAM freeze traced to the robot's UDP receive buffer (temporary fix); `robot-link.sh` falls back to the default-route interface |
+| 2026-12-14 | Robot receive-buffer fix made permanent (sysctl.d file + `max="8MB"` in `~/.bashrc`) |

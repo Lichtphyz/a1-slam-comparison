@@ -12,7 +12,7 @@ are a stretch goal (see `projects/slam-comparison/decisions.md`, 2026-11-28).
 | Constraint | Value | Source |
 |---|---|---|
 | Min turning radius, rear-axle centre | **left 0.300 m, right 0.208 m** | Floor full-lock circles, [odometry-tests.md](odometry-tests.md) |
-| Planner turning radius | **0.35 m** | Smac takes one radius, measured at the robot frame origin (mid-wheelbase): left √(0.300² + 0.097²) = 0.315 m, plus margin. Right turns can't use their tighter radius |
+| Planner turning radius | **0.42 m** (0.35 until 2026-12-14) | Smac takes one radius, at the robot frame origin (mid-wheelbase). Full lock on the floor: left √(0.300² + 0.097²) = 0.315 m. Driven at 0.2 m/s under Nav2 (NAV_VID_1, lidar odometry, tightest 2%): **left 0.39 m, right 0.34 m**; 0.42 = left + margin. Right turns can't use their tighter radius |
 | Steering limits (reported) | **+35° left, −45° right** | Wheels-up sweep below; the floor gives ~33° / ~43° achieved |
 | Wheelbase | 0.1935 m geometric; 0.21 m effective for odometry | odometry-tests.md |
 | Rotation in place | **Impossible** (`v = 0` ignores `ω`) | Sweep below; disable Spin recovery and rotate-to-heading |
@@ -64,7 +64,7 @@ the last 0.5 s of `/vel_raw`). Battery 12.5 V.
 | any | larger ω | +35° / −45° | — |
 
 ## Planned stack (car-aware, as of 2026-11-28 planning)
-- Planner: Smac Hybrid-A\* (`minimum_turning_radius: 0.35`; Dubins first, then Reeds-Shepp with a reverse penalty).
+- Planner: Smac Hybrid-A\* (`minimum_turning_radius: 0.35`, 0.42 since 2026-12-14; Dubins first, then Reeds-Shepp with a reverse penalty).
   Smac State Lattice as a second option (generate primitives for 0.30 m; the installed
   samples are only 0.5 m and 1 m at 5 cm).
 - Controller: Regulated Pure Pursuit (`allow_reversing`, no rotate-to-heading); MPPI

@@ -17,6 +17,8 @@ on S, facing S's heading" (pointer 0.133 m ahead of base_footprint, ground_truth
 each mark is converted into a base_footprint goal in the map frame. Needed because the map frame
 starts at the odometry origin (wherever the robot was at bring-up), not at S. The start pose and
 every converted goal are printed, so the run can be analysed against the marks later.
+--start MARK:HEADING: the robot is parked on another mark at launch (pointer on MARK, facing
+HEADING in the S frame), e.g. --start H2:90 = on H2, facing H1. Default S:0.
 --wait holds the robot at each reached goal until Enter is pressed (time for the tape reading);
 marks listed in --pass-through (e.g. H1) are driven to without waiting.
 
@@ -85,13 +87,18 @@ def start_pose(nav, timeout=30.0):
     sys.exit(f'no map -> base_footprint transform after {timeout:.0f} s (is SLAM running?): {last}')
 
 
-def mark_goals(nav, specs):
-    """MARK:HEADING_DEG list -> [(label, x, y, yaw)] in the map frame, robot parked on S now."""
+def mark_goals(nav, specs, start='S:0'):
+    """MARK:HEADING_DEG list -> [(label, x, y, yaw)] in the map frame, robot parked on start now."""
     marks, ptr = ground_truth()
+    m0name, _, h0 = start.partition(':')
+    if m0name not in marks:
+        sys.exit(f'unknown start mark {m0name!r}; known: {", ".join(marks)}')
+    m0x, m0y = marks[m0name]
     x0, y0, th0 = start_pose(nav)
-    # S frame -> map: S frame origin = pointer at start = base + ptr ahead
-    sx, sy = x0 + ptr * math.cos(th0), y0 + ptr * math.sin(th0)
-    print(f'start (robot on S): map pose ({x0:.3f}, {y0:.3f}, {math.degrees(th0):.1f} deg); '
+    phi = th0 - math.radians(float(h0 or 0))      # S frame -> map rotation
+    # pointer at start = base + ptr ahead; it sits on the start mark
+    px, py = x0 + ptr * math.cos(th0), y0 + ptr * math.sin(th0)
+    print(f'start (robot on {start}): map pose ({x0:.3f}, {y0:.3f}, {math.degrees(th0):.1f} deg); '
           f'pointer {ptr:.3f} m', flush=True)
     out = []
     for spec in specs:
@@ -100,10 +107,10 @@ def mark_goals(nav, specs):
             sys.exit(f'unknown mark {name!r}; known: {", ".join(marks)}')
         h = math.radians(float(hdg or 0))
         mx, my = marks[name]
-        bx, by = mx - ptr * math.cos(h), my - ptr * math.sin(h)      # base_footprint in S frame
-        gx = sx + bx * math.cos(th0) - by * math.sin(th0)
-        gy = sy + bx * math.sin(th0) + by * math.cos(th0)
-        gyaw = math.atan2(math.sin(th0 + h), math.cos(th0 + h))
+        bx, by = mx - ptr * math.cos(h) - m0x, my - ptr * math.sin(h) - m0y   # base, from start mark
+        gx = px + bx * math.cos(phi) - by * math.sin(phi)
+        gy = py + bx * math.sin(phi) + by * math.cos(phi)
+        gyaw = math.atan2(math.sin(phi + h), math.cos(phi + h))
         print(f'  {spec}: mark ({mx:.3f}, {my:.3f}) in S -> goal ({gx:.3f}, {gy:.3f}, '
               f'{math.degrees(gyaw):.1f} deg) in map', flush=True)
         out.append((spec, gx, gy, gyaw))
@@ -115,6 +122,8 @@ def main():
     ap.add_argument('goals', nargs='*', help='x,y,yaw in the map frame')
     ap.add_argument('--marks', nargs='+', metavar='MARK:HEADING',
                     help='goals as course marks (robot parked on S at launch), e.g. H2:-90 W3:-90 S:0')
+    ap.add_argument('--start', default='S:0', metavar='MARK:HEADING',
+                    help='with --marks: where the robot is parked at launch (default S:0)')
     ap.add_argument('--wait', action='store_true',
                     help='after each goal, wait for Enter before the next (tape reading)')
     ap.add_argument('--pass-through', nargs='+', default=[], metavar='MARK',
@@ -133,7 +142,7 @@ def main():
     nav.waitUntilNav2Active(localizer='bt_navigator')
 
     if args.marks:
-        goals = mark_goals(nav, args.marks)
+        goals = mark_goals(nav, args.marks, args.start)
     elif args.goals:
         goals = [(t,) + tuple(float(v) for v in t.split(',')) for t in args.goals]
     else:
