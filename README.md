@@ -4,7 +4,7 @@ A ROS 2 workspace for a Yahboom ROSMASTER A1, a small car-like robot with a 2D l
 camera and a Jetson Orin Nano. Its main project compares four SLAM setups on the same recorded
 drives, then lets the robot drive itself to see whether the difference matters.
 
-VIDEO-PLACEHOLDER run1_teaser_4x.mp4
+https://github.com/user-attachments/assets/b304b001-7fe9-4a6b-80c4-7c85273dbf34
 
 *The robot builds its map from scratch while Nav2 drives it through seven waypoints (4× speed).
 Inset: phone video. Main view: the live map, costmaps, lidar scan and plan in Lichtblick.*
@@ -43,7 +43,7 @@ B and D then ran live on the robot with Nav2, on a course with low towers in the
 | **B** lidar only | 8 of 8 | 5 | 89–95 s |
 | **D** lidar + camera | 8 of 8 | 0 | 154–184 s |
 
-VIDEO-PLACEHOLDER B_vs_D_towers_2x.mp4
+https://github.com/user-attachments/assets/8ad9da86-dd11-4fb2-9bfc-05897c45f87a
 
 *First run of each (2× speed). B cannot see towers below its lidar's scan plane and drives into
 them; D's depth camera marks them, and the planner goes around.*
@@ -66,7 +66,7 @@ One full run in real time (2 min 13 s): the robot starts with no map, builds it 
 (lidar + depth camera, configuration D) and drives a seven-waypoint route with Nav2 around block
 obstacles. On the right: commanded and measured speed, the camera picture, and the depth picture.
 
-VIDEO-PLACEHOLDER run2_realtime.mp4
+https://github.com/user-attachments/assets/687d0b0b-4007-436a-acfc-778e8ed488ef
 
 *Recorded in December 2026, after the trials above, with a slightly wider planner turning radius
 (0.42 m instead of 0.35 m) to match how the robot actually turns at speed.*
